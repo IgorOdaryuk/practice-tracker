@@ -84,4 +84,55 @@ void main() {
   test('getTotalSeconds is zero on an empty table', () async {
     expect(await repo.getTotalSeconds(), 0);
   });
+
+  test('updateSession overwrites the row by id', () async {
+    final saved = await repo.addSession(PracticeSession(
+      exerciseId: 'bass_groove',
+      durationSeconds: 300,
+      startedAt: DateTime(2026, 7, 11, 9),
+    ));
+
+    await repo.updateSession(saved.copyWith(
+      durationSeconds: 900,
+      startedAt: DateTime(2026, 7, 10, 8),
+      note: 'corrected',
+    ));
+
+    final all = await repo.getSessions();
+    expect(all, hasLength(1));
+    expect(all.single.id, saved.id);
+    expect(all.single.durationSeconds, 900);
+    expect(all.single.startedAt, DateTime(2026, 7, 10, 8));
+    expect(all.single.note, 'corrected');
+  });
+
+  test('updateSession rejects a session with no id', () async {
+    expect(
+      () => repo.updateSession(PracticeSession(
+        exerciseId: 'bass_groove',
+        durationSeconds: 300,
+        startedAt: DateTime(2026, 7, 11),
+      )),
+      throwsArgumentError,
+    );
+  });
+
+  test('deleteSession removes only the target row', () async {
+    final a = await repo.addSession(PracticeSession(
+      exerciseId: 'bass_scales',
+      durationSeconds: 60,
+      startedAt: DateTime(2026, 7, 10),
+    ));
+    await repo.addSession(PracticeSession(
+      exerciseId: 'bass_arps',
+      durationSeconds: 90,
+      startedAt: DateTime(2026, 7, 11),
+    ));
+
+    await repo.deleteSession(a.id!);
+
+    final all = await repo.getSessions();
+    expect(all, hasLength(1));
+    expect(all.single.exerciseId, 'bass_arps');
+  });
 }

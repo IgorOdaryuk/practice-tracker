@@ -14,6 +14,16 @@ class FakePracticeRepository implements PracticeRepository {
   }
 
   @override
+  Future<void> updateSession(PracticeSession session) async {
+    final i = _sessions.indexWhere((s) => s.id == session.id);
+    if (i != -1) _sessions[i] = session;
+  }
+
+  @override
+  Future<void> deleteSession(int id) async =>
+      _sessions.removeWhere((s) => s.id == id);
+
+  @override
   Future<void> deleteAll() async => _sessions.clear();
 
   @override

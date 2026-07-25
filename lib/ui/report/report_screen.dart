@@ -5,9 +5,15 @@ import '../../models/exercise.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/duration_format.dart';
 import '../../viewmodels/app_view_model.dart';
+import '../../models/instrument.dart';
+import '../../viewmodels/history_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
+import '../../viewmodels/streak_view_model.dart';
+import '../history/history_screen.dart';
 import '../widgets/beats_pill.dart';
 import '../widgets/weekly_report.dart';
+import 'month_calendar.dart';
+import 'streak_card.dart';
 
 /// Report tab: this week's coverage graph + a paywall teaser for past weeks.
 class ReportScreen extends StatelessWidget {
@@ -18,6 +24,7 @@ class ReportScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final filter = context.watch<AppViewModel>().filter;
     final report = context.watch<ReportViewModel>();
+    final streak = context.read<StreakViewModel>();
     final exercises = exercisesFor(filter);
     final practiced =
         exercises.where((e) => report.secondsFor(e.id) > 0).length;
@@ -28,11 +35,28 @@ class ReportScreen extends StatelessWidget {
         actions: const [BeatsPill()],
       ),
       body: RefreshIndicator(
-        onRefresh: report.load,
+        onRefresh: () => Future.wait([report.load(), streak.load()]),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(20),
           children: [
+            const StreakCard(),
+            const SizedBox(height: 28),
+            Text(
+              'CALENDAR',
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: AppColors.violet,
+                letterSpacing: 2,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Every day you hit your goal, filled in.',
+              style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
+            ),
+            const SizedBox(height: 16),
+            const MonthCalendar(),
+            const SizedBox(height: 28),
             _SummaryCard(
               total: report.total,
               sessions: report.sessionCount,
@@ -54,6 +78,8 @@ class ReportScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             WeeklyReport(filter: filter),
+            const SizedBox(height: 28),
+            _HistoryEntryCard(filter: filter),
             const SizedBox(height: 28),
             const _LockedWeeksCard(),
           ],
@@ -121,6 +147,68 @@ class _Stat extends StatelessWidget {
             style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Tappable entry to the full session list. Reloads the report + streak on
+/// return, so edits made in history (delete, back-date, retime) show up here.
+class _HistoryEntryCard extends StatelessWidget {
+  const _HistoryEntryCard({required this.filter});
+
+  final InstrumentFilter filter;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final count = context.watch<HistoryViewModel>().sessions.length;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: () async {
+        final report = context.read<ReportViewModel>();
+        final streak = context.read<StreakViewModel>();
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => HistoryScreen(filter: filter),
+          ),
+        );
+        await Future.wait([report.load(), streak.load()]);
+      },
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.cardBorder),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.history, color: AppColors.violet),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'All sessions',
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    count == 0
+                        ? 'Log one you did off-app'
+                        : '$count logged · tap to edit or add',
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: Colors.white60),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: Colors.white38),
+          ],
+        ),
       ),
     );
   }

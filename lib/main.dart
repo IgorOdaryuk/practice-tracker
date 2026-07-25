@@ -1,5 +1,9 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'data/database_service.dart';
 import 'data/practice_repository.dart';
@@ -9,12 +13,22 @@ import 'ui/home_screen.dart';
 import 'ui/onboarding/onboarding_flow.dart';
 import 'ui/widgets/gradient_background.dart';
 import 'viewmodels/app_view_model.dart';
+import 'viewmodels/history_view_model.dart';
 import 'viewmodels/report_view_model.dart';
 import 'viewmodels/rewards_view_model.dart';
+import 'viewmodels/streak_view_model.dart';
 import 'viewmodels/timer_view_model.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Desktop builds (macOS/Windows/Linux) have no bundled SQLite, so route
+  // sqflite through its FFI factory. Mobile (iOS/Android) uses the platform
+  // implementation and skips this entirely.
+  if (!kIsWeb && (Platform.isMacOS || Platform.isWindows || Platform.isLinux)) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
 
   final databaseService = DatabaseService();
   final PracticeRepository repository =
@@ -52,6 +66,10 @@ class PracticeTrackerApp extends StatelessWidget {
           create: (_) => TimerViewModel(repository, settings: settings),
         ),
         ChangeNotifierProvider(create: (_) => ReportViewModel(repository)),
+        ChangeNotifierProvider(
+          create: (_) => StreakViewModel(repository, settings),
+        ),
+        ChangeNotifierProvider(create: (_) => HistoryViewModel(repository)),
         ChangeNotifierProvider(create: (_) => RewardsViewModel(repository)),
       ],
       child: MaterialApp(

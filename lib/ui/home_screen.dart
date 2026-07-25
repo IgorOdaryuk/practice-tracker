@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../viewmodels/history_view_model.dart';
 import '../viewmodels/report_view_model.dart';
 import '../viewmodels/rewards_view_model.dart';
+import '../viewmodels/streak_view_model.dart';
+import 'path/your_path_screen.dart';
 import 'practice/practice_screen.dart';
 import 'report/report_screen.dart';
 import 'report/rewards_screen.dart';
@@ -20,6 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
   static const List<Widget> _tabs = [
+    YourPathScreen(),
     PracticeScreen(),
     ReportScreen(),
     RewardsScreen(),
@@ -28,8 +32,12 @@ class _HomeScreenState extends State<HomeScreen> {
   void _onSelect(int index) {
     setState(() => _index = index);
     // Refresh the data a tab shows when it becomes visible.
-    if (index == 1) context.read<ReportViewModel>().load();
-    if (index == 2) context.read<RewardsViewModel>().load();
+    if (index == 2) {
+      context.read<ReportViewModel>().load();
+      context.read<StreakViewModel>().load();
+      context.read<HistoryViewModel>().load();
+    }
+    if (index == 3) context.read<RewardsViewModel>().load();
   }
 
   @override
@@ -40,6 +48,11 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: _index,
         onDestinationSelected: _onSelect,
         destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.route_outlined),
+            selectedIcon: Icon(Icons.route),
+            label: 'Path',
+          ),
           NavigationDestination(
             icon: Icon(Icons.timer_outlined),
             selectedIcon: Icon(Icons.timer),

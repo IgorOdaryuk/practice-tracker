@@ -18,11 +18,19 @@ class AppViewModel extends ChangeNotifier {
   Object? _error;
   bool _onboarded = false;
   InstrumentFilter _filter = InstrumentFilter.all;
+  int _years = 0;
+  String? _goalId;
 
   bool get loading => _loading;
   Object? get error => _error;
   bool get onboarded => _onboarded;
   InstrumentFilter get filter => _filter;
+
+  /// Years of experience the user reported (0 until onboarded).
+  int get years => _years;
+
+  /// The roadmap goal the user chose during onboarding (null until set).
+  String? get goalId => _goalId;
 
   Future<void> load() async {
     _loading = true;
@@ -31,6 +39,8 @@ class AppViewModel extends ChangeNotifier {
     try {
       _onboarded = await _settings.isOnboarded();
       _filter = await _settings.instrumentFilter();
+      _years = await _settings.experienceYears();
+      _goalId = await _settings.goalId();
     } catch (error) {
       // Never strand the user on an infinite spinner: surface the error so the
       // root can offer Retry instead of hanging forever.
@@ -41,9 +51,21 @@ class AppViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> completeOnboarding(InstrumentFilter filter) async {
-    await _settings.completeOnboarding(filter);
+  Future<void> completeOnboarding(
+    InstrumentFilter filter, {
+    required int years,
+    required String goalId,
+    required int dailyGoalSeconds,
+  }) async {
+    await _settings.completeOnboarding(
+      filter,
+      years: years,
+      goalId: goalId,
+      dailyGoalSeconds: dailyGoalSeconds,
+    );
     _filter = filter;
+    _years = years;
+    _goalId = goalId;
     _onboarded = true;
     notifyListeners();
   }

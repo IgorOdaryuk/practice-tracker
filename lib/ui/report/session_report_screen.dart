@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/duration_format.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../widgets/exercise_visuals.dart';
+import '../widgets/gradient_background.dart';
 import '../widgets/weekly_report.dart';
 
 /// Shown right after a session is saved: what you just did, Beats earned, and
@@ -27,86 +28,103 @@ class SessionReportScreen extends StatelessWidget {
     final filter = context.read<AppViewModel>().filter;
     final beatsEarned = beatsFromSeconds(duration.inSeconds);
 
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const Text('Session complete'),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _SessionVerdict(duration: duration),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Icon(iconForExercise(exercise.id),
-                      color: AppColors.violet, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${exercise.name}  ·  ${duration.compact}',
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(color: Colors.white70),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.violetDeep.withValues(alpha: 0.5),
-                      AppColors.magenta.withValues(alpha: 0.35),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Row(
+    // Own opaque backdrop so this pushed route fully covers the screen behind it
+    // during the transition — otherwise the transparent scaffold lets the
+    // practice screen show through and the two appear to overlap.
+    return GradientBackground(
+      animate: false,
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: const Text('Session complete'),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _SessionVerdict(duration: duration),
+                const SizedBox(height: 10),
+                Row(
                   children: [
-                    const Text('🎵', style: TextStyle(fontSize: 28)),
-                    const SizedBox(width: 14),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('+$beatsEarned Beats',
-                            style: theme.textTheme.headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w700)),
-                        Text('earned this session',
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: Colors.white70)),
-                      ],
+                    Icon(
+                      iconForExercise(exercise.id),
+                      color: AppColors.violet,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${exercise.name}  ·  ${duration.compact}',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: Colors.white70,
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 28),
-              Text(
-                'YOUR WEEK',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: AppColors.violet,
-                  letterSpacing: 2,
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppColors.violetDeep.withValues(alpha: 0.5),
+                        AppColors.magenta.withValues(alpha: 0.35),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Row(
+                    children: [
+                      const Text('🎵', style: TextStyle(fontSize: 28)),
+                      const SizedBox(width: 14),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '+$beatsEarned Beats',
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            'earned this session',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'What you played — and where the gaps still are.',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: Colors.white60),
-              ),
-              const SizedBox(height: 16),
-              WeeklyReport(filter: filter),
-              const SizedBox(height: 28),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(54),
+                const SizedBox(height: 28),
+                Text(
+                  'YOUR WEEK',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: AppColors.violet,
+                    letterSpacing: 2,
+                  ),
                 ),
-                child: const Text('Done'),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  'What you played — and where the gaps still are.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Colors.white60,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                WeeklyReport(filter: filter),
+                const SizedBox(height: 28),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(54),
+                  ),
+                  child: const Text('Done'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -201,10 +219,7 @@ class _SessionVerdictState extends State<_SessionVerdict> {
           subtitle,
           style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
         ),
-        if (actions != null) ...[
-          const SizedBox(height: 16),
-          actions,
-        ],
+        if (actions != null) ...[const SizedBox(height: 16), actions],
       ],
     );
   }
