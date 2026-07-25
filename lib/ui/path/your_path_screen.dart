@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/bass_roadmap.dart';
 import '../../theme/app_theme.dart';
@@ -45,8 +46,9 @@ class _Roadmap extends StatelessWidget {
       children: [
         Text(
           goal.label,
-          style:
-              theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
@@ -66,10 +68,10 @@ class _Roadmap extends StatelessWidget {
   }
 
   String _levelLabel(ExperienceLevel level) => switch (level) {
-        ExperienceLevel.beginner => 'Beginner',
-        ExperienceLevel.intermediate => 'Intermediate',
-        ExperienceLevel.advanced => 'Advanced',
-      };
+    ExperienceLevel.beginner => 'Beginner',
+    ExperienceLevel.intermediate => 'Intermediate',
+    ExperienceLevel.advanced => 'Advanced',
+  };
 }
 
 class _StageTile extends StatelessWidget {
@@ -88,12 +90,25 @@ class _StageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Timeline rail: numbered node + connecting line.
-          Column(
+    return Stack(
+      children: [
+        // Connecting line from just below this node down to the tile's bottom,
+        // so it meets the next node. Positioned (not Expanded inside an
+        // IntrinsicHeight) so wrapping item text can't cause a bottom overflow.
+        if (!isLast)
+          const Positioned(
+            left: 16,
+            top: 34,
+            bottom: 0,
+            child: SizedBox(
+              width: 2,
+              child: ColoredBox(color: AppColors.cardBorder),
+            ),
+          ),
+        Padding(
+          padding: EdgeInsets.only(bottom: isLast ? 0 : 22),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 34,
@@ -101,9 +116,7 @@ class _StageTile extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isCurrent
-                      ? AppColors.violetDeep
-                      : AppColors.card,
+                  color: isCurrent ? AppColors.violetDeep : AppColors.card,
                   border: Border.all(
                     color: isCurrent ? AppColors.violet : AppColors.cardBorder,
                     width: isCurrent ? 2 : 1,
@@ -117,66 +130,105 @@ class _StageTile extends StatelessWidget {
                   ),
                 ),
               ),
-              if (!isLast)
-                Expanded(
-                  child: Container(width: 2, color: AppColors.cardBorder),
-                ),
-            ],
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          stage.title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      if (isCurrent)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: AppColors.violetDeep.withValues(alpha: 0.35),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                                color: AppColors.violet.withValues(alpha: 0.6)),
-                          ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
                           child: Text(
-                            'now',
-                            style: TextStyle(
-                              color: AppColors.violet,
-                              fontSize: 11,
+                            stage.title,
+                            style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
+                              color: Colors.white,
                             ),
                           ),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  for (final item in stage.items)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 2),
-                      child: Text(
-                        '· $item',
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(color: Colors.white70),
-                      ),
+                        if (isCurrent)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.violetDeep.withValues(
+                                alpha: 0.35,
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: AppColors.violet.withValues(alpha: 0.6),
+                              ),
+                            ),
+                            child: Text(
+                              'now',
+                              style: TextStyle(
+                                color: AppColors.violet,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                ],
+                    const SizedBox(height: 6),
+                    for (final item in stage.items)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: Text(
+                          '· $item',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ),
+                    if (stage.videoUrl != null) ...[
+                      const SizedBox(height: 8),
+                      _WatchButton(url: stage.videoUrl!),
+                    ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Opens a stage's lesson video in the YouTube app / browser.
+class _WatchButton extends StatelessWidget {
+  const _WatchButton({required this.url});
+
+  final String url;
+
+  Future<void> _open(BuildContext context) async {
+    final ok = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Couldn't open the video")));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: OutlinedButton.icon(
+        onPressed: () => _open(context),
+        icon: const Icon(Icons.play_circle_outline, size: 18),
+        label: const Text('Watch lesson'),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.violet,
+          side: const BorderSide(color: AppColors.cardBorder),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        ),
       ),
     );
   }

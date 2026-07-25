@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:practice_tracker/data/settings_service.dart';
+import 'package:practice_tracker/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fakes.dart';
+
+void main() {
+  setUp(() {
+    // Onboarded straight onto a Fundamentals-led path (F4 has the long,
+    // wrap-prone "Mute unused strings…" line that used to overflow).
+    SharedPreferences.setMockInitialValues({
+      'onboarding_complete': true,
+      'instrument_filter': 'bass',
+      'roadmap_goal_id': 'groove',
+      'experience_years': 1,
+    });
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  Widget app() => PracticeTrackerApp(
+        repository: FakePracticeRepository(),
+        settings: SettingsService(),
+        animateBackground: false,
+      );
+
+  testWidgets('roadmap tiles render on a narrow screen without overflow',
+      (tester) async {
+    // A narrow phone width forces the long stage item to wrap onto two lines —
+    // the case that previously overflowed the timeline tile by ~20px.
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle(); // throws if any RenderFlex overflows
+
+    // Path tab is the default landing tab; the roadmap is on screen.
+    expect(find.text('Your path'), findsOneWidget);
+    expect(find.text('Fretting-hand basics'), findsOneWidget);
+    // The long, wrap-prone item is present.
+    expect(
+      find.textContaining('Mute unused strings'),
+      findsOneWidget,
+    );
+  });
+}
