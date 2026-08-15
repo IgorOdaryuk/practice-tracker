@@ -38,13 +38,34 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     );
   }
 
-  Future<void> _finish(String goalId) {
-    return context.read<AppViewModel>().completeOnboarding(
-          _filter,
-          years: _years,
-          goalId: goalId,
-          dailyGoalSeconds: _dailyMinutes * 60,
-        );
+  bool _finishing = false;
+
+  /// Writes the answers and lets the root swap in the home shell.
+  ///
+  /// The step's callback returns void, so a failure here would otherwise vanish:
+  /// the button would appear to do nothing, on the last screen of the funnel,
+  /// with every answer about to be lost. A failed write is reported instead, and
+  /// tapping again retries.
+  Future<void> _finish(String goalId) async {
+    if (_finishing) return;
+    _finishing = true;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await context.read<AppViewModel>().completeOnboarding(
+            _filter,
+            years: _years,
+            goalId: goalId,
+            dailyGoalSeconds: _dailyMinutes * 60,
+          );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text("Couldn't save your answers — tap to try again."),
+        ),
+      );
+    } finally {
+      _finishing = false;
+    }
   }
 
   @override
