@@ -279,13 +279,15 @@ class _YearsStepState extends State<YearsStep> {
       onContinue: () => widget.onDone(_year),
       child: Center(
         child: SizedBox(
-          height: 220,
+          // Tall enough to show seven years at once: crossing the range should
+          // take a flick or two, not a gesture per year.
+          height: 308,
           child: Stack(
             alignment: Alignment.center,
             children: [
               // Selection highlight band.
               Container(
-                height: 52,
+                height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.violetDeep.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(12),
@@ -294,8 +296,11 @@ class _YearsStepState extends State<YearsStep> {
               ),
               ListWheelScrollView.useDelegate(
                 controller: _controller,
-                itemExtent: 52,
+                itemExtent: 44,
                 perspective: 0.004,
+                // A wheel that curves too hard hides the far years and makes
+                // the whole thing feel shorter than it is.
+                diameterRatio: 2.2,
                 physics: const FixedExtentScrollPhysics(),
                 onSelectedItemChanged: (i) => setState(() => _year = i + 1),
                 childDelegate: ListWheelChildBuilderDelegate(
