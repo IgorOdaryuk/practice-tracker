@@ -28,6 +28,8 @@ class SettingsService {
   static const String _kDraftExercise = 'draft_exercise_id';
   static const String _kDraftStartedAt = 'draft_started_at';
   static const String _kDraftElapsed = 'draft_elapsed_seconds';
+  static const String _kUnlocked = 'entitlement_unlocked';
+  static const String _kTrialStartedAt = 'trial_started_at';
 
   /// Default daily goal: 20 minutes — a realistic, keepable habit target.
   static const int defaultDailyGoalSeconds = 20 * 60;
@@ -118,6 +120,39 @@ class SettingsService {
     await prefs.remove(_kDraftExercise);
     await prefs.remove(_kDraftStartedAt);
     await prefs.remove(_kDraftElapsed);
+  }
+
+  // --- Entitlement cache (source of truth is the store, this is the mirror) ---
+  //
+  // The store is asked on every launch, but it needs the network and a moment
+  // to answer. Mirroring the answer here means a user who already paid never
+  // sees their own progress locked while the app is still talking to the store.
+
+  Future<bool> isUnlocked() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kUnlocked) ?? false;
+  }
+
+  Future<void> setUnlocked(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kUnlocked, value);
+  }
+
+  /// When the free period began, or null if it never did.
+  Future<DateTime?> trialStartedAt() async {
+    final prefs = await SharedPreferences.getInstance();
+    final ms = prefs.getInt(_kTrialStartedAt);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  /// Keeps the *earliest* start ever seen. The store may report the trial again
+  /// on a restore, and a later timestamp would silently extend the free period.
+  Future<void> rememberTrialStart(DateTime startedAt) async {
+    final prefs = await SharedPreferences.getInstance();
+    final existing = prefs.getInt(_kTrialStartedAt);
+    final incoming = startedAt.millisecondsSinceEpoch;
+    if (existing != null && existing <= incoming) return;
+    await prefs.setInt(_kTrialStartedAt, incoming);
   }
 
   /// Clears everything — used by dev tooling and tests.

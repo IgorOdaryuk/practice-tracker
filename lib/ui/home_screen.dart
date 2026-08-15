@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../viewmodels/history_view_model.dart';
 import '../viewmodels/report_view_model.dart';
 import '../viewmodels/rewards_view_model.dart';
+import '../viewmodels/access_view_model.dart';
 import '../viewmodels/streak_view_model.dart';
 import 'path/your_path_screen.dart';
+import 'paywall/paywall_view.dart';
 import 'practice/practice_screen.dart';
 import 'report/report_screen.dart';
 import 'report/rewards_screen.dart';
@@ -22,12 +24,17 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
-  static const List<Widget> _tabs = [
-    YourPathScreen(),
-    PracticeScreen(),
-    ReportScreen(),
-    RewardsScreen(),
-  ];
+  /// What the purchase buys is the *record* of the practice — the roadmap and
+  /// the report — so those two are swapped for the paywall once the free period
+  /// ends. The timer and the Beats stay open on purpose: practising is never
+  /// blocked, and the reward counter keeps giving an unpaid user a reason to
+  /// come back, which is what makes the locked report worth buying later.
+  List<Widget> _tabs(bool hasAccess) => [
+        hasAccess ? const YourPathScreen() : const PaywallView(),
+        const PracticeScreen(),
+        hasAccess ? const ReportScreen() : const PaywallView(),
+        const RewardsScreen(),
+      ];
 
   void _onSelect(int index) {
     setState(() => _index = index);
@@ -43,7 +50,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _index, children: _tabs),
+      body: IndexedStack(
+        index: _index,
+        children: _tabs(context.watch<AccessViewModel>().hasAccess),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _onSelect,

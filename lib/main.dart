@@ -1,17 +1,22 @@
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'data/database_service.dart';
 import 'data/practice_repository.dart';
+import 'data/purchase_service.dart';
 import 'data/settings_service.dart';
 import 'theme/app_theme.dart';
 import 'ui/home_screen.dart';
 import 'ui/onboarding/onboarding_flow.dart';
+import 'ui/paywall/paywall_view.dart';
 import 'ui/widgets/gradient_background.dart';
+import 'viewmodels/access_view_model.dart';
 import 'viewmodels/app_view_model.dart';
 import 'viewmodels/history_view_model.dart';
 import 'viewmodels/report_view_model.dart';
@@ -30,13 +35,35 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   }
 
+  // Space Grotesk ships under the SIL Open Font Licence, which asks for the
+  // licence to travel with the font. Registering it here puts it in the
+  // "Legal" screen Flutter builds from the licence registry.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      const ['Space Grotesk'],
+      await rootBundle.loadString('assets/fonts/OFL.txt'),
+    );
+  });
+
   final databaseService = DatabaseService();
-  final PracticeRepository repository =
-      SqflitePracticeRepository(databaseService);
+  final PracticeRepository repository = SqflitePracticeRepository(
+    databaseService,
+  );
   final settingsService = SettingsService();
 
+  // Only iOS and Android have a store; the macOS build used for development
+  // gets a stand-in so it runs with everything open instead of crashing.
+  final PurchaseBackend purchases =
+      !kIsWeb && (Platform.isIOS || Platform.isAndroid)
+      ? StorePurchaseBackend()
+      : UnsupportedPurchaseBackend();
+
   runApp(
-    PracticeTrackerApp(repository: repository, settings: settingsService),
+    PracticeTrackerApp(
+      repository: repository,
+      settings: settingsService,
+      purchases: purchases,
+    ),
   );
 }
 
@@ -45,11 +72,16 @@ class PracticeTrackerApp extends StatelessWidget {
     super.key,
     required this.repository,
     required this.settings,
+    this.purchases,
     this.animateBackground = true,
   });
 
   final PracticeRepository repository;
   final SettingsService settings;
+
+  /// The store. Tests and the desktop build pass a stand-in; null falls back to
+  /// "no store here", which leaves every screen open.
+  final PurchaseBackend? purchases;
 
   /// Off in widget tests so the always-on aurora ticker doesn't keep the tree
   /// from settling. Production leaves it on (and it self-disables on the OS
@@ -62,6 +94,12 @@ class PracticeTrackerApp extends StatelessWidget {
       providers: [
         Provider<PracticeRepository>.value(value: repository),
         ChangeNotifierProvider(create: (_) => AppViewModel(settings)),
+        ChangeNotifierProvider(
+          create: (_) => AccessViewModel(
+            purchases ?? UnsupportedPurchaseBackend(),
+            settings,
+          ),
+        ),
         ChangeNotifierProvider(
           create: (_) => TimerViewModel(repository, settings: settings),
         ),
@@ -95,9 +133,7 @@ class _Root extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.watch<AppViewModel>();
     if (app.loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (app.error != null) {
       return Scaffold(
@@ -122,6 +158,18 @@ class _Root extends StatelessWidget {
         ),
       );
     }
-    return app.onboarded ? const HomeScreen() : const OnboardingFlow();
+    if (!app.onboarded) return const OnboardingFlow();
+
+    final access = context.watch<AccessViewModel>();
+    // Straight after onboarding, before anything is unlocked, the free period
+    // has to be offered explicitly: the guideline wants the terms shown *before*
+    // the trial starts, and starting it silently would also hide the price.
+    if (access.hasStore && !access.trialStarted && !access.unlocked) {
+      if (access.loading) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      return PaywallView(onTrialStarted: () {});
+    }
+    return const HomeScreen();
   }
 }
