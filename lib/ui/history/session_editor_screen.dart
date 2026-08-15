@@ -111,10 +111,19 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     });
   }
 
+  /// Nobody practises for twelve hours straight; a number that large is a typo,
+  /// and letting it through quietly poisons the streak, the calendar and the
+  /// report with no obvious cause.
+  static const int _maxSessionSeconds = 12 * 60 * 60;
+
   Future<void> _save() async {
     final seconds = _durationSeconds;
     if (seconds <= 0) {
       _toast('Enter a duration greater than zero.');
+      return;
+    }
+    if (seconds > _maxSessionSeconds) {
+      _toast('That is over 12 hours — check the minutes.');
       return;
     }
     if (_when.isAfter(DateTime.now())) {

@@ -18,10 +18,13 @@ class ReportViewModel extends ChangeNotifier {
   final DateTime Function() _now;
 
   /// Local midnight on the Monday of the week containing [from].
-  static DateTime startOfWeek(DateTime from) {
-    final midnight = DateTime(from.year, from.month, from.day);
-    return midnight.subtract(Duration(days: midnight.weekday - 1));
-  }
+  ///
+  /// Stepping back through the constructor rather than subtracting a Duration:
+  /// in the week the clocks change a day is not 24 hours, and subtracting one
+  /// lands at 23:00 the evening before — which would pull the previous Sunday's
+  /// practice into this week's report.
+  static DateTime startOfWeek(DateTime from) =>
+      DateTime(from.year, from.month, from.day - (from.weekday - 1));
 
   bool _loading = false;
   Object? _error;
