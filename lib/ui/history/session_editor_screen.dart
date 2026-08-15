@@ -25,6 +25,25 @@ class SessionEditorScreen extends StatefulWidget {
   State<SessionEditorScreen> createState() => _SessionEditorScreenState();
 }
 
+/// Keeps a number field inside its range as it is typed — seconds stop at 59,
+/// so "90 seconds" can never be entered where a minute and a half was meant.
+class _MaxValueFormatter extends TextInputFormatter {
+  const _MaxValueFormatter(this.max);
+
+  final int max;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.isEmpty) return newValue;
+    final value = int.tryParse(newValue.text);
+    if (value == null || value > max) return oldValue;
+    return newValue;
+  }
+}
+
 class _SessionEditorScreenState extends State<SessionEditorScreen> {
   late String _exerciseId;
   late DateTime _when;
@@ -42,9 +61,13 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     final options = _exerciseOptions();
     _exerciseId = existing?.exerciseId ?? options.first.id;
     _when = existing?.startedAt ?? DateTime.now();
-    final dur = existing?.duration ?? Duration.zero;
-    _minutes = TextEditingController(text: '${dur.inMinutes}');
-    _seconds = TextEditingController(text: '${dur.inSeconds.remainder(60)}');
+    // Add mode starts empty rather than at "0": a zero sitting in the field is
+    // something to delete before typing, every single time.
+    final dur = existing?.duration;
+    _minutes = TextEditingController(text: dur == null ? '' : '${dur.inMinutes}');
+    _seconds = TextEditingController(
+      text: dur == null ? '' : '${dur.inSeconds.remainder(60)}',
+    );
     _note = TextEditingController(text: existing?.note ?? '');
   }
 
@@ -100,15 +123,21 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       initialTime: TimeOfDay.fromDateTime(_when),
     );
     if (picked == null) return;
-    setState(() {
-      _when = DateTime(
-        _when.year,
-        _when.month,
-        _when.day,
-        picked.hour,
-        picked.minute,
-      );
-    });
+    final chosen = DateTime(
+      _when.year,
+      _when.month,
+      _when.day,
+      picked.hour,
+      picked.minute,
+    );
+    // Say so here rather than at save: the date picker already refuses future
+    // days, and being told about a bad time only after filling in the rest of
+    // the form means going back for it.
+    if (chosen.isAfter(DateTime.now())) {
+      _toast("That's still ahead — pick a time you've already practiced.");
+      return;
+    }
+    setState(() => _when = chosen);
   }
 
   /// Nobody practises for twelve hours straight; a number that large is a typo,
@@ -245,9 +274,12 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Expanded(child: _numberField(_minutes, 'min')),
+                  Expanded(child: _numberField(_minutes, 'min', maxDigits: 4)),
                   const SizedBox(width: 12),
-                  Expanded(child: _numberField(_seconds, 'sec')),
+                  Expanded(
+                    child: _numberField(_seconds, 'sec',
+                        maxDigits: 2, maxValue: 59),
+                  ),
                 ],
               ),
               const SizedBox(height: 24),
@@ -326,17 +358,25 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     ),
   );
 
-  Widget _numberField(TextEditingController controller, String suffix) {
+  Widget _numberField(
+    TextEditingController controller,
+    String suffix, {
+    required int maxDigits,
+    int? maxValue,
+  }) {
     return TextField(
       controller: controller,
       enabled: !_saving,
       keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      decoration: _fieldDecoration().copyWith(
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        if (maxValue != null) _MaxValueFormatter(maxValue),
+      ],
+      decoration: _fieldDecoration(hint: '0').copyWith(
         suffixText: suffix,
         counterText: '',
       ),
-      maxLength: 4,
+      maxLength: maxDigits,
     );
   }
 
