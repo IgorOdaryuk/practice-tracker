@@ -185,7 +185,7 @@ class _StageTile extends StatelessWidget {
                       ),
                     if (stage.videoUrl != null) ...[
                       const SizedBox(height: 8),
-                      _WatchButton(url: stage.videoUrl!),
+                      WatchButton(url: stage.videoUrl!),
                     ],
                   ],
                 ),
@@ -199,17 +199,28 @@ class _StageTile extends StatelessWidget {
 }
 
 /// Opens a stage's lesson video in the YouTube app / browser.
-class _WatchButton extends StatelessWidget {
-  const _WatchButton({required this.url});
+///
+/// Public so its failure paths can be tested directly: the links are entered by
+/// hand and are the one place in this screen that can throw.
+class WatchButton extends StatelessWidget {
+  const WatchButton({super.key, required this.url});
 
   final String url;
 
   Future<void> _open(BuildContext context) async {
-    final ok = await launchUrl(
-      Uri.parse(url),
-      mode: LaunchMode.externalApplication,
-    );
-    if (!ok && context.mounted) {
+    // Lesson links are typed in by hand. A malformed one makes Uri.parse throw,
+    // and a scheme nothing can open makes launchUrl throw — neither should take
+    // the app down when someone taps a lesson.
+    var opened = false;
+    final uri = Uri.tryParse(url);
+    if (uri != null) {
+      try {
+        opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (_) {
+        opened = false;
+      }
+    }
+    if (!opened && context.mounted) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text("Couldn't open the video")));

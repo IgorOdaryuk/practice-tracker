@@ -32,6 +32,12 @@ class _GradientBackgroundState extends State<GradientBackground>
   final ValueNotifier<double> _time = ValueNotifier<double>(0);
   late final Ticker _ticker;
 
+  /// Remembered rather than passed in: [_syncTicker] is also called from
+  /// dependency and widget updates, which know nothing about the lifecycle. With
+  /// the state assumed instead of stored, any rebuild while backgrounded would
+  /// start the aurora animating over a screen nobody is looking at.
+  bool _resumed = true;
+
   @override
   void initState() {
     super.initState();
@@ -56,14 +62,15 @@ class _GradientBackgroundState extends State<GradientBackground>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // No point burning GPU on an aurora nobody can see; resume when we're back.
-    _syncTicker(resumed: state == AppLifecycleState.resumed);
+    _resumed = state == AppLifecycleState.resumed;
+    _syncTicker();
   }
 
   bool get _reduceMotion =>
       MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
-  void _syncTicker({bool resumed = true}) {
-    final shouldRun = widget.animate && !_reduceMotion && resumed;
+  void _syncTicker() {
+    final shouldRun = widget.animate && !_reduceMotion && _resumed;
     if (shouldRun && !_ticker.isActive) {
       _ticker.start();
     } else if (!shouldRun && _ticker.isActive) {
