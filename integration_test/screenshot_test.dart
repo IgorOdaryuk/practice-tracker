@@ -31,10 +31,12 @@ void main() {
     await repository.deleteAll();
     final today = DateTime.now();
     final exercises = exercisesFor(InstrumentFilter.bass);
+    // Enough days over the 30-minute goal to show a streak worth having, with
+    // one missed day early on so the calendar does not look printed.
     const minutesByDay = [
-      35, 25, 0, 40, 30, 20, 45, // three weeks back
-      30, 40, 25, 0, 35, 50, 30,
-      25, 45, 35, 30, 40, 25, 35,
+      35, 40, 0, 45, 30, 25, 50, // three weeks back
+      30, 45, 35, 40, 30, 55, 35,
+      40, 45, 35, 30, 50, 35, 40,
     ];
 
     for (var daysAgo = minutesByDay.length - 1; daysAgo >= 0; daysAgo--) {
