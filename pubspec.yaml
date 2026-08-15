@@ -40,12 +40,17 @@ dependencies:
   # keeps using plain sqflite. Wired up conditionally in main().
   sqflite_common_ffi: ^2.4.2
   path: ^1.9.1
-  google_fonts: ^8.1.0
   shared_preferences: ^2.5.5
   url_launcher: ^6.3.2
+  in_app_purchase: ^3.3.0
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+
+  # Drives the app on a real device/simulator (integration_test/) so layout is
+  # verified at the true screen size, not the 800x600 widget-test canvas.
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -54,6 +59,20 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+# App icon generation: `dart run flutter_launcher_icons` fans the master out to
+# every iOS and Android size. Edit assets/icon/, never the generated files.
+flutter_launcher_icons:
+  image_path: "assets/icon/app_icon.png"
+  ios: true
+  # iOS rejects icons with an alpha channel, so it is flattened on the way in.
+  remove_alpha_ios: true
+  android: true
+  # Adaptive icon: the mark rides on a solid dark face, matching the app's own
+  # background, so launcher masks and parallax never expose an empty corner.
+  adaptive_icon_background: "#0A0810"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -71,6 +90,22 @@ flutter:
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+  assets:
+    - assets/fonts/OFL.txt
+
+  # Space Grotesk, bundled so the app never needs the network to look right.
+  # Static instances cut from the upstream variable font (OFL, licence shipped
+  # alongside and registered in main.dart).
+  fonts:
+    - family: Space Grotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-400.ttf
+          weight: 400
+        - asset: assets/fonts/SpaceGrotesk-500.ttf
+          weight: 500
+        - asset: assets/fonts/SpaceGrotesk-700.ttf
+          weight: 700
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
