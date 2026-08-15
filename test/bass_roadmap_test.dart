@@ -61,10 +61,10 @@ void main() {
   group('catalogue integrity', () {
     test('every goal points at real clusters', () {
       for (final goal in kBassGoals) {
-        expect(() => clusterById(goal.targetClusterId), returnsNormally,
+        expect(clusterById(goal.targetClusterId), isNotNull,
             reason: '${goal.id} target');
         for (final pid in goal.prereqClusterIds) {
-          expect(() => clusterById(pid), returnsNormally,
+          expect(clusterById(pid), isNotNull,
               reason: '${goal.id} prereq $pid');
         }
       }

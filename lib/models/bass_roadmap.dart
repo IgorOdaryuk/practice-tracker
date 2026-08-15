@@ -304,7 +304,18 @@ const List<SkillCluster> kClusters = [
   _reading,
 ];
 
-SkillCluster clusterById(String id) => kClusters.firstWhere((c) => c.id == id);
+/// The cluster with this id, or null if the content does not define one.
+///
+/// Returns null rather than throwing: the goals reference clusters by string,
+/// the catalogue is edited by hand, and a typo should cost a missing section of
+/// the roadmap — not the whole screen. `bass_roadmap_test` asserts every id in
+/// use resolves, so a typo is caught long before it ships.
+SkillCluster? clusterById(String id) {
+  for (final cluster in kClusters) {
+    if (cluster.id == id) return cluster;
+  }
+  return null;
+}
 
 // --- Goal catalogue (draft content) ----------------------------------------
 
@@ -372,15 +383,15 @@ List<RoadmapStage> buildRoadmap(BassGoal goal, ExperienceLevel level) {
       !s.advancedOnly || level == ExperienceLevel.advanced;
 
   if (level == ExperienceLevel.advanced) {
-    final target = clusterById(
-      goal.targetClusterId,
-    ).stages.where(visible).toList();
+    final target =
+        clusterById(goal.targetClusterId)?.stages.where(visible).toList() ??
+            const <RoadmapStage>[];
     return target.length > 2 ? target.sublist(2) : target;
   }
 
   final chain = [...goal.prereqClusterIds, goal.targetClusterId];
   final stages = chain
-      .expand((id) => clusterById(id).stages)
+      .expand((id) => clusterById(id)?.stages ?? const <RoadmapStage>[])
       .where(visible)
       .toList();
 

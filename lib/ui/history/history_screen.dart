@@ -125,11 +125,21 @@ class _SessionTile extends StatelessWidget {
             ],
           ),
         );
-        if (confirmed == true) {
+        if (confirmed != true) return false;
+        try {
           await onDelete();
           return true;
+        } catch (_) {
+          // Keep the row: letting it slide away while the record survives in the
+          // database means the session reappears on the next open, with nothing
+          // to explain why.
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text("Couldn't delete — try again.")),
+            );
+          }
+          return false;
         }
-        return false;
       },
       child: ListTile(
         onTap: onTap,
