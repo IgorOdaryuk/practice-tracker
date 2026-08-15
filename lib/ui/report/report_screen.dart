@@ -15,7 +15,9 @@ import '../widgets/weekly_report.dart';
 import 'month_calendar.dart';
 import 'streak_card.dart';
 
-/// Report tab: this week's coverage graph + a paywall teaser for past weeks.
+/// Report tab: the streak, the month calendar, this week's coverage graph, and
+/// the way into the full session history. Everything here is free — the app
+/// sells nothing, so there is no locked content to tease.
 class ReportScreen extends StatelessWidget {
   const ReportScreen({super.key});
 
@@ -81,7 +83,6 @@ class ReportScreen extends StatelessWidget {
             const SizedBox(height: 28),
             _HistoryEntryCard(filter: filter),
             const SizedBox(height: 28),
-            const _LockedWeeksCard(),
           ],
         ),
       ),
@@ -214,47 +215,3 @@ class _HistoryEntryCard extends StatelessWidget {
   }
 }
 
-class _LockedWeeksCard extends StatelessWidget {
-  const _LockedWeeksCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.lock_outline, color: AppColors.violet),
-              const SizedBox(width: 10),
-              Text(
-                'Unlock all weeks',
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'The free plan tracks the current week with every feature. Upgrade '
-            'to keep your full history and watch progress build week over week.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
-          ),
-          const SizedBox(height: 16),
-          FilledButton.tonal(
-            onPressed: null,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            child: const Text('Upgrade (coming soon)'),
-          ),
-        ],
-      ),
-    );
-  }
-}

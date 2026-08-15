@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:practice_tracker/data/settings_service.dart';
 import 'package:practice_tracker/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,8 +9,6 @@ import 'fakes.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    // Don't hit the network for fonts during tests.
-    GoogleFonts.config.allowRuntimeFetching = false;
   });
 
   // animateBackground:false keeps the always-on aurora ticker from preventing
@@ -76,11 +73,11 @@ void main() {
     await tester.tap(find.text('Report'));
     await tester.pumpAndSettle();
 
-    // Into the full session list (empty for a fresh install). Scroll to the
-    // bottom-most card first so the entry card clears the navigation bar.
+    // Into the full session list (empty for a fresh install). The entry card is
+    // the last thing on the report, so scroll it into view first.
     final reportList = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
-      find.text('Unlock all weeks'),
+      find.text('All sessions'),
       400,
       scrollable: reportList,
     );

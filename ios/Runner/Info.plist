@@ -49,6 +49,12 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- The app ships no encryption of its own: practice data is stored in a
+	     plain local SQLite file and nothing is transmitted. Declaring this here
+	     answers the export-compliance question once, instead of on every single
+	     upload to TestFlight and the App Store. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
