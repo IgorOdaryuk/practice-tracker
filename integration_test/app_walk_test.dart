@@ -1,0 +1,182 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:practice_tracker/data/database_service.dart';
+import 'dart:async';
+
+import 'package:practice_tracker/data/practice_repository.dart';
+import 'package:practice_tracker/data/purchase_service.dart';
+import 'package:practice_tracker/data/settings_service.dart';
+import 'package:practice_tracker/main.dart';
+import 'package:practice_tracker/ui/report/report_screen.dart';
+
+/// End-to-end walk over every screen, run on a real device or simulator:
+///
+///     flutter test integration_test -d <device-id>
+///
+/// Widget tests run at a fixed 800x600 logical canvas, so they cannot see what
+/// a real phone screen does to the layout. This walk drives the app at the
+/// device's true size and orientation — any RenderFlex overflow, unbounded
+/// constraint, or runtime exception on the way fails the test.
+///
+/// The real repository and settings are used on purpose: this also exercises
+/// sqflite and shared_preferences through their platform channels, which unit
+/// tests replace with fakes.
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  /// The app under test, with two substitutions.
+  ///
+  /// The aurora background animates forever and `pumpAndSettle` waits for an
+  /// idle frame, so it is switched off exactly as in the widget tests. The store
+  /// is stubbed because the real StoreKit sandbox only answers when Xcode
+  /// launches the app with a StoreKit configuration attached, which a
+  /// `flutter test` run does not do — the paywall and the gate are still
+  /// exercised for real.
+  Widget app() => PracticeTrackerApp(
+        repository: SqflitePracticeRepository(DatabaseService()),
+        settings: SettingsService(),
+        purchases: _WalkPurchaseBackend(),
+        animateBackground: false,
+      );
+
+  /// Onboarding only appears on a fresh install. On a device that already ran
+  /// the app it is skipped, so the walk stays re-runnable.
+  Future<void> completeOnboardingIfShown(WidgetTester tester) async {
+    if (find.text('Get started').evaluate().isEmpty) return;
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bass'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('20 min'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('My phone is on silent'));
+    await tester.tap(find.text("I'm somewhere I won't be interrupted"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("I'm ready 🎯"));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Improve timing / groove'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Build my path'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openTab(WidgetTester tester, String label) async {
+    await tester.tap(find.text(label).last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('every screen renders on this device without overflow',
+      (tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    await completeOnboardingIfShown(tester);
+
+    // The free period has to be offered before anything opens up.
+    expect(find.text('Your first 14 days'), findsOneWidget);
+    await tester.tap(find.text('Start my 14 days'));
+    await tester.pumpAndSettle();
+
+    // Path — the roadmap tiles are the tallest content in the app.
+    await openTab(tester, 'Path');
+    expect(find.text('Your path'), findsOneWidget);
+
+    // Practice — run the timer for real, then stop and discard.
+    await openTab(tester, 'Practice');
+    expect(find.text('Start'), findsOneWidget);
+    await tester.tap(find.text('Start'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.text('Stop'));
+    await tester.pumpAndSettle();
+
+    // The stop nudge, then the review state with its note field.
+    expect(find.text('Stopping already?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Stop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save session'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+
+    // Report — streak card, month calendar, weekly bars.
+    await openTab(tester, 'Report');
+    await tester.pumpAndSettle();
+
+    // History and the manual-entry form, reached from the report. On a real
+    // phone this card sits below the fold, so it has to be scrolled to first —
+    // the 800x600 widget-test canvas showed it without any scrolling.
+    //
+    // The scrollable has to be named explicitly: [IndexedStack] keeps every tab
+    // alive, so a bare `find.byType(Scrollable)` matches several at once.
+    await tester.dragUntilVisible(
+      find.text('All sessions'),
+      find
+          .descendant(
+            of: find.byType(ReportScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      const Offset(0, -240),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All sessions'));
+    await tester.pumpAndSettle();
+    expect(find.text('History'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Rewards — the last tab.
+    await openTab(tester, 'Rewards');
+    await tester.pumpAndSettle();
+  });
+}
+
+/// Minimal store for the walk: buying just reports the purchase back, which is
+/// all the entitlement rules need.
+class _WalkPurchaseBackend implements PurchaseBackend {
+  final _controller = StreamController<List<PurchaseRecord>>.broadcast();
+
+  @override
+  bool get hasStore => true;
+
+  @override
+  Stream<List<PurchaseRecord>> get purchases => _controller.stream;
+
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<List<StoreProduct>> loadProducts(Set<String> ids) async => const [
+        StoreProduct(id: Products.trial, title: '14-day Trial', price: 'Free'),
+        StoreProduct(id: Products.unlock, title: 'Unlock', price: r'$9.99'),
+      ];
+
+  @override
+  Future<void> buy(String productId) async {
+    _controller.add([
+      PurchaseRecord(productId: productId, purchasedAt: null),
+    ]);
+  }
+
+  @override
+  Future<void> restorePurchases() async {}
+
+  @override
+  void dispose() => _controller.close();
+}
