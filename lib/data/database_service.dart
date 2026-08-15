@@ -24,7 +24,21 @@ class DatabaseService {
   // must share one `_open()`, otherwise each opens its own connection.
   Future<Database>? _dbFuture;
 
-  Future<Database> get database => _dbFuture ??= _open();
+  Future<Database> get database {
+    final cached = _dbFuture;
+    if (cached != null) return cached;
+    // A failed open must not be cached. Opening can fail for reasons that pass
+    // — no space left, a file still locked mid-restore — and holding on to the
+    // rejected future would keep replaying that one failure for the rest of the
+    // session, turning a moment of bad luck into an app that never works again
+    // until it is killed. Clearing it lets the next attempt genuinely retry.
+    final future = _open()
+      ..catchError((Object error) {
+        _dbFuture = null;
+        throw error;
+      });
+    return _dbFuture = future;
+  }
 
   Future<Database> _open() async {
     final path = _pathOverride ?? join(await getDatabasesPath(), _fileName);
