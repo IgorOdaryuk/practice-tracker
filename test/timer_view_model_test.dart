@@ -119,4 +119,51 @@ void main() {
     expect(vm.elapsed, const Duration(seconds: 300));
     expect(vm.exercise?.id, exercise.id);
   });
+
+  test('a session started before the draft finishes loading is not clobbered',
+      () async {
+    SharedPreferences.setMockInitialValues({
+      'draft_exercise_id': exercise.id,
+      'draft_started_at': DateTime(2026, 7, 12, 9).millisecondsSinceEpoch,
+      'draft_elapsed_seconds': 300,
+    });
+
+    final vm = TimerViewModel(
+      FakePracticeRepository(),
+      settings: SettingsService(),
+      now: now,
+    );
+    addTearDown(vm.dispose);
+
+    // The user taps Start inside the window where the draft is still being read
+    // off disk. Restoring on top of that would wipe the live session.
+    vm.selectExercise(exercise);
+    vm.start();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    expect(vm.status, TimerStatus.running);
+    expect(vm.restoredFromDraft, isFalse);
+    clock = clock.add(const Duration(seconds: 10));
+    vm.refreshFromClock();
+    expect(vm.elapsed, const Duration(seconds: 10),
+        reason: 'the fresh session, not the 300s draft');
+  });
+
+  test('backgrounding stops the ticker and resuming starts it again', () async {
+    final vm = TimerViewModel(FakePracticeRepository(), now: now);
+    addTearDown(vm.dispose);
+
+    vm.selectExercise(exercise);
+    vm.start();
+    expect(vm.tickerActive, isTrue);
+
+    vm.handleAppPaused();
+    expect(vm.tickerActive, isFalse, reason: 'nothing on screen to update');
+    // Time keeps accruing while backgrounded — it comes from the clock.
+    clock = clock.add(const Duration(seconds: 45));
+
+    vm.refreshFromClock();
+    expect(vm.tickerActive, isTrue);
+    expect(vm.elapsed, const Duration(seconds: 45));
+  });
 }

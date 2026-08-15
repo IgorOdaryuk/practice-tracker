@@ -52,6 +52,12 @@ class TimerViewModel extends ChangeNotifier {
   bool get isRunning => _status == TimerStatus.running;
   bool get restoredFromDraft => _restoredFromDraft;
 
+  /// Whether the per-second UI ticker is armed. Elapsed time never depends on
+  /// it (that comes from the clock) — it only drives repaints, so this exists
+  /// to assert that a backgrounded app stops ticking.
+  @visibleForTesting
+  bool get tickerActive => _ticker?.isActive ?? false;
+
   /// Picking an exercise is only allowed before the timer starts.
   void selectExercise(Exercise exercise) {
     if (_status != TimerStatus.idle) return;
@@ -87,6 +93,9 @@ class TimerViewModel extends ChangeNotifier {
   void refreshFromClock() {
     if (_status != TimerStatus.running) return;
     _syncElapsed();
+    // The ticker was cancelled on the way out (see [handleAppPaused]), so it
+    // has to be restarted here or the readout would sit frozen after resume.
+    _startTicker();
     notifyListeners();
   }
 
@@ -94,6 +103,11 @@ class TimerViewModel extends ChangeNotifier {
   /// us) and flush the latest elapsed value to disk so a kill is recoverable.
   void handleAppPaused() {
     if (_status != TimerStatus.running) return;
+    // Nothing is on screen, so a per-second tick buys nothing and only keeps
+    // waking the app up (visible as battery drain on Android, where a
+    // backgrounded isolate can keep running). Elapsed time is derived from the
+    // wall clock, so pausing the ticker cannot lose a single second.
+    _stopTicker();
     _syncElapsed();
     unawaited(_persistDraft());
     notifyListeners();
@@ -205,6 +219,11 @@ class TimerViewModel extends ChangeNotifier {
     if (settings == null) return;
     final draft = await settings.readSessionDraft();
     if (draft == null) return;
+    // Reading the draft is asynchronous, and the user can tap Start during that
+    // window. Restoring on top of a session that has already begun would wipe
+    // it and drop the screen back into review, so a state change while we were
+    // loading means the draft has been superseded.
+    if (_status != TimerStatus.idle || _startedAt != null) return;
     final exercise = exerciseById(draft.exerciseId);
     if (exercise == null || draft.elapsedSeconds <= 0) {
       await settings.clearSessionDraft();
