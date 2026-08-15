@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:practice_tracker/data/settings_service.dart';
 import 'package:practice_tracker/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,7 +16,6 @@ void main() {
       'roadmap_goal_id': 'groove',
       'experience_years': 1,
     });
-    GoogleFonts.config.allowRuntimeFetching = false;
   });
 
   Widget app() => PracticeTrackerApp(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Palette for the dark, purple→near-black look.
 abstract final class AppColors {
@@ -22,6 +21,11 @@ abstract final class AppColors {
 }
 
 /// Builds the app's single dark theme with the Space Grotesk type family.
+/// The app's typeface, bundled in `assets/fonts/` rather than fetched at run
+/// time: a first launch without a network used to fall back to the system font,
+/// and this is now the only thing that would have needed the network at all.
+const String fontFamily = 'Space Grotesk';
+
 ThemeData buildAppTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: AppColors.violetDeep,
@@ -38,7 +42,7 @@ ThemeData buildAppTheme() {
     // Transparent so the gradient (painted once, app-wide) shows through.
     scaffoldBackgroundColor: Colors.transparent,
     canvasColor: Colors.transparent,
-    textTheme: GoogleFonts.spaceGroteskTextTheme(base.textTheme),
+    textTheme: base.textTheme.apply(fontFamily: fontFamily),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -49,14 +53,19 @@ ThemeData buildAppTheme() {
       indicatorColor: AppColors.violetDeep.withValues(alpha: 0.35),
       elevation: 0,
       labelTextStyle: WidgetStateProperty.all(
-        GoogleFonts.spaceGrotesk(fontSize: 12, fontWeight: FontWeight.w500),
+        const TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.violetDeep,
         foregroundColor: Colors.white,
-        textStyle: GoogleFonts.spaceGrotesk(
+        textStyle: const TextStyle(
+          fontFamily: fontFamily,
           fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
