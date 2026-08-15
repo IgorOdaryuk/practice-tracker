@@ -303,13 +303,24 @@ class _YearsStepState extends State<YearsStep> {
                   builder: (context, i) {
                     final year = i + 1;
                     final selected = year == _year;
-                    return Center(
-                      child: Text(
-                        '${_label(year)}  ${year == 1 ? 'year' : 'years'}',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: selected ? Colors.white : Colors.white38,
-                          fontWeight:
-                              selected ? FontWeight.w800 : FontWeight.w500,
+                    // A wheel only answers to a drag, but a list of numbers
+                    // invites a tap — so tapping a visible year scrolls to it
+                    // instead of doing nothing.
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _controller.animateToItem(
+                        i,
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOut,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '${_label(year)}  ${year == 1 ? 'year' : 'years'}',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: selected ? Colors.white : Colors.white38,
+                            fontWeight:
+                                selected ? FontWeight.w800 : FontWeight.w500,
+                          ),
                         ),
                       ),
                     );
