@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/practice_repository.dart';
 import '../../models/exercise.dart';
 import '../../models/rewards.dart';
 import '../../theme/app_theme.dart';
@@ -247,6 +248,11 @@ class _PracticeScreenState extends State<PracticeScreen>
                           switch (timer.status) {
                             TimerStatus.idle => 'Ready when you are',
                             TimerStatus.running => 'Keep going 🔥',
+                            // A planned run that ran its course is not the same
+                            // as giving up early, and must never be teased for
+                            // it — the app set that length itself.
+                            TimerStatus.review when timer.hitTarget =>
+                              "That's your time ⏱",
                             TimerStatus.review => timer.elapsed.inSeconds <= 600
                                 ? 'Are you serious? 🤨'
                                 : 'Nice — log it below',
@@ -334,10 +340,13 @@ class _ExerciseCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    exercise.blurb,
+                    exercise.blurb.isEmpty
+                        ? 'Your own exercise'
+                        : exercise.blurb,
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: Colors.white60),
                   ),
+                  _BestTempo(exerciseId: exercise.id),
                 ],
               ),
             ),
@@ -345,6 +354,69 @@ class _ExerciseCard extends StatelessWidget {
               TextButton(onPressed: onChange, child: const Text('Change')),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The fastest this exercise has ever been logged at.
+///
+/// Shown only once there is one: an empty "best: —" on every card would be
+/// noise for the majority of practice, which has no tempo attached at all.
+class _BestTempo extends StatefulWidget {
+  const _BestTempo({required this.exerciseId});
+
+  final String exerciseId;
+
+  @override
+  State<_BestTempo> createState() => _BestTempoState();
+}
+
+class _BestTempoState extends State<_BestTempo> {
+  int? _best;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(_BestTempo old) {
+    super.didUpdateWidget(old);
+    // The card is reused when the exercise changes, so the number has to
+    // follow it rather than sticking to whatever loaded first.
+    if (old.exerciseId != widget.exerciseId) {
+      setState(() => _best = null);
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    final id = widget.exerciseId;
+    final best = await context.read<PracticeRepository>().bestTempoFor(id);
+    // The exercise may have been changed again while this was in flight.
+    if (mounted && id == widget.exerciseId) setState(() => _best = best);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final best = _best;
+    if (best == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          const Icon(Icons.speed, size: 14, color: AppColors.violet),
+          const SizedBox(width: 6),
+          Text(
+            'Best $best BPM',
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: AppColors.violet),
+          ),
+        ],
       ),
     );
   }
@@ -398,6 +470,21 @@ class _Controls extends StatelessWidget {
               decoration: const InputDecoration(
                 labelText: 'Note (optional)',
                 hintText: 'What did you work on?',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Optional, and empty by default. Most practice has no single
+            // number attached; where it does, that number is the one that
+            // shows the thing you could not play getting closer to playable.
+            TextField(
+              enabled: !submitting,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.done,
+              onChanged: (value) => timer.setTempo(int.tryParse(value.trim())),
+              decoration: const InputDecoration(
+                labelText: 'Tempo (optional)',
+                hintText: 'BPM you played it at',
                 border: OutlineInputBorder(),
               ),
             ),

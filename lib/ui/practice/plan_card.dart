@@ -124,9 +124,13 @@ class _PlanRow extends StatelessWidget {
       // press, never something the plan does on your behalf.
       onTap: () {
         final exercise = exerciseById(item.exerciseId);
-        if (exercise != null) {
-          context.read<TimerViewModel>().selectExercise(exercise);
-        }
+        if (exercise == null) return;
+        final timer = context.read<TimerViewModel>();
+        timer.selectExercise(exercise);
+        // Arm the run for what is left of this line, so it ends itself and
+        // says so. Starting is still a deliberate press.
+        final left = item.minutes - plan.doneMinutesFor(item);
+        timer.setTarget(left > 0 ? Duration(minutes: left) : null);
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),

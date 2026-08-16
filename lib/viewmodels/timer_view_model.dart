@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../data/practice_repository.dart';
+import '../data/click_track.dart';
+import '../data/practice_signal.dart';
 import '../data/settings_service.dart';
 import '../models/exercise.dart';
 import '../models/practice_session.dart';
@@ -23,13 +25,16 @@ class TimerViewModel extends ChangeNotifier {
   TimerViewModel(
     this._repository, {
     this._settings,
+    PracticeSignal? signal,
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now {
+  })  : _signalPlayer = signal,
+        _now = now ?? DateTime.now {
     if (_settings != null) unawaited(_restoreDraft());
   }
 
   final PracticeRepository _repository;
   final SettingsService? _settings;
+  final PracticeSignal? _signalPlayer;
   final DateTime Function() _now;
 
   Timer? _ticker;
@@ -44,6 +49,16 @@ class TimerViewModel extends ChangeNotifier {
   /// user "we picked up where you left off".
   bool _restoredFromDraft = false;
 
+  /// How long this run is meant to last, when it was started from a line of
+  /// today's plan. Null for an open-ended session, which is still the default.
+  Duration? _target;
+
+  /// True once a targeted run has hit its time and stopped itself.
+  bool _hitTarget = false;
+
+  /// Tempo the user attached to this session in the review state, if any.
+  int? _tempoBpm;
+
   Exercise? get exercise => _exercise;
   TimerStatus get status => _status;
   Duration get elapsed => _elapsed;
@@ -51,6 +66,35 @@ class TimerViewModel extends ChangeNotifier {
   Object? get error => _error;
   bool get isRunning => _status == TimerStatus.running;
   bool get restoredFromDraft => _restoredFromDraft;
+
+  /// The planned length of this run, if it came from the plan.
+  Duration? get target => _target;
+
+  int? get tempoBpm => _tempoBpm;
+
+  /// Records the tempo for the session under review. Out-of-range values are
+  /// dropped rather than stored: a stray keystroke should not become a personal
+  /// best that never happened.
+  void setTempo(int? bpm) {
+    _tempoBpm =
+        (bpm != null && bpm >= ClickTrack.minBpm && bpm <= ClickTrack.maxBpm)
+            ? bpm
+            : null;
+    notifyListeners();
+  }
+
+  /// Whether the run ended by reaching its planned time rather than by a press
+  /// of Stop. The review screen says so, which is the difference between "you
+  /// gave up" and "that is your time".
+  bool get hitTarget => _hitTarget;
+
+  /// Arms a run for a planned length. Ignored once the timer is going, so a
+  /// rebuild cannot move the finish line mid-session.
+  void setTarget(Duration? target) {
+    if (_status != TimerStatus.idle) return;
+    _target = target;
+    _hitTarget = false;
+  }
 
   /// Whether the per-second UI ticker is armed. Elapsed time never depends on
   /// it (that comes from the clock) — it only drives repaints, so this exists
@@ -93,10 +137,31 @@ class TimerViewModel extends ChangeNotifier {
   void refreshFromClock() {
     if (_status != TimerStatus.running) return;
     _syncElapsed();
+    // Checked here too, not only on the tick: the app may have been in the
+    // background for the whole planned stretch, and the ticker is stopped
+    // while it is. Time is measured from the clock, so the target is reached
+    // whether or not anything was running to notice.
+    if (_checkTarget()) return;
     // The ticker was cancelled on the way out (see [handleAppPaused]), so it
     // has to be restarted here or the readout would sit frozen after resume.
     _startTicker();
     notifyListeners();
+  }
+
+  /// Stops the run if its planned time is up. Returns true when it did.
+  bool _checkTarget() {
+    final target = _target;
+    if (target == null || _status != TimerStatus.running) return false;
+    if (_elapsed < target) return false;
+    _hitTarget = true;
+    // Straight to review, exactly as a press of Stop would: the session is
+    // never saved without the user, because the app cannot know whether they
+    // were still playing when the time ran out.
+    _stopTicker();
+    _status = TimerStatus.review;
+    unawaited(_signalPlayer?.chime());
+    notifyListeners();
+    return true;
   }
 
   /// Called when the app is backgrounded: freeze the ticker (the OS may suspend
@@ -131,6 +196,7 @@ class TimerViewModel extends ChangeNotifier {
           durationSeconds: _elapsed.inSeconds,
           startedAt: _startedAt ?? _now(),
           note: note.trim(),
+          tempoBpm: _tempoBpm,
         ),
       );
       await _clearDraft();
@@ -172,6 +238,9 @@ class TimerViewModel extends ChangeNotifier {
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       _syncElapsed();
+      // A planned run ends itself here. _checkTarget already stops the ticker
+      // and notifies, so there is nothing left to do this tick.
+      if (_checkTarget()) return;
       // Cheap throttled checkpoint so a kill loses at most a few seconds.
       if (_elapsed.inSeconds % 10 == 0) unawaited(_persistDraft());
       notifyListeners();
@@ -190,6 +259,12 @@ class TimerViewModel extends ChangeNotifier {
     _startedAt = null;
     _error = null;
     _restoredFromDraft = false;
+    // The planned length belongs to the run that just ended. Leaving it armed
+    // would silently cut the *next* session short, whether or not it came from
+    // the plan at all.
+    _target = null;
+    _hitTarget = false;
+    _tempoBpm = null;
     if (!keepExercise) _exercise = null;
     notifyListeners();
   }

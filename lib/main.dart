@@ -115,6 +115,9 @@ class PracticeTrackerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // One engine, two roles. SoLoud is a singleton, so two objects each
+    // initialising it would fight over the same audio device.
+    final audio = metronome ?? SoLoudMetronomeEngine();
     return MultiProvider(
       providers: [
         Provider<PracticeRepository>.value(value: repository),
@@ -126,7 +129,11 @@ class PracticeTrackerApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider(
-          create: (_) => TimerViewModel(repository, settings: settings),
+          create: (_) => TimerViewModel(
+            repository,
+            settings: settings,
+            signal: audio,
+          ),
         ),
         ChangeNotifierProvider(create: (_) => ReportViewModel(repository)),
         ChangeNotifierProvider(
@@ -152,10 +159,7 @@ class PracticeTrackerApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider(
-          create: (_) => MetronomeViewModel(
-            metronome ?? SoLoudMetronomeEngine(),
-            settings,
-          ),
+          create: (_) => MetronomeViewModel(audio, settings),
         ),
       ],
       child: MaterialApp(

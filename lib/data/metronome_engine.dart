@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 import 'click_track.dart';
+import 'practice_signal.dart';
 
 /// Plays a rendered bar on a loop.
 ///
@@ -8,7 +11,9 @@ import 'click_track.dart';
 /// not something a test can drive, so everything that decides *what* to play
 /// lives on the other side of this line and is provable, while this side is
 /// deliberately thin enough to read in one go.
-abstract interface class MetronomeEngine {
+/// Extends [PracticeSignal] because both come out of the same audio engine, and
+/// a single owner keeps them from fighting over it.
+abstract interface class MetronomeEngine implements PracticeSignal {
   /// Starts, or replaces what is already playing, with [track] looped.
   Future<void> play(ClickTrack track);
 
@@ -20,7 +25,10 @@ abstract interface class MetronomeEngine {
   Future<void> dispose();
 }
 
-class SoLoudMetronomeEngine implements MetronomeEngine {
+/// Also plays the end-of-item signal, because SoLoud is a singleton: two
+/// objects each calling init() would fight over one engine. One owner, two
+/// interfaces.
+class SoLoudMetronomeEngine implements MetronomeEngine, PracticeSignal {
   SoundHandle? _handle;
   AudioSource? _source;
   double _volume = 0.8;
@@ -67,6 +75,32 @@ class SoLoudMetronomeEngine implements MetronomeEngine {
     }
   }
 
+  /// Three rising notes — distinct from the click, so it is never mistaken for
+  /// a downbeat, and short enough not to sit on top of the next thing.
+  @override
+  Future<void> chime() async {
+    await _ensureStarted();
+    final tone = ClickTrack.render(
+      bpm: 240,
+      beatsPerBar: 3,
+      accentHz: 880,
+      beatHz: 1320,
+      clickSeconds: 0.12,
+      accentGain: 0.9,
+      beatGain: 0.9,
+    );
+    final source = await SoLoud.instance.loadMem(
+      'chime-${tone.samples.length}.wav',
+      tone.toWav(),
+    );
+    // Not looping, and freed once it has had time to sound: a signal that
+    // repeats is an alarm, and nobody thanks an app for an alarm.
+    SoLoud.instance.play(source, volume: _volume);
+    unawaited(Future<void>.delayed(const Duration(seconds: 2), () async {
+      await SoLoud.instance.disposeSource(source);
+    }));
+  }
+
   @override
   Future<void> setVolume(double volume) async {
     _volume = volume.clamp(0.0, 1.0);
@@ -87,6 +121,12 @@ class SoLoudMetronomeEngine implements MetronomeEngine {
 /// Does nothing, audibly. Used in tests and on any build without an engine, so
 /// the screen can be opened and driven without a sound card in the room.
 class SilentMetronomeEngine implements MetronomeEngine {
+  /// Counted so a test can prove the signal was raised, if silently.
+  int chimes = 0;
+
+  @override
+  Future<void> chime() async => chimes++;
+
   @override
   Future<void> play(ClickTrack track) async {}
 

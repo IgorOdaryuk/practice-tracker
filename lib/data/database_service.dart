@@ -9,7 +9,8 @@ class DatabaseService {
   ///  v1 — free `type` column (pre-release, no real user data).
   ///  v2 — sessions keyed by `exercise_id`.
   ///  v3 — added CHECK constraints for row integrity.
-  static const int _version = 3;
+  ///  v4 — optional tempo_bpm on a session.
+  static const int _version = 4;
 
   static const String sessionsTable = 'sessions';
 
@@ -82,6 +83,13 @@ class DatabaseService {
     if (oldVersion < 3) {
       await _migrateV2toV3(db);
     }
+    if (oldVersion < 4) {
+      // A plain ALTER: the column is nullable, so every existing row keeps its
+      // meaning — "no tempo recorded" — and nothing has to be rewritten.
+      await db.execute(
+        'ALTER TABLE $sessionsTable ADD COLUMN tempo_bpm INTEGER',
+      );
+    }
   }
 
   /// Final (v3) schema, used for fresh installs.
@@ -92,7 +100,8 @@ class DatabaseService {
         exercise_id TEXT NOT NULL CHECK(length(exercise_id) > 0),
         duration_seconds INTEGER NOT NULL CHECK(duration_seconds >= 0),
         started_at INTEGER NOT NULL CHECK(started_at >= 0),
-        note TEXT NOT NULL DEFAULT ''
+        note TEXT NOT NULL DEFAULT '',
+        tempo_bpm INTEGER
       )
     ''');
   }

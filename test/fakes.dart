@@ -36,6 +36,17 @@ class FakePracticeRepository implements PracticeRepository {
       _sessions.where((s) => !s.startedAt.isBefore(since)).toList();
 
   @override
+  Future<int?> bestTempoFor(String exerciseId) async {
+    int? best;
+    for (final s in _sessions) {
+      if (s.exerciseId != exerciseId) continue;
+      final tempo = s.tempoBpm;
+      if (tempo != null && (best == null || tempo > best)) best = tempo;
+    }
+    return best;
+  }
+
+  @override
   Future<int> getTotalSeconds() async =>
       _sessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
 }

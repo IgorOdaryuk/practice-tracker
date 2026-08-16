@@ -11,7 +11,11 @@ class _RecordingEngine implements MetronomeEngine {
   final List<ClickTrack> played = [];
   int stops = 0;
   int disposals = 0;
+  int chimes = 0;
   Object? failWith;
+
+  @override
+  Future<void> chime() async => chimes++;
 
   @override
   Future<void> play(ClickTrack track) async {

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../models/exercise.dart';
+import 'click_track.dart';
 import '../models/instrument.dart';
 import '../models/practice_session.dart';
 import 'practice_repository.dart';
@@ -113,6 +114,7 @@ class BackupService {
             'durationSeconds': session.durationSeconds,
             'startedAt': session.startedAt.millisecondsSinceEpoch,
             if (session.note.isNotEmpty) 'note': session.note,
+            if (session.tempoBpm != null) 'tempoBpm': session.tempoBpm,
           },
       ],
     });
@@ -245,11 +247,20 @@ class BackupService {
     if (when.isAfter(horizon)) return null;
 
     final note = entry['note'];
+    // A tempo outside what a metronome can play is a corrupt field, not a
+    // reason to drop an otherwise good session — the practice still happened.
+    final tempo = entry['tempoBpm'];
+    final usableTempo = tempo is int &&
+            tempo >= ClickTrack.minBpm &&
+            tempo <= ClickTrack.maxBpm
+        ? tempo
+        : null;
     return PracticeSession(
       exerciseId: exerciseId,
       durationSeconds: durationSeconds,
       startedAt: when,
       note: note is String ? note : '',
+      tempoBpm: usableTempo,
     );
   }
 

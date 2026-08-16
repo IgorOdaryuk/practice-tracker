@@ -16,6 +16,13 @@ abstract interface class PracticeRepository {
 
   /// Sum of all recorded practice time, in seconds (drives Beats).
   Future<int> getTotalSeconds();
+
+  /// The fastest tempo ever logged for one exercise, or null if none was.
+  ///
+  /// This is the number that actually shows an instrumentalist getting better:
+  /// minutes say you turned up, tempo says the thing you could not play is
+  /// closer to playable.
+  Future<int?> bestTempoFor(String exerciseId);
   Future<void> deleteAll();
 }
 
@@ -101,6 +108,17 @@ class SqflitePracticeRepository implements PracticeRepository {
       'FROM ${DatabaseService.sessionsTable}',
     );
     return (rows.first['total'] as int?) ?? 0;
+  }
+
+  @override
+  Future<int?> bestTempoFor(String exerciseId) async {
+    final db = await _db.database;
+    final rows = await db.rawQuery(
+      'SELECT MAX(tempo_bpm) AS best FROM ${DatabaseService.sessionsTable} '
+      'WHERE exercise_id = ?',
+      [exerciseId],
+    );
+    return rows.first['best'] as int?;
   }
 
   @override
