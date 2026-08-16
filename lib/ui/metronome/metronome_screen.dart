@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../theme/app_theme.dart';
+import '../../viewmodels/metronome_view_model.dart';
+import '../widgets/gradient_background.dart';
+
+/// Set the tempo, press play, put the phone down.
+///
+/// Free, and it stays free: it is a tool, not a record of anything, and a
+/// practice app that charges for a metronome is one people keep a second app
+/// open beside.
+class MetronomeScreen extends StatelessWidget {
+  const MetronomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final metronome = context.watch<MetronomeViewModel>();
+
+    // Own opaque backdrop so this pushed route covers the screen behind it
+    // during the navigation transition.
+    return GradientBackground(
+      animate: false,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Metronome')),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            child: Column(
+              children: [
+                Expanded(child: _Tempo(metronome: metronome)),
+                _BeatsPerBar(metronome: metronome),
+                const SizedBox(height: 20),
+                if (metronome.error != null) ...[
+                  Text(
+                    "The metronome couldn't start. Close the app fully and try "
+                    'again.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: AppColors.gap),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                FilledButton(
+                  onPressed: metronome.toggle,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(60),
+                  ),
+                  child: Text(metronome.playing ? 'Stop' : 'Start'),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'On Bluetooth headphones the click arrives late — that is the '
+                  'headphones, not the app. Use wired or the speaker to '
+                  'practise to it.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: Colors.white38, height: 1.3),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Tempo extends StatelessWidget {
+  const _Tempo({required this.metronome});
+
+  final MetronomeViewModel metronome;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        FittedBox(
+          child: Text(
+            '${metronome.bpm}',
+            style: theme.textTheme.displayLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+              fontSize: 96,
+              height: 1,
+            ),
+          ),
+        ),
+        Text(
+          'BPM',
+          style: theme.textTheme.labelLarge
+              ?.copyWith(color: AppColors.violet, letterSpacing: 4),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _Nudge(label: '−5', onTap: () => metronome.nudge(-5)),
+            _Nudge(label: '−1', onTap: () => metronome.nudge(-1)),
+            const SizedBox(width: 16),
+            _Nudge(label: '+1', onTap: () => metronome.nudge(1)),
+            _Nudge(label: '+5', onTap: () => metronome.nudge(5)),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Slider(
+          value: metronome.bpm.toDouble(),
+          // The full 20–400 range would make every useful tempo a hair's width
+          // apart; 40–240 is where practice actually happens, and the buttons
+          // still reach the ends.
+          min: 40,
+          max: 240,
+          onChanged: (value) => metronome.setBpm(value.round()),
+        ),
+      ],
+    );
+  }
+}
+
+class _Nudge extends StatelessWidget {
+  const _Nudge({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(60, 48),
+          padding: EdgeInsets.zero,
+        ),
+        child: Text(label),
+      ),
+    );
+  }
+}
+
+class _BeatsPerBar extends StatelessWidget {
+  const _BeatsPerBar({required this.metronome});
+
+  final MetronomeViewModel metronome;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Text(
+          'BEATS PER BAR',
+          style: theme.textTheme.labelSmall
+              ?.copyWith(color: AppColors.violet, letterSpacing: 2),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          alignment: WrapAlignment.center,
+          children: [
+            for (final beats in const [2, 3, 4, 5, 6, 7])
+              ChoiceChip(
+                label: Text('$beats'),
+                selected: metronome.beatsPerBar == beats,
+                onSelected: (_) => metronome.setBeatsPerBar(beats),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}

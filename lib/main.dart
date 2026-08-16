@@ -10,6 +10,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'data/backup_service.dart';
 import 'data/backup_transport.dart';
 import 'data/database_service.dart';
+import 'data/metronome_engine.dart';
 import 'data/practice_repository.dart';
 import 'data/purchase_service.dart';
 import 'data/settings_service.dart';
@@ -22,6 +23,7 @@ import 'viewmodels/access_view_model.dart';
 import 'viewmodels/app_view_model.dart';
 import 'viewmodels/backup_view_model.dart';
 import 'viewmodels/history_view_model.dart';
+import 'viewmodels/metronome_view_model.dart';
 import 'viewmodels/report_view_model.dart';
 import 'viewmodels/rewards_view_model.dart';
 import 'viewmodels/streak_view_model.dart';
@@ -77,6 +79,7 @@ class PracticeTrackerApp extends StatelessWidget {
     required this.settings,
     this.purchases,
     this.backupTransport,
+    this.metronome,
     this.animateBackground = true,
   });
 
@@ -90,6 +93,11 @@ class PracticeTrackerApp extends StatelessWidget {
   /// The share sheet and file picker behind backup. Tests pass a stand-in,
   /// since neither native dialog exists in a widget test.
   final BackupTransport? backupTransport;
+
+  /// The audio engine behind the metronome. Tests pass a silent one — there is
+  /// no sound card in a widget test, and starting a real one would leave it
+  /// running between cases.
+  final MetronomeEngine? metronome;
 
   /// Off in widget tests so the always-on aurora ticker doesn't keep the tree
   /// from settling. Production leaves it on (and it self-disables on the OS
@@ -121,6 +129,12 @@ class PracticeTrackerApp extends StatelessWidget {
           create: (_) => BackupViewModel(
             BackupService(repository, settings),
             backupTransport ?? FileBackupTransport(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => MetronomeViewModel(
+            metronome ?? SoLoudMetronomeEngine(),
+            settings,
           ),
         ),
       ],

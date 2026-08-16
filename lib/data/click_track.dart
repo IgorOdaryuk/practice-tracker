@@ -102,6 +102,56 @@ class ClickTrack {
     );
   }
 
+  /// The same bar as a WAV file in memory.
+  ///
+  /// Audio engines take files, not bare numbers, and WAV is the one container
+  /// simple enough to write by hand in a few lines — no encoder, no dependency,
+  /// no compression to smear the sharp edge of a click.
+  ///
+  /// 16-bit signed is deliberate over the 32-bit floats used internally: it is
+  /// what every engine accepts without conversion, and its noise floor is some
+  /// ninety decibels below the click, which is to say inaudible.
+  Uint8List toWav() {
+    const bitsPerSample = 16;
+    const channels = 1;
+    final dataBytes = samples.length * 2;
+    final bytes = ByteData(44 + dataBytes);
+
+    void tag(int offset, String value) {
+      for (var i = 0; i < value.length; i++) {
+        bytes.setUint8(offset + i, value.codeUnitAt(i));
+      }
+    }
+
+    tag(0, 'RIFF');
+    bytes.setUint32(4, 36 + dataBytes, Endian.little);
+    tag(8, 'WAVE');
+    tag(12, 'fmt ');
+    bytes.setUint32(16, 16, Endian.little); // PCM header length
+    bytes.setUint16(20, 1, Endian.little); // uncompressed
+    bytes.setUint16(22, channels, Endian.little);
+    bytes.setUint32(24, sampleRate, Endian.little);
+    bytes.setUint32(
+      28,
+      sampleRate * channels * bitsPerSample ~/ 8,
+      Endian.little,
+    );
+    bytes.setUint16(32, channels * bitsPerSample ~/ 8, Endian.little);
+    bytes.setUint16(34, bitsPerSample, Endian.little);
+    tag(36, 'data');
+    bytes.setUint32(40, dataBytes, Endian.little);
+
+    for (var i = 0; i < samples.length; i++) {
+      // Scale by 32767, not 32768: the positive side of a signed 16-bit range
+      // stops one short, and rounding a full-scale peak up would wrap it to a
+      // large negative number — a loud crack exactly on the downbeat.
+      final value = (samples[i].clamp(-1.0, 1.0) * 32767).round();
+      bytes.setInt16(44 + i * 2, value, Endian.little);
+    }
+
+    return bytes.buffer.asUint8List();
+  }
+
   /// A short tone that dies away fast.
   ///
   /// The decay is the whole trick: a tone that simply stops leaves a click of

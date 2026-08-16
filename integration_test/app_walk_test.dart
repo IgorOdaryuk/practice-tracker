@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:practice_tracker/data/database_service.dart';
+import 'package:practice_tracker/data/metronome_engine.dart';
 import 'dart:async';
 
 import 'package:practice_tracker/data/practice_repository.dart';
@@ -41,6 +42,10 @@ void main() {
       repository: SqflitePracticeRepository(DatabaseService()),
       settings: SettingsService(),
       purchases: _WalkPurchaseBackend(),
+      // Silent on purpose: the walk opens the metronome to check its layout,
+      // and a real engine would leave a click running through the rest of the
+      // run — and through whatever the machine is doing afterwards.
+      metronome: SilentMetronomeEngine(),
       animateBackground: false,
     );
     if (textScale == 1.0) return base;
@@ -169,6 +174,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Save a copy'), findsOneWidget);
     expect(find.text('Choose a file'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Metronome, reached from the timer's app bar. Started and stopped for
+    // real — the engine is silent here, but everything up to it runs.
+    await openTab(tester, 'Practice');
+    await tester.tap(find.byIcon(Icons.graphic_eq));
+    await tester.pumpAndSettle();
+    expect(find.text('BPM'), findsOneWidget);
+    await tester.tap(find.text('+5'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Start'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Stop'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Stop'));
+    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
 

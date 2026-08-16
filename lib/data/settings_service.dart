@@ -52,6 +52,8 @@ class SettingsService {
   static const String _kUnlocked = 'entitlement_unlocked';
   static const String _kTrialStartedAt = 'trial_started_at';
   static const String _kLastSeenAt = 'last_seen_at';
+  static const String _kMetronomeBpm = 'metronome_bpm';
+  static const String _kMetronomeBeats = 'metronome_beats_per_bar';
 
   /// Default daily goal: 20 minutes — a realistic, keepable habit target.
   static const int defaultDailyGoalSeconds = 20 * 60;
@@ -111,6 +113,33 @@ class SettingsService {
   Future<void> setDailyGoalSeconds(int seconds) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_kDailyGoal, seconds);
+  }
+
+  // --- Metronome ---
+  //
+  // Remembered so the click comes back at the tempo it was left at. Setting a
+  // tempo is the one bit of fiddling a metronome demands, and doing it again on
+  // every launch is exactly the annoyance that keeps people reaching for a
+  // hardware one instead.
+
+  Future<int> metronomeBpm() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_kMetronomeBpm) ?? 90;
+  }
+
+  Future<void> setMetronomeBpm(int bpm) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_kMetronomeBpm, bpm);
+  }
+
+  Future<int> metronomeBeatsPerBar() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_kMetronomeBeats) ?? 4;
+  }
+
+  Future<void> setMetronomeBeatsPerBar(int beats) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_kMetronomeBeats, beats);
   }
 
   // --- Backup ---

@@ -9,6 +9,7 @@ import '../../viewmodels/app_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
 import '../../viewmodels/rewards_view_model.dart';
 import '../../viewmodels/timer_view_model.dart';
+import '../metronome/metronome_screen.dart';
 import '../report/session_report_screen.dart';
 import '../widgets/beats_pill.dart';
 import '../widgets/exercise_visuals.dart';
@@ -157,7 +158,19 @@ class _PracticeScreenState extends State<PracticeScreen>
     return Scaffold(
       appBar: AppBar(
         title: const Text('Practice'),
-        actions: const [BeatsPill()],
+        actions: [
+          // On the timer screen because that is the free one, and because the
+          // click is wanted at the moment you start playing, not somewhere in
+          // a settings menu.
+          IconButton(
+            tooltip: 'Metronome',
+            icon: const Icon(Icons.graphic_eq),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const MetronomeScreen()),
+            ),
+          ),
+          const BeatsPill(),
+        ],
       ),
       // Scroll instead of overflowing when vertical room is tight (open
       // keyboard in the review state, short screens, landscape, large system
