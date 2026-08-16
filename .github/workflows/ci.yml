@@ -35,3 +35,39 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+  # A separate job because it proves something the one above structurally
+  # cannot. Analyze and test never touch the native side, so a dependency that
+  # breaks the Android build — needing core library desugaring, raising the
+  # minimum SDK, colliding in the manifest merge — sails past a green CI and is
+  # only discovered on the day someone tries to publish. That happened once;
+  # this is the guard.
+  #
+  # iOS has no equivalent here on purpose: it needs a macOS runner, which is
+  # billed well beyond the free allowance. That build stays a local step.
+  android-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.6
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # The release variant, not debug: desugaring, shrinking and the AAR
+      # metadata checks only run here, and they are where these failures live.
+      - name: Build app bundle
+        run: flutter build appbundle --release

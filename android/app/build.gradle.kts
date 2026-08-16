@@ -1,8 +1,27 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Upload key, read from android/key.properties — a file that is git-ignored and
+// never leaves this machine. Google Play rejects anything signed with the debug
+// key, and the upload key cannot be replaced casually: lose it and the only way
+// back is a key reset request to Google, or a new listing under a new package
+// name. See android/SIGNING.md for how to create it.
+//
+// When the file is absent — a fresh clone, or CI, which only needs to prove the
+// build compiles — the release build falls back to debug signing. That produces
+// an installable bundle that Play will not accept, which is exactly right: it
+// keeps the build working for everyone without ever letting an unsigned-for-real
+// artefact look publishable.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val hasUploadKey = keystoreProperties.containsKey("storeFile")
 
 android {
     namespace = "com.odaryuk.practice_tracker"
@@ -30,11 +49,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("upload") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasUploadKey) {
+                signingConfigs.getByName("upload")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

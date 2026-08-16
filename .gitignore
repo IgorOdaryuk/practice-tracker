@@ -44,3 +44,9 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 screenshots/
+
+# Android signing. The keystore and its passwords never belong in a repo —
+# least of all a public one.
+**/android/key.properties
+*.jks
+*.keystore
