@@ -10,11 +10,13 @@ import '../../viewmodels/reminder_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
 import '../../viewmodels/rewards_view_model.dart';
 import '../../viewmodels/timer_view_model.dart';
+import '../../viewmodels/plan_view_model.dart';
 import '../metronome/metronome_screen.dart';
 import '../report/session_report_screen.dart';
 import '../settings/settings_screen.dart';
 import '../widgets/beats_pill.dart';
 import '../widgets/exercise_visuals.dart';
+import 'plan_card.dart';
 
 /// Practice tab: pick an exercise, run the timer, save → session report.
 class PracticeScreen extends StatefulWidget {
@@ -108,6 +110,7 @@ class _PracticeScreenState extends State<PracticeScreen>
     final report = context.read<ReportViewModel>();
     final rewards = context.read<RewardsViewModel>();
     final reminder = context.read<ReminderViewModel>();
+    final plan = context.read<PlanViewModel>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final exercise = timer.exercise;
@@ -136,6 +139,8 @@ class _PracticeScreenState extends State<PracticeScreen>
     // Rebook the nudge: if this session met the day's goal, tonight's reminder
     // drops out rather than arriving to tell someone to do what they just did.
     await reminder.refresh();
+    // Ticks off whatever this session just completed on today's plan.
+    await plan.refresh();
     if (!mounted) return;
 
     _noteController.clear();
@@ -199,14 +204,28 @@ class _PracticeScreenState extends State<PracticeScreen>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    if (exercise != null)
-                      _ExerciseCard(
-                        exercise: exercise,
-                        canChange: timer.status == TimerStatus.idle,
-                        onChange: _changeExercise,
-                      )
-                    else
-                      const SizedBox.shrink(),
+                    // Grouped into one child so the surrounding spaceBetween
+                    // still distributes three blocks — plan, timer, controls —
+                    // rather than squeezing the timer to make room.
+                    //
+                    // The plan is hidden once the timer is running: mid-session
+                    // the only thing worth seeing is the clock, and a checklist
+                    // over it is the fiddling this feature is meant to remove.
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (timer.status == TimerStatus.idle) ...[
+                          const PlanCard(),
+                          const SizedBox(height: 16),
+                        ],
+                        if (exercise != null)
+                          _ExerciseCard(
+                            exercise: exercise,
+                            canChange: timer.status == TimerStatus.idle,
+                            onChange: _changeExercise,
+                          ),
+                      ],
+                    ),
                     Column(
                       children: [
                         FittedBox(

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/day_plan.dart';
 import '../models/exercise.dart';
 import '../models/instrument.dart';
 
@@ -56,6 +57,7 @@ class SettingsService {
   static const String _kTrialStartedAt = 'trial_started_at';
   static const String _kLastSeenAt = 'last_seen_at';
   static const String _kCustomExercises = 'custom_exercises';
+  static const String _kDayPlan = 'day_plan';
   static const String _kReminderOn = 'reminder_enabled';
   static const String _kReminderAt = 'reminder_minute_of_day';
   static const String _kMetronomeBpm = 'metronome_bpm';
@@ -149,6 +151,26 @@ class SettingsService {
       _kCustomExercises,
       jsonEncode([for (final e in exercises) writeCustomExercise(e)]),
     );
+  }
+
+  // --- Today's plan ---
+
+  /// The plan as stored, whichever day it was for. Callers decide whether it is
+  /// still today's — see [DayPlan.isStale].
+  Future<DayPlan?> dayPlan() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kDayPlan);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return DayPlan.fromMap(jsonDecode(raw));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> setDayPlan(DayPlan plan) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kDayPlan, jsonEncode(plan.toMap()));
   }
 
   // --- Daily reminder ---

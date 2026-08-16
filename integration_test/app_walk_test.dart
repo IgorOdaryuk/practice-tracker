@@ -113,8 +113,18 @@ void main() {
     await openTab(tester, 'Path');
     expect(find.text('Your path'), findsOneWidget);
 
-    // Practice — run the timer for real, then stop and discard.
+    // Practice — the plan sits above the timer while idle.
     await openTab(tester, 'Practice');
+    expect(find.text("Today's plan"), findsOneWidget);
+    await tester.tap(find.textContaining('min left'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add to today'), findsOneWidget);
+    await tester.tap(find.text('Scales').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Add to plan'));
+    await tester.pumpAndSettle();
+
+    // Run the timer for real, then stop and discard.
     expect(find.text('Start'), findsOneWidget);
     await tester.tap(find.text('Start'));
     await tester.pump(const Duration(seconds: 2));
