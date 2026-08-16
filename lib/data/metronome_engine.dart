@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 import 'click_track.dart';
@@ -34,8 +35,49 @@ class SoLoudMetronomeEngine implements MetronomeEngine, PracticeSignal {
   double _volume = 0.8;
   bool _started = false;
 
+  /// Claims the audio device, and claims it correctly.
+  ///
+  /// This has to happen before the engine starts, because the engine does not
+  /// do it. Left alone, the layer under flutter_soloud picks a category by
+  /// trial and error and tries **PlayAndRecord** first — a recording category,
+  /// for an app that never records. On a real iPhone that asks for the
+  /// microphone, and with no usage string in Info.plist iOS terminates the app
+  /// rather than showing the prompt. (A simulator is more forgiving, which is
+  /// exactly why this survived being run there.)
+  ///
+  /// Playback is what a metronome is:
+  ///  * it does not touch the microphone, so nothing is asked for and there is
+  ///    nothing to explain to a reviewer;
+  ///  * it ignores the mute switch — which matters because this app's own
+  ///    onboarding tells people to silence their phone before practising, and a
+  ///    metronome that obeyed that would be silent exactly when it is needed;
+  ///  * mixWithOthers leaves other apps playing, so practising over a backing
+  ///    track keeps working. A drummer called that the thing that saved him:
+  ///    *"играть сверху музыки, играть сверху фирменных записей"*. Silencing
+  ///    his record to give him a click would be a bad trade.
+  Future<void> _claimAudioSession() async {
+    final session = await AudioSession.instance;
+    await session.configure(
+      const AudioSessionConfiguration(
+        avAudioSessionCategory: AVAudioSessionCategory.playback,
+        avAudioSessionCategoryOptions:
+            AVAudioSessionCategoryOptions.mixWithOthers,
+        avAudioSessionMode: AVAudioSessionMode.defaultMode,
+        androidAudioAttributes: AndroidAudioAttributes(
+          contentType: AndroidAudioContentType.sonification,
+          usage: AndroidAudioUsage.media,
+        ),
+        // Duck rather than stop: same reasoning as mixWithOthers.
+        androidAudioFocusGainType:
+            AndroidAudioFocusGainType.gainTransientMayDuck,
+      ),
+    );
+    await session.setActive(true);
+  }
+
   Future<void> _ensureStarted() async {
     if (_started) return;
+    await _claimAudioSession();
     // lowLatency matters here in a way it does not for a media player: the gap
     // between pressing start and hearing the first click is the whole feel of
     // the control.

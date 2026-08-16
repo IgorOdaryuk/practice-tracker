@@ -52,9 +52,9 @@ class MetronomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'On Bluetooth headphones the click arrives late — that is the '
-                  'headphones, not the app. Use wired or the speaker to '
-                  'practise to it.',
+                  'Plays through the speaker, and keeps playing with your phone '
+                  'on silent. Bluetooth headphones add a delay of their own — '
+                  'that is the headphones, not the app.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context)
                       .textTheme
