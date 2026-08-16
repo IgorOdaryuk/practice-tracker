@@ -3,6 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../data/settings_service.dart';
 import '../../theme/app_theme.dart';
+import '../../models/instrument.dart';
+import '../../viewmodels/app_view_model.dart';
+import '../../viewmodels/exercises_view_model.dart';
 import '../../viewmodels/reminder_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
 import '../backup/backup_screen.dart';
@@ -29,6 +32,8 @@ class SettingsScreen extends StatelessWidget {
               _ReminderCard(),
               SizedBox(height: 16),
               _DailyGoalCard(),
+              SizedBox(height: 16),
+              _MyExercisesCard(),
               SizedBox(height: 16),
               _BackupLink(),
             ],
@@ -157,6 +162,145 @@ class _DailyGoalCardState extends State<_DailyGoalCard> {
                   onSelected: (_) => _pick(minutes),
                 ),
             ],
+          ),
+      ],
+    );
+  }
+}
+
+/// The exercises the user wrote themselves.
+///
+/// The built-in list is a starting point, not a syllabus. Both musicians who
+/// tried the app described their practice in words that were not on it, which
+/// is the whole argument for this card.
+class _MyExercisesCard extends StatefulWidget {
+  const _MyExercisesCard();
+
+  @override
+  State<_MyExercisesCard> createState() => _MyExercisesCardState();
+}
+
+class _MyExercisesCardState extends State<_MyExercisesCard> {
+  final _name = TextEditingController();
+  Instrument? _instrument;
+  String? _problem;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  /// Defaults to whatever the user said they play, so the common case is one
+  /// field and one button.
+  Instrument _defaultInstrument(BuildContext context) {
+    final filter = context.read<AppViewModel>().filter;
+    return filter == InstrumentFilter.guitar ? Instrument.guitar : Instrument.bass;
+  }
+
+  Future<void> _add() async {
+    if (_saving) return;
+    final exercises = context.read<ExercisesViewModel>();
+    final instrument = _instrument ?? _defaultInstrument(context);
+    setState(() {
+      _saving = true;
+      _problem = null;
+    });
+    final added = await exercises.add(_name.text, instrument);
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (added) {
+        _name.clear();
+      } else {
+        // Say which of the three it was; "couldn't add" tells nobody anything.
+        final trimmed = _name.text.trim();
+        _problem = trimmed.isEmpty
+            ? 'Give it a name first.'
+            : trimmed.length > ExercisesViewModel.maxNameLength
+                ? 'That name is too long — keep it under '
+                    '${ExercisesViewModel.maxNameLength} characters.'
+                : exercises.exercises.length >= ExercisesViewModel.maxCustom
+                    ? 'That is as many as the picker can usefully hold.'
+                    : 'You already have one by that name.';
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final exercises = context.watch<ExercisesViewModel>();
+    final instrument = _instrument ?? _defaultInstrument(context);
+
+    return _Card(
+      icon: Icons.playlist_add,
+      title: 'Your own exercises',
+      body: 'Rudiments, right-hand work, that one lick that will not sit — '
+          'whatever you actually practise. They show up in the timer alongside '
+          'the built-in ones.',
+      children: [
+        for (final exercise in exercises.exercises)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(exercise.name),
+            subtitle: Text(exercise.instrument.label),
+            trailing: IconButton(
+              icon: const Icon(Icons.close, size: 20),
+              tooltip: 'Remove',
+              onPressed: () =>
+                  context.read<ExercisesViewModel>().remove(exercise.id),
+            ),
+          ),
+        if (exercises.exercises.isNotEmpty) const SizedBox(height: 8),
+        TextField(
+          controller: _name,
+          maxLength: ExercisesViewModel.maxNameLength,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _add(),
+          decoration: const InputDecoration(
+            hintText: 'Paradiddles, left-hand stretch…',
+            counterText: '',
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            for (final option in Instrument.values)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(option.label),
+                  selected: instrument == option,
+                  onSelected: (_) => setState(() => _instrument = option),
+                ),
+              ),
+            const Spacer(),
+            FilledButton(
+              onPressed: _saving ? null : _add,
+              child: const Text('Add'),
+            ),
+          ],
+        ),
+        if (_problem != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              _problem!,
+              style: theme.textTheme.bodySmall?.copyWith(color: AppColors.gap),
+            ),
+          ),
+        // Removing one must not look like it deletes the practice behind it.
+        if (exercises.exercises.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              'Removing one keeps every session you logged against it.',
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: Colors.white38),
+            ),
           ),
       ],
     );

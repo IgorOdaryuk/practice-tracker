@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../models/exercise.dart';
 import '../models/instrument.dart';
 import '../models/practice_session.dart';
 import 'practice_repository.dart';
@@ -95,6 +96,13 @@ class BackupService {
         'experienceYears': settings.experienceYears,
         if (settings.goalId != null) 'goalId': settings.goalId,
       },
+      // Carried so a restored session still has a name. Without them the
+      // sessions would arrive pointing at exercises the new phone has never
+      // heard of, and every one of them would read as a raw id.
+      'customExercises': [
+        for (final exercise in await _settings.customExercises())
+          writeCustomExercise(exercise),
+      ],
       'sessions': [
         for (final session in sessions)
           {
@@ -165,6 +173,22 @@ class BackupService {
       imported++;
     }
 
+    // The user's own exercises, merged by id. Same rule as sessions: what is
+    // already here wins, so restoring cannot rename an exercise out from under
+    // the sessions that point at it.
+    final incomingExercises = _parseExercises(decoded['customExercises']);
+    if (incomingExercises.isNotEmpty) {
+      final existing = await _settings.customExercises();
+      final known = {for (final e in existing) e.id};
+      final merged = [
+        ...existing,
+        for (final e in incomingExercises)
+          if (known.add(e.id)) e,
+      ];
+      await _settings.setCustomExercises(merged);
+      setCustomExercises(merged);
+    }
+
     // Settings last. If a write fails partway, the sessions — the part that
     // can't be recreated by hand — are already in, and the goal is left as the
     // user had it rather than half-changed.
@@ -184,6 +208,13 @@ class BackupService {
       rejected: rejected,
       settingsRestored: settings != null,
     );
+  }
+
+  List<Exercise> _parseExercises(Object? raw) {
+    if (raw is! List) return const [];
+    return [
+      for (final entry in raw) ?readCustomExercise(entry),
+    ];
   }
 
   String _key(PracticeSession session) =>

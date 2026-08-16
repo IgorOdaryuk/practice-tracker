@@ -23,6 +23,7 @@ import 'ui/widgets/gradient_background.dart';
 import 'viewmodels/access_view_model.dart';
 import 'viewmodels/app_view_model.dart';
 import 'viewmodels/backup_view_model.dart';
+import 'viewmodels/exercises_view_model.dart';
 import 'viewmodels/history_view_model.dart';
 import 'viewmodels/metronome_view_model.dart';
 import 'viewmodels/reminder_view_model.dart';
@@ -138,6 +139,7 @@ class PracticeTrackerApp extends StatelessWidget {
             backupTransport ?? FileBackupTransport(),
           ),
         ),
+        ChangeNotifierProvider(create: (_) => ExercisesViewModel(settings)),
         ChangeNotifierProvider(
           create: (_) => ReminderViewModel(
             reminders ?? LocalReminderScheduler(),

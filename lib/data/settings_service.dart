@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/exercise.dart';
 import '../models/instrument.dart';
 
 /// A practice session that was in progress when the app was last closed, so it
@@ -52,6 +55,7 @@ class SettingsService {
   static const String _kUnlocked = 'entitlement_unlocked';
   static const String _kTrialStartedAt = 'trial_started_at';
   static const String _kLastSeenAt = 'last_seen_at';
+  static const String _kCustomExercises = 'custom_exercises';
   static const String _kReminderOn = 'reminder_enabled';
   static const String _kReminderAt = 'reminder_minute_of_day';
   static const String _kMetronomeBpm = 'metronome_bpm';
@@ -115,6 +119,36 @@ class SettingsService {
   Future<void> setDailyGoalSeconds(int seconds) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_kDailyGoal, seconds);
+  }
+
+  // --- The user's own exercises ---
+
+  /// Stored as JSON rather than as separate keys: the list is small, it is only
+  /// ever read and written whole, and one blob keeps a half-written edit from
+  /// leaving an exercise with a name but no instrument.
+  Future<List<Exercise>> customExercises() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kCustomExercises);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return [
+        for (final entry in decoded) ?readCustomExercise(entry),
+      ];
+    } on FormatException {
+      // Corrupt beats crashing on every launch: the built-in exercises still
+      // work, and the user can add theirs again.
+      return const [];
+    }
+  }
+
+  Future<void> setCustomExercises(List<Exercise> exercises) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _kCustomExercises,
+      jsonEncode([for (final e in exercises) writeCustomExercise(e)]),
+    );
   }
 
   // --- Daily reminder ---

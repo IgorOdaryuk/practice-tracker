@@ -1,0 +1,97 @@
+import 'package:flutter/foundation.dart';
+
+import '../data/settings_service.dart';
+import '../models/exercise.dart';
+import '../models/instrument.dart';
+
+/// The user's own exercises: add, rename, remove.
+class ExercisesViewModel extends ChangeNotifier {
+  ExercisesViewModel(this._settings, {DateTime Function()? now})
+      : _now = now ?? DateTime.now {
+    _ready = load();
+  }
+
+  final SettingsService _settings;
+  final DateTime Function() _now;
+
+  List<Exercise> _exercises = const [];
+  bool _disposed = false;
+  late final Future<void> _ready;
+
+  /// So callers — and tests — can wait for the first read instead of racing it.
+  Future<void> get ready => _ready;
+
+  List<Exercise> get exercises => _exercises;
+
+  /// A name this long is a note, not an exercise, and it wrecks every row it
+  /// appears in.
+  static const int maxNameLength = 40;
+
+  /// How many someone can add.
+  ///
+  /// Not a technical limit. A picker with eighty entries is a picker nobody
+  /// scrolls, and the app's whole argument is that a short honest list beats a
+  /// long aspirational one.
+  static const int maxCustom = 20;
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> load() async {
+    final stored = await _settings.customExercises();
+    if (_disposed) return;
+    _exercises = stored;
+    // Publish to the catalogue the rest of the app reads.
+    setCustomExercises(stored);
+    _notify();
+  }
+
+  /// Adds one. Returns false if the name is empty, a duplicate, or the list is
+  /// already full.
+  Future<bool> add(String name, Instrument instrument) async {
+    await _ready;
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || trimmed.length > maxNameLength) return false;
+    if (_exercises.length >= maxCustom) return false;
+    // Case-insensitive: two exercises differing only in capitals are the same
+    // exercise entered twice, and the picker would show them as a mistake.
+    final exists = _exercises.any(
+      (e) => e.name.toLowerCase() == trimmed.toLowerCase(),
+    );
+    if (exists) return false;
+
+    final added = Exercise(
+      id: newCustomExerciseId(_now()),
+      name: trimmed,
+      instrument: instrument,
+      blurb: '',
+    );
+    await _replace([..._exercises, added]);
+    return true;
+  }
+
+  /// Removes one.
+  ///
+  /// Sessions already logged against it are deliberately left alone: they are
+  /// time this person actually spent, and deleting them to tidy up a list would
+  /// silently rewrite their history and their streak. The session keeps the id,
+  /// and the history screen shows it as stored.
+  Future<void> remove(String id) async {
+    await _ready;
+    await _replace([for (final e in _exercises) if (e.id != id) e]);
+  }
+
+  Future<void> _replace(List<Exercise> next) async {
+    _exercises = next;
+    setCustomExercises(next);
+    _notify();
+    await _settings.setCustomExercises(next);
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}
