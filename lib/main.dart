@@ -7,6 +7,8 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'data/backup_service.dart';
+import 'data/backup_transport.dart';
 import 'data/database_service.dart';
 import 'data/practice_repository.dart';
 import 'data/purchase_service.dart';
@@ -18,6 +20,7 @@ import 'ui/paywall/paywall_view.dart';
 import 'ui/widgets/gradient_background.dart';
 import 'viewmodels/access_view_model.dart';
 import 'viewmodels/app_view_model.dart';
+import 'viewmodels/backup_view_model.dart';
 import 'viewmodels/history_view_model.dart';
 import 'viewmodels/report_view_model.dart';
 import 'viewmodels/rewards_view_model.dart';
@@ -73,6 +76,7 @@ class PracticeTrackerApp extends StatelessWidget {
     required this.repository,
     required this.settings,
     this.purchases,
+    this.backupTransport,
     this.animateBackground = true,
   });
 
@@ -82,6 +86,10 @@ class PracticeTrackerApp extends StatelessWidget {
   /// The store. Tests and the desktop build pass a stand-in; null falls back to
   /// "no store here", which leaves every screen open.
   final PurchaseBackend? purchases;
+
+  /// The share sheet and file picker behind backup. Tests pass a stand-in,
+  /// since neither native dialog exists in a widget test.
+  final BackupTransport? backupTransport;
 
   /// Off in widget tests so the always-on aurora ticker doesn't keep the tree
   /// from settling. Production leaves it on (and it self-disables on the OS
@@ -109,6 +117,12 @@ class PracticeTrackerApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(create: (_) => HistoryViewModel(repository)),
         ChangeNotifierProvider(create: (_) => RewardsViewModel(repository)),
+        ChangeNotifierProvider(
+          create: (_) => BackupViewModel(
+            BackupService(repository, settings),
+            backupTransport ?? FileBackupTransport(),
+          ),
+        ),
       ],
       child: MaterialApp(
         title: 'Practice Tracker',

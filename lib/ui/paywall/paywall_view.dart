@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../data/purchase_service.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/access_view_model.dart';
+import '../backup/backup_screen.dart';
 
 /// Shown in place of the progress screens once the free period is over, and as
 /// the disclosure step before it begins.
@@ -126,6 +127,19 @@ class PaywallView extends StatelessWidget {
                   onPressed: access.busy ? null : access.restore,
                   child: const Text('Restore purchases'),
                 ),
+                // Locked out of *seeing* the history is not the same as locked
+                // out of *owning* it. Once the wall is up this is the only route
+                // left to the data, so it has to be here rather than only behind
+                // the report it replaced.
+                if (!_isIntro)
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const BackupScreen(),
+                      ),
+                    ),
+                    child: const Text('Back up or restore my practice'),
+                  ),
               ],
             ),
           ),

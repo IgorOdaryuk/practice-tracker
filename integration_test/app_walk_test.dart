@@ -141,6 +141,27 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
+    // Backup, the card below history. Only rendered, never tapped through: both
+    // buttons hand off to a native share sheet or file picker, which no test can
+    // drive and which would hang the run waiting for a human.
+    await tester.dragUntilVisible(
+      find.text('Backup'),
+      find
+          .descendant(
+            of: find.byType(ReportScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      const Offset(0, -240),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Backup'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save a copy'), findsOneWidget);
+    expect(find.text('Choose a file'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     // Rewards — the last tab.
     await openTab(tester, 'Rewards');
     await tester.pumpAndSettle();

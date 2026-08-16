@@ -9,6 +9,7 @@ import '../../models/instrument.dart';
 import '../../viewmodels/history_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
+import '../backup/backup_screen.dart';
 import '../history/history_screen.dart';
 import '../widgets/beats_pill.dart';
 import '../widgets/weekly_report.dart';
@@ -16,8 +17,9 @@ import 'month_calendar.dart';
 import 'streak_card.dart';
 
 /// Report tab: the streak, the month calendar, this week's coverage graph, and
-/// the way into the full session history. Everything here is free — the app
-/// sells nothing, so there is no locked content to tease.
+/// the ways into the full session history and into backup. This whole tab is
+/// what the purchase buys, so the shell swaps it for the paywall once the free
+/// period ends — nothing here needs to tease a lock of its own.
 class ReportScreen extends StatelessWidget {
   const ReportScreen({super.key});
 
@@ -82,6 +84,8 @@ class ReportScreen extends StatelessWidget {
             WeeklyReport(filter: filter),
             const SizedBox(height: 28),
             _HistoryEntryCard(filter: filter),
+            const SizedBox(height: 16),
+            const _BackupEntryCard(),
             const SizedBox(height: 28),
           ],
         ),
@@ -162,11 +166,14 @@ class _HistoryEntryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final count = context.watch<HistoryViewModel>().sessions.length;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
+    return _EntryCard(
+      icon: Icons.history,
+      title: 'All sessions',
+      subtitle: count == 0
+          ? 'Log one you did off-app'
+          : '$count logged · tap to edit or add',
       onTap: () async {
         final report = context.read<ReportViewModel>();
         final streak = context.read<StreakViewModel>();
@@ -177,6 +184,48 @@ class _HistoryEntryCard extends StatelessWidget {
         );
         await Future.wait([report.load(), streak.load()]);
       },
+    );
+  }
+}
+
+/// Way into backup. Sits under the history on purpose: this is the screen where
+/// a user can see how much they'd have to lose.
+class _BackupEntryCard extends StatelessWidget {
+  const _BackupEntryCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return _EntryCard(
+      icon: Icons.backup_outlined,
+      title: 'Backup',
+      subtitle: 'Save a copy, or bring one over from another phone',
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
+      ),
+    );
+  }
+}
+
+/// Shared look for the tappable rows at the foot of the report.
+class _EntryCard extends StatelessWidget {
+  const _EntryCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
@@ -186,21 +235,19 @@ class _HistoryEntryCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.history, color: AppColors.violet),
+            Icon(icon, color: AppColors.violet),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'All sessions',
+                    title,
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   Text(
-                    count == 0
-                        ? 'Log one you did off-app'
-                        : '$count logged · tap to edit or add',
+                    subtitle,
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: Colors.white60),
                   ),

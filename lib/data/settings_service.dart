@@ -16,6 +16,27 @@ class SessionDraft {
   final int elapsedSeconds;
 }
 
+/// The part of the settings that belongs in a backup: the answers the user gave.
+///
+/// What they *own* is deliberately absent. The entitlement flag and the trial
+/// clock are mirrors of the store receipt, and a backup file is made to be
+/// copied around — carrying them would turn one purchase into a licence that
+/// anyone could pass on, and would let a lapsed trial be reset from an old file.
+/// Access is restored the supported way, with the Restore purchases button.
+class SettingsSnapshot {
+  const SettingsSnapshot({
+    required this.filter,
+    required this.dailyGoalSeconds,
+    required this.experienceYears,
+    required this.goalId,
+  });
+
+  final InstrumentFilter filter;
+  final int dailyGoalSeconds;
+  final int experienceYears;
+  final String? goalId;
+}
+
 /// Small persisted-preferences wrapper (onboarding flag, chosen instrument, the
 /// daily practice goal, and the in-progress session draft used for crash/kill
 /// recovery).
@@ -90,6 +111,39 @@ class SettingsService {
   Future<void> setDailyGoalSeconds(int seconds) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_kDailyGoal, seconds);
+  }
+
+  // --- Backup ---
+
+  /// Everything a backup should carry, read in one go.
+  Future<SettingsSnapshot> snapshot() async {
+    return SettingsSnapshot(
+      filter: await instrumentFilter(),
+      dailyGoalSeconds: await dailyGoalSeconds(),
+      experienceYears: await experienceYears(),
+      goalId: await goalId(),
+    );
+  }
+
+  /// Writes back the answers found in a backup. Every field is optional: a file
+  /// written by an older version simply leaves what it doesn't know alone.
+  ///
+  /// The onboarding flag is not touched. Restoring is reachable only from inside
+  /// the app, which means onboarding is already done, and flipping it here would
+  /// be the one write that could strand a user on a screen they can't leave.
+  Future<void> restoreSettings({
+    InstrumentFilter? filter,
+    int? dailyGoalSeconds,
+    int? experienceYears,
+    String? goalId,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (filter != null) await prefs.setString(_kFilter, filter.name);
+    if (dailyGoalSeconds != null) {
+      await prefs.setInt(_kDailyGoal, dailyGoalSeconds);
+    }
+    if (experienceYears != null) await prefs.setInt(_kYears, experienceYears);
+    if (goalId != null) await prefs.setString(_kGoalId, goalId);
   }
 
   // --- In-progress session draft (crash/kill recovery) ---

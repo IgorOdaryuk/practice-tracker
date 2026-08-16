@@ -10,6 +10,12 @@ class PracticeSession {
     this.note = '',
   });
 
+  /// Nobody practises for twelve hours straight; a number that large is a typo
+  /// or a corrupt file, and letting it through quietly poisons the streak, the
+  /// calendar and the report with no obvious cause. Kept here rather than in the
+  /// editor so manual entry and a restored backup are held to the same limit.
+  static const int maxDurationSeconds = 12 * 60 * 60;
+
   /// `null` until inserted; assigned by SQLite.
   final int? id;
   final String exerciseId;
