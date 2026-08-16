@@ -1,4 +1,6 @@
 import 'package:practice_tracker/data/practice_repository.dart';
+import 'package:practice_tracker/data/settings_service.dart';
+import 'package:practice_tracker/models/instrument.dart';
 import 'package:practice_tracker/models/practice_session.dart';
 
 /// In-memory fake so widget/unit tests don't touch SQLite.
@@ -43,5 +45,39 @@ class ThrowingPracticeRepository extends FakePracticeRepository {
   @override
   Future<PracticeSession> addSession(PracticeSession session) async {
     throw StateError('write failed');
+  }
+}
+
+/// Settings that refuse to record the end of onboarding.
+///
+/// Storage does fail in the wild — a full disk, a device mid-restore — and the
+/// last screen of the funnel is the worst place for it: the callback returns
+/// void, so without handling, the button appears dead with every answer about to
+/// be lost. Reads still go to the real (mocked) preferences, so only the one
+/// write under test behaves badly.
+///
+/// [attempts] counts the calls, which is how a test can tell a retry apart from
+/// a button that has quietly stopped responding.
+class ThrowingSettingsService extends SettingsService {
+  int attempts = 0;
+
+  /// Fails while true; flip it to let a retry succeed.
+  bool failing = true;
+
+  @override
+  Future<void> completeOnboarding(
+    InstrumentFilter filter, {
+    int? years,
+    String? goalId,
+    int? dailyGoalSeconds,
+  }) async {
+    attempts++;
+    if (failing) throw StateError('no space left on device');
+    return super.completeOnboarding(
+      filter,
+      years: years,
+      goalId: goalId,
+      dailyGoalSeconds: dailyGoalSeconds,
+    );
   }
 }

@@ -18,7 +18,18 @@ class DatabaseService {
   /// `inMemoryDatabasePath`) so suites never contend on one shared on-disk DB.
   final String? _pathOverride;
 
-  DatabaseService({String? path}) : _pathOverride = path;
+  /// How the file is opened. Production leaves this null and uses sqflite.
+  ///
+  /// It exists because the one behaviour worth proving here — that a failed
+  /// open is not remembered — cannot be reproduced through the real driver:
+  /// sqflite refuses to reopen a path it has already failed on within the same
+  /// process, so the recovery never happens and the test can only ever watch it
+  /// fail twice. A stand-in opener makes a transient failure expressible.
+  final Future<Database> Function(String path)? _openOverride;
+
+  DatabaseService({String? path, Future<Database> Function(String path)? opener})
+      : _pathOverride = path,
+        _openOverride = opener;
 
   // Cache the *future*, not the resolved Database: two concurrent first calls
   // must share one `_open()`, otherwise each opens its own connection.
@@ -32,16 +43,22 @@ class DatabaseService {
     // rejected future would keep replaying that one failure for the rest of the
     // session, turning a moment of bad luck into an app that never works again
     // until it is killed. Clearing it lets the next attempt genuinely retry.
-    final future = _open()
-      ..catchError((Object error) {
-        _dbFuture = null;
-        throw error;
-      });
+    //
+    // The recovery handler has to be part of the future that is handed out, not
+    // hung off the side of it: a cascade would attach the handler to a branch
+    // nobody awaits, and its rethrow would surface as an unhandled asynchronous
+    // error on top of the one the caller is already dealing with.
+    final future = _open().onError<Object>((error, stackTrace) {
+      _dbFuture = null;
+      Error.throwWithStackTrace(error, stackTrace);
+    });
     return _dbFuture = future;
   }
 
   Future<Database> _open() async {
     final path = _pathOverride ?? join(await getDatabasesPath(), _fileName);
+    final opener = _openOverride;
+    if (opener != null) return opener(path);
     return openDatabase(
       path,
       version: _version,

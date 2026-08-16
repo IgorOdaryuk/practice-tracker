@@ -33,12 +33,22 @@ void main() {
   /// launches the app with a StoreKit configuration attached, which a
   /// `flutter test` run does not do — the paywall and the gate are still
   /// exercised for real.
-  Widget app() => PracticeTrackerApp(
-        repository: SqflitePracticeRepository(DatabaseService()),
-        settings: SettingsService(),
-        purchases: _WalkPurchaseBackend(),
-        animateBackground: false,
-      );
+  /// [textScale] mimics the system font-size slider. People with poor eyesight
+  /// live at 2.0, and it is the cheapest way there is to burst a layout that
+  /// looks fine at the default.
+  Widget app({double textScale = 1.0}) {
+    final base = PracticeTrackerApp(
+      repository: SqflitePracticeRepository(DatabaseService()),
+      settings: SettingsService(),
+      purchases: _WalkPurchaseBackend(),
+      animateBackground: false,
+    );
+    if (textScale == 1.0) return base;
+    return MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+      child: base,
+    );
+  }
 
   /// Onboarding only appears on a fresh install. On a device that already ran
   /// the app it is skipped, so the walk stays re-runnable.
@@ -165,6 +175,20 @@ void main() {
     // Rewards — the last tab.
     await openTab(tester, 'Rewards');
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('every tab survives the system font at 200%', (tester) async {
+    // Accessibility text sizes are where fixed-height rows and side-by-side
+    // stats break first, and nothing in the widget-test suite runs at anything
+    // other than the default scale. Onboarding is already done by the walk
+    // above, so this starts on the home shell.
+    await tester.pumpWidget(app(textScale: 2.0));
+    await tester.pumpAndSettle();
+
+    for (final tab in ['Path', 'Practice', 'Report', 'Rewards']) {
+      await openTab(tester, tab);
+      await tester.pumpAndSettle();
+    }
   });
 }
 
