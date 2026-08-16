@@ -6,11 +6,13 @@ import '../../models/rewards.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/duration_format.dart';
 import '../../viewmodels/app_view_model.dart';
+import '../../viewmodels/reminder_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
 import '../../viewmodels/rewards_view_model.dart';
 import '../../viewmodels/timer_view_model.dart';
 import '../metronome/metronome_screen.dart';
 import '../report/session_report_screen.dart';
+import '../settings/settings_screen.dart';
 import '../widgets/beats_pill.dart';
 import '../widgets/exercise_visuals.dart';
 
@@ -105,6 +107,7 @@ class _PracticeScreenState extends State<PracticeScreen>
     final timer = context.read<TimerViewModel>();
     final report = context.read<ReportViewModel>();
     final rewards = context.read<RewardsViewModel>();
+    final reminder = context.read<ReminderViewModel>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final exercise = timer.exercise;
@@ -130,6 +133,9 @@ class _PracticeScreenState extends State<PracticeScreen>
 
     await report.load();
     await rewards.load();
+    // Rebook the nudge: if this session met the day's goal, tonight's reminder
+    // drops out rather than arriving to tell someone to do what they just did.
+    await reminder.refresh();
     if (!mounted) return;
 
     _noteController.clear();
@@ -167,6 +173,13 @@ class _PracticeScreenState extends State<PracticeScreen>
             icon: const Icon(Icons.graphic_eq),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const MetronomeScreen()),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.tune),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
             ),
           ),
           const BeatsPill(),

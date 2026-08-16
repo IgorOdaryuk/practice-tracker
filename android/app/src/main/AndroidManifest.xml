@@ -36,6 +36,15 @@
          https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <!-- The one daily nudge. Asked for when the user turns reminders on, not
+         at first launch: an app that demands notifications before showing why
+         gets a permanent no. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Pending reminders are dropped by a reboot otherwise. They are also
+         rebooked on every app launch, so this only covers the gap between a
+         restart and the next time the app is opened. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+
     <queries>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>

@@ -52,6 +52,8 @@ class SettingsService {
   static const String _kUnlocked = 'entitlement_unlocked';
   static const String _kTrialStartedAt = 'trial_started_at';
   static const String _kLastSeenAt = 'last_seen_at';
+  static const String _kReminderOn = 'reminder_enabled';
+  static const String _kReminderAt = 'reminder_minute_of_day';
   static const String _kMetronomeBpm = 'metronome_bpm';
   static const String _kMetronomeBeats = 'metronome_beats_per_bar';
 
@@ -113,6 +115,26 @@ class SettingsService {
   Future<void> setDailyGoalSeconds(int seconds) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_kDailyGoal, seconds);
+  }
+
+  // --- Daily reminder ---
+
+  Future<bool> reminderEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kReminderOn) ?? false;
+  }
+
+  /// Minutes past midnight, local time. Default 19:00 — after work, before the
+  /// evening is gone.
+  Future<int> reminderMinuteOfDay() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_kReminderAt) ?? 19 * 60;
+  }
+
+  Future<void> setReminder({required bool enabled, int? minuteOfDay}) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kReminderOn, enabled);
+    if (minuteOfDay != null) await prefs.setInt(_kReminderAt, minuteOfDay);
   }
 
   // --- Metronome ---

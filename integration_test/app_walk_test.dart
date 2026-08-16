@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:practice_tracker/data/database_service.dart';
 import 'package:practice_tracker/data/metronome_engine.dart';
+import 'package:practice_tracker/data/reminder_service.dart';
 import 'dart:async';
 
 import 'package:practice_tracker/data/practice_repository.dart';
@@ -46,6 +47,9 @@ void main() {
       // and a real engine would leave a click running through the rest of the
       // run — and through whatever the machine is doing afterwards.
       metronome: SilentMetronomeEngine(),
+      // Also silent: a walk must not leave real notifications booked on the
+      // machine it ran on, and the permission prompt would block the run.
+      reminders: SilentReminderScheduler(),
       animateBackground: false,
     );
     if (textScale == 1.0) return base;
@@ -189,6 +193,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Stop'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Stop'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Settings, the other entry in the timer's app bar: the reminder switch and
+    // the daily goal, both of which have to stay reachable when the report is
+    // locked.
+    await tester.tap(find.byIcon(Icons.tune));
+    await tester.pumpAndSettle();
+    expect(find.text('Remind me to practise'), findsOneWidget);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.text('Time'), findsOneWidget);
+    await tester.tap(find.text('45 min'));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
