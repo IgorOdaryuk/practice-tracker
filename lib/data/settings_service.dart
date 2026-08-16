@@ -30,6 +30,7 @@ class SettingsService {
   static const String _kDraftElapsed = 'draft_elapsed_seconds';
   static const String _kUnlocked = 'entitlement_unlocked';
   static const String _kTrialStartedAt = 'trial_started_at';
+  static const String _kLastSeenAt = 'last_seen_at';
 
   /// Default daily goal: 20 minutes — a realistic, keepable habit target.
   static const int defaultDailyGoalSeconds = 20 * 60;
@@ -153,6 +154,25 @@ class SettingsService {
     final incoming = startedAt.millisecondsSinceEpoch;
     if (existing != null && existing <= incoming) return;
     await prefs.setInt(_kTrialStartedAt, incoming);
+  }
+
+  /// The latest wall-clock time this app has ever observed.
+  ///
+  /// Trial expiry is measured against this rather than the raw clock: winding
+  /// the device back is the oldest way there is to keep a local trial running
+  /// forever, and a high-water mark costs nothing to keep.
+  Future<DateTime?> lastSeenAt() async {
+    final prefs = await SharedPreferences.getInstance();
+    final ms = prefs.getInt(_kLastSeenAt);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  Future<void> rememberSeen(DateTime at) async {
+    final prefs = await SharedPreferences.getInstance();
+    final existing = prefs.getInt(_kLastSeenAt);
+    final incoming = at.millisecondsSinceEpoch;
+    if (existing != null && existing >= incoming) return;
+    await prefs.setInt(_kLastSeenAt, incoming);
   }
 
   /// Clears everything — used by dev tooling and tests.

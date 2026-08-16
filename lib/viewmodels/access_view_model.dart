@@ -33,6 +33,7 @@ class AccessViewModel extends ChangeNotifier {
   Object? _error;
   bool _unlocked = false;
   DateTime? _trialStartedAt;
+  DateTime? _highWater;
   List<StoreProduct> _products = const [];
 
   bool get loading => _loading;
@@ -46,12 +47,35 @@ class AccessViewModel extends ChangeNotifier {
   bool get trialStarted => _trialStartedAt != null;
   List<StoreProduct> get products => _products;
 
-  /// Whole days left in the free period, floored at zero.
+  /// The clock, but never allowed to run backwards.
+  ///
+  /// Setting the device clock back is the standard way to keep a local trial
+  /// alive forever. Measuring against the latest time ever seen makes that
+  /// pointless: the past cannot buy more days.
+  DateTime _clock() {
+    final now = _now();
+    final high = _highWater;
+    if (high == null || now.isAfter(high)) {
+      // Only persist real forward movement; a minute of granularity keeps this
+      // from writing to disk on every rebuild.
+      if (high == null || now.difference(high) > const Duration(minutes: 1)) {
+        _highWater = now;
+        unawaited(_settings.rememberSeen(now));
+      }
+      return now;
+    }
+    return high;
+  }
+
+  /// Whole days left in the free period, floored at zero and capped at the
+  /// period's own length — a clock that jumped cannot mint extra days.
   int get trialDaysLeft {
     final startedAt = _trialStartedAt;
     if (startedAt == null) return 0;
-    final left = Products.trialLength - _now().difference(startedAt);
-    return left.isNegative ? 0 : left.inDays + (left.inHours % 24 > 0 ? 1 : 0);
+    var left = Products.trialLength - _clock().difference(startedAt);
+    if (left.isNegative) return 0;
+    if (left > Products.trialLength) left = Products.trialLength;
+    return left.inDays + (left.inHours % 24 > 0 ? 1 : 0);
   }
 
   bool get trialActive => !_unlocked && trialStarted && trialDaysLeft > 0;
@@ -80,6 +104,7 @@ class AccessViewModel extends ChangeNotifier {
     try {
       _unlocked = await _settings.isUnlocked();
       _trialStartedAt = await _settings.trialStartedAt();
+      _highWater = await _settings.lastSeenAt();
       // Show whatever is already known before the store answers, so a paid user
       // never blinks past a locked screen on a slow network.
       notifyListeners();
@@ -144,7 +169,7 @@ class AccessViewModel extends ChangeNotifier {
         _unlocked = true;
         await _settings.setUnlocked(true);
       } else if (record.productId == Products.trial) {
-        final startedAt = record.purchasedAt ?? _now();
+        final startedAt = record.purchasedAt ?? _clock();
         await _settings.rememberTrialStart(startedAt);
         _trialStartedAt = await _settings.trialStartedAt();
       }
