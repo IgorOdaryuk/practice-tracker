@@ -1,7 +1,7 @@
 // Bass practice roadmap: the deterministic engine that turns a chosen goal +
 // years of experience into an ordered list of practice stages.
 //
-// See `docs/bass_roadmap.md` for the content spec this mirrors. Content here is
+// Content here is
 // the current draft (easy to tune — it's just data); the *mechanism*
 // (goal → cluster → prerequisite chain → level-gated stages) is what's fixed.
 
