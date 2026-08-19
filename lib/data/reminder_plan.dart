@@ -1,9 +1,7 @@
 /// Decides when the app is allowed to interrupt someone.
 ///
-/// A drummer put the requirement better than any spec: a reminder should land
-/// *"каким-то очень жестким звонком"* — once, meaning it — and explicitly not
-/// *"как игры всплывают, что они тебя спамят, спамят, и ты в ахуе"*. So the
-/// rules here are about restraint, not delivery:
+/// A reminder should land once and mean it, rather than pile up the way game
+/// notifications do. So the rules here are about restraint, not delivery:
 ///
 ///  * at most one a day, at a time the user chose;
 ///  * nothing today if today's time has already gone by — a late reminder is

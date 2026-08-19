@@ -134,12 +134,11 @@ String newCustomExerciseId(DateTime at) =>
 
 /// The user's own exercises, merged into the catalogue at runtime.
 ///
-/// Both musicians who looked at the app walked straight into the fixed list.
-/// A drummer put it plainly — *"главное, что человек садится, занимается и
-/// отрабатывает какие-то моменты"* — and a guitarist simply described his
-/// practice in words that were not on it: *"упражнение правой руки, упражнение
-/// левой руки"*, rudiments, chord inversions. Until someone can add their own,
-/// the list is somebody else's.
+/// What matters is that someone sits down and works on something specific —
+/// not that the something appears on a list shipped with the app. Real practice
+/// is described in personal terms: right-hand work, rudiments, chord
+/// inversions, the one passage that will not sit. Until a player can add their
+/// own, the catalogue is somebody else's.
 ///
 /// Held at module level rather than threaded through the widget tree, because
 /// [exerciseById] is called from places with no context — the timer restoring a

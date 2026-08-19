@@ -12,10 +12,8 @@ import '../../viewmodels/streak_view_model.dart';
 /// by how much of the daily goal it met. Weeks start on Monday (matching the
 /// app's weekly convention); today is ringed; future days are dimmed.
 ///
-/// Days open. A drummer described exactly what for: *"смотришь пройденный день,
-/// и видишь, что твои задачи не выполнены на 100%, допустим, 70%. и такой, а
-/// что я не успел? А почему я это не успел?"* A shade answers "how did I do";
-/// only a number and the sessions behind it answer "what happened".
+/// Days open. A shade answers "how did I do"; only a number and the sessions
+/// behind it answer "what happened, and why did I not get there".
 class MonthCalendar extends StatelessWidget {
   const MonthCalendar({super.key});
 

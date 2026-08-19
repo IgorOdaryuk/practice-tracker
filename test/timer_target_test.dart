@@ -5,8 +5,8 @@ import 'package:practice_tracker/viewmodels/timer_view_model.dart';
 
 import 'fakes.dart';
 
-/// A planned line ends itself and says so. A drummer asked for exactly this and
-/// nothing more: "сообщает сигнал чтобы стоп, приступаем к следующему моменту".
+/// A planned line ends itself and says so: one sound, a stop, and on to the
+/// next thing.
 void main() {
   late FakePracticeRepository repository;
   late SilentPracticeSignal signal;

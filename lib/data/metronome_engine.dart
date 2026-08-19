@@ -52,9 +52,8 @@ class SoLoudMetronomeEngine implements MetronomeEngine, PracticeSignal {
   ///    onboarding tells people to silence their phone before practising, and a
   ///    metronome that obeyed that would be silent exactly when it is needed;
   ///  * mixWithOthers leaves other apps playing, so practising over a backing
-  ///    track keeps working. A drummer called that the thing that saved him:
-  ///    *"играть сверху музыки, играть сверху фирменных записей"*. Silencing
-  ///    his record to give him a click would be a bad trade.
+  ///    track keeps working. Playing along to records is how a lot of people
+  ///    practise; silencing the record to provide a click would be a bad trade.
   Future<void> _claimAudioSession() async {
     final session = await AudioSession.instance;
     await session.configure(

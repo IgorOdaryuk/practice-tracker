@@ -1,9 +1,8 @@
 /// A short sound that says "that is your time, move on".
 ///
 /// Its own interface rather than a method on the metronome, so the timer does
-/// not have to know a metronome exists. A drummer asked for exactly this and
-/// nothing more: *"регулируется время обязательно время что раз не сообщает
-/// сигнал чтобы стопы приступаем к следующему моменту"*.
+/// not have to know a metronome exists. One sound, at the end of a planned
+/// stretch, and nothing else.
 abstract interface class PracticeSignal {
   Future<void> chime();
 }

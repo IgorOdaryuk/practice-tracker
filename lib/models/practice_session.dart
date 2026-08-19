@@ -27,9 +27,9 @@ class PracticeSession {
   /// The tempo this was played at, if the player recorded one.
   ///
   /// Null is the normal case and always will be — most practice has no single
-  /// number attached. Where there is one it is the better measure of getting
-  /// better than minutes are: a drummer described progress as *"какие-то штуки,
-  /// которые у тебя не получаются. Все, выводишь их там в какую-то скорость"*.
+  /// number attached. Where there is one it measures improvement better than
+  /// minutes do: the passage that would not sit is taken up to a tempo, and
+  /// next week to a faster one.
   final int? tempoBpm;
 
   Duration get duration => Duration(seconds: durationSeconds);

@@ -66,7 +66,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('August 14'), findsOneWidget);
-    // 14 of 20 minutes: the number is the point — "а почему я не успел?"
+    // 14 of 20 minutes: the number is the point — it is what prompts "why did
+    // I not get there?".
     expect(find.textContaining('70%'), findsOneWidget);
   });
 

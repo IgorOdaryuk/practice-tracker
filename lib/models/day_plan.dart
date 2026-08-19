@@ -26,16 +26,10 @@ class PlanItem {
 /// What someone means to practise today, and — the point of the whole thing —
 /// no more than that.
 ///
-/// A guitarist described the failure this prevents better than any spec:
-///
-///   *"я себе расписываю, блядь, у меня там 6 задач за день... И нихуя это не
-///   делается. То есть завтыкиваешься на каких-то двух первых пунктов в лучшем
-///   случае. И это не занятие на гитаре, к сожалению."*
-///
-/// and then named the fix himself:
-///
-///   *"ограничить, чтобы человек не мог себе написать в день задачи, которые он
-///   просто не может сделать. Потому что это и будет расстраивать."*
+/// The failure this prevents is the familiar one: six items written down for a
+/// day that holds two, the first two half-finished, and the rest a standing
+/// reminder of falling short. A list like that stops being a plan and becomes a
+/// reason to give up.
 ///
 /// So the plan has a hard ceiling: the daily goal the user already committed
 /// to. A plan that cannot be overfilled cannot disappoint. Everything here is
