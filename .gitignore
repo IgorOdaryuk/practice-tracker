@@ -50,3 +50,9 @@ screenshots/
 **/android/key.properties
 *.jks
 *.keystore
+
+# Internal working notes. These never belong in the repo — least of all a
+# public one. Kept here as well as in the global ignore, so the protection
+# travels with a clone instead of living on one machine.
+CLAUDE.md
+docs/backlog.md
