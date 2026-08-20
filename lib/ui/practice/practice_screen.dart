@@ -169,7 +169,8 @@ class _PracticeScreenState extends State<PracticeScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Practice'),
+        // No title: the selected tab already reads "Practice", and repeating it
+        // here spent a line of height on saying the same thing twice.
         actions: [
           // On the timer screen because that is the free one, and because the
           // click is wanted at the moment you start playing, not somewhere in
@@ -205,9 +206,10 @@ class _PracticeScreenState extends State<PracticeScreen>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Grouped into one child so the surrounding spaceBetween
-                    // still distributes three blocks — plan, timer, controls —
-                    // rather than squeezing the timer to make room.
+                    // Two blocks, not three: everything you read sits in this
+                    // one, the controls are the other. spaceBetween then leaves
+                    // a single gap above the button instead of splitting the
+                    // page around the clock.
                     //
                     // The plan is hidden once the timer is running: mid-session
                     // the only thing worth seeing is the clock, and a checklist
@@ -225,10 +227,13 @@ class _PracticeScreenState extends State<PracticeScreen>
                             canChange: timer.status == TimerStatus.idle,
                             onChange: _changeExercise,
                           ),
-                      ],
-                    ),
-                    Column(
-                      children: [
+                        // The clock belongs to this group rather than floating
+                        // in the middle: with spaceBetween across three blocks a
+                        // 6.9" screen opened two ~460px voids, one above the
+                        // clock and one below it. Grouped, the page reads as
+                        // content at the top and the button anchored at the
+                        // bottom — one gap instead of two.
+                        const SizedBox(height: 40),
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
@@ -258,8 +263,10 @@ class _PracticeScreenState extends State<PracticeScreen>
                                 : 'Nice — log it below',
                           },
                           textAlign: TextAlign.center,
+                          // white60 on the violet gradient sat around 3:1 —
+                          // legible indoors, gone in sunlight.
                           style: theme.textTheme.titleMedium
-                              ?.copyWith(color: Colors.white60),
+                              ?.copyWith(color: Colors.white70),
                         ),
                       ],
                     ),
@@ -343,8 +350,13 @@ class _ExerciseCard extends StatelessWidget {
                     exercise.blurb.isEmpty
                         ? 'Your own exercise'
                         : exercise.blurb,
+                    // Capped at two lines so a long blurb cannot grow the card
+                    // and crowd the Change button, and lifted off white60,
+                    // which on this gradient is about 3:1.
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall
-                        ?.copyWith(color: Colors.white60),
+                        ?.copyWith(color: Colors.white70, height: 1.35),
                   ),
                   _BestTempo(exerciseId: exercise.id),
                 ],
