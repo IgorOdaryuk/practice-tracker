@@ -146,7 +146,7 @@ void main() {
       await reopened.ready;
 
       expect(reopened.exercises.single.name, 'Paradiddles');
-      expect(exercisesFor(InstrumentFilter.all).map((e) => e.name),
+      expect(exercisesFor(InstrumentFilter.bass).map((e) => e.name),
           contains('Paradiddles'));
     });
 

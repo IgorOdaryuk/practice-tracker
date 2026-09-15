@@ -27,15 +27,15 @@ class _InstrumentSelectScreenState extends State<InstrumentSelectScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'What do you play?',
+            'What instrument do you play?',
             style: theme.textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'This sets your daily exercises. You can track everything if you '
-            'switch between instruments.',
+            'This sets your daily exercises. You can always add your own '
+            'later in Settings.',
             style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
           ),
           const SizedBox(height: 28),
@@ -75,7 +75,7 @@ class _InstrumentCard extends StatelessWidget {
   String get _subtitle => switch (filter) {
         InstrumentFilter.guitar => 'Warm-ups, picking, chords, scales, arpeggios',
         InstrumentFilter.bass => 'Dexterity, plucking, scales, arpeggios, groove',
-        InstrumentFilter.all => 'Every exercise for both instruments',
+        InstrumentFilter.drums => 'Singles, doubles, paradiddles, groove, independence',
       };
 
   @override

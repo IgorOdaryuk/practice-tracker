@@ -115,7 +115,7 @@ class _DailyTimeStepState extends State<DailyTimeStep> {
   @override
   Widget build(BuildContext context) {
     return _StepScaffold(
-      title: 'How much time a day?',
+      title: 'How much time can you dedicate to practice each day?',
       lead: 'Even 20–30 focused minutes a day builds real skill. Pick what you '
           "can honestly keep — we'll build your roadmap around it. This is also "
           'your daily streak goal.',
@@ -152,10 +152,8 @@ class FocusStep extends StatefulWidget {
 }
 
 class _FocusStepState extends State<FocusStep> {
-  bool _silent = false;
-  bool _quiet = false;
-
-  bool get _ready => _silent && _quiet;
+  /// null until the user has picked one of the two answers.
+  bool? _ready;
 
   @override
   Widget build(BuildContext context) {
@@ -163,28 +161,29 @@ class _FocusStepState extends State<FocusStep> {
     return _StepScaffold(
       title: "Let's lock in your focus",
       lead: 'Progress depends entirely on focus — the app only counts, it '
-          "can't concentrate for you. Set the room right first.",
-      buttonLabel: _ready ? "I'm ready 🎯" : 'Not yet',
-      onContinue: _ready ? widget.onReady : null,
+          "can't concentrate for you. Be honest about right now.",
+      buttonLabel: _ready == true ? "I'm ready 🎯" : 'Not yet',
+      onContinue: _ready == true ? widget.onReady : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _CheckRow(
-            label: 'My phone is on silent',
-            checked: _silent,
-            onChanged: (v) => setState(() => _silent = v),
+          _ChoiceRow(
+            label: "I'm in a quiet place and ready to begin",
+            selected: _ready == true,
+            onTap: () => setState(() => _ready = true),
           ),
           const SizedBox(height: 12),
-          _CheckRow(
-            label: "I'm somewhere I won't be interrupted",
-            checked: _quiet,
-            onChanged: (v) => setState(() => _quiet = v),
+          _ChoiceRow(
+            label: "I'm not ready to practice right now",
+            selected: _ready == false,
+            onTap: () => setState(() => _ready = false),
           ),
           const SizedBox(height: 20),
-          if (!_ready)
+          if (_ready == false)
             Text(
-              "No rush. Come back when it's quiet and your phone's on silent — "
-              'these minutes only count if you\'re actually here for them.',
+              "No rush. Come back when it's quiet and you can give it your "
+              'full attention — these minutes only count if you\'re actually '
+              'here for them.',
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: AppColors.violet, height: 1.4),
             ),
@@ -194,40 +193,41 @@ class _FocusStepState extends State<FocusStep> {
   }
 }
 
-class _CheckRow extends StatelessWidget {
-  const _CheckRow({
+/// One of two mutually exclusive answers — tapping selects it immediately.
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({
     required this.label,
-    required this.checked,
-    required this.onChanged,
+    required this.selected,
+    required this.onTap,
   });
 
   final String label;
-  final bool checked;
-  final ValueChanged<bool> onChanged;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      color: checked ? AppColors.violetDeep.withValues(alpha: 0.3) : AppColors.card,
+      color: selected ? AppColors.violetDeep.withValues(alpha: 0.3) : AppColors.card,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => onChanged(!checked),
+        onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: checked ? AppColors.violet : AppColors.cardBorder,
-              width: checked ? 2 : 1,
+              color: selected ? AppColors.violet : AppColors.cardBorder,
+              width: selected ? 2 : 1,
             ),
           ),
           child: Row(
             children: [
               Icon(
-                checked ? Icons.check_circle : Icons.circle_outlined,
-                color: checked ? AppColors.violet : Colors.white38,
+                selected ? Icons.check_circle : Icons.circle_outlined,
+                color: selected ? AppColors.violet : Colors.white38,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -273,7 +273,7 @@ class _YearsStepState extends State<YearsStep> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return _StepScaffold(
-      title: 'How long have you played bass?',
+      title: 'How long have you been playing?',
       lead: "Be precise — it's the diagnosis your roadmap is built from.",
       buttonLabel: 'Continue',
       onContinue: () => widget.onDone(_year),

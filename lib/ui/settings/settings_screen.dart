@@ -195,8 +195,11 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
   /// Defaults to whatever the user said they play, so the common case is one
   /// field and one button.
   Instrument _defaultInstrument(BuildContext context) {
-    final filter = context.read<AppViewModel>().filter;
-    return filter == InstrumentFilter.guitar ? Instrument.guitar : Instrument.bass;
+    return switch (context.read<AppViewModel>().filter) {
+      InstrumentFilter.guitar => Instrument.guitar,
+      InstrumentFilter.bass => Instrument.bass,
+      InstrumentFilter.drums => Instrument.drums,
+    };
   }
 
   Future<void> _add() async {

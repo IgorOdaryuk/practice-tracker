@@ -35,6 +35,33 @@ class SoLoudMetronomeEngine implements MetronomeEngine, PracticeSignal {
   double _volume = 0.8;
   bool _started = false;
 
+  /// Every operation on the engine runs strictly after the previous one.
+  ///
+  /// play() is several awaits long, and a slider drag calls it dozens of times
+  /// a second. Two calls interleaving leave a handle that nothing references —
+  /// a click looping forever that the stop button cannot reach. Found on a
+  /// real device: the simulator's audio stack is fast enough that the race
+  /// almost never fires there.
+  Future<void> _serial = Future<void>.value();
+
+  /// The most recently requested track, or null once stop has been asked for.
+  /// Queued play calls that have been superseded see the mismatch and do
+  /// nothing, so a drag settles on the last tempo instead of replaying every
+  /// intermediate one late.
+  ClickTrack? _wanted;
+
+  /// Makes every loadMem key unique. The engine caches sources by name, and
+  /// any name derived from the track's shape can collide — two different
+  /// bar/tempo combinations can render to the same number of samples and be
+  /// handed each other's audio back.
+  int _generation = 0;
+
+  Future<T> _enqueue<T>(Future<T> Function() action) {
+    final run = _serial.then((_) => action());
+    _serial = run.then((_) {}, onError: (_) {});
+    return run;
+  }
+
   /// Claims the audio device, and claims it correctly.
   ///
   /// This has to happen before the engine starts, because the engine does not
@@ -85,22 +112,31 @@ class SoLoudMetronomeEngine implements MetronomeEngine, PracticeSignal {
   }
 
   @override
-  Future<void> play(ClickTrack track) async {
-    await _ensureStarted();
-    await stop();
+  Future<void> play(ClickTrack track) {
+    _wanted = track;
+    return _enqueue(() async {
+      // Superseded while waiting its turn — a newer play or a stop got queued
+      // behind this one, so starting this bar would only be noise.
+      if (!identical(_wanted, track)) return;
+      await _ensureStarted();
+      await _stopNow();
 
-    // The path is a cache key inside the engine, not a file on disk. It carries
-    // the tempo so that changing the tempo genuinely loads the new bar instead
-    // of being handed back the old one.
-    _source = await SoLoud.instance.loadMem(
-      'metronome-${track.sampleRate}-${track.samples.length}.wav',
-      track.toWav(),
-    );
-    _handle = SoLoud.instance.play(_source!, looping: true, volume: _volume);
+      // The path is a cache key inside the engine, not a file on disk.
+      _source = await SoLoud.instance.loadMem(
+        'metronome-${_generation++}.wav',
+        track.toWav(),
+      );
+      _handle = SoLoud.instance.play(_source!, looping: true, volume: _volume);
+    });
   }
 
   @override
-  Future<void> stop() async {
+  Future<void> stop() {
+    _wanted = null;
+    return _enqueue(_stopNow);
+  }
+
+  Future<void> _stopNow() async {
     final handle = _handle;
     if (handle != null) {
       await SoLoud.instance.stop(handle);
@@ -119,7 +155,7 @@ class SoLoudMetronomeEngine implements MetronomeEngine, PracticeSignal {
   /// Three rising notes — distinct from the click, so it is never mistaken for
   /// a downbeat, and short enough not to sit on top of the next thing.
   @override
-  Future<void> chime() async {
+  Future<void> chime() => _enqueue(() async {
     await _ensureStarted();
     final tone = ClickTrack.render(
       bpm: 240,
@@ -140,7 +176,7 @@ class SoLoudMetronomeEngine implements MetronomeEngine, PracticeSignal {
     unawaited(Future<void>.delayed(const Duration(seconds: 2), () async {
       await SoLoud.instance.disposeSource(source);
     }));
-  }
+  });
 
   @override
   Future<void> setVolume(double volume) async {
@@ -152,10 +188,14 @@ class SoLoudMetronomeEngine implements MetronomeEngine, PracticeSignal {
   @override
   Future<void> dispose() async {
     await stop();
-    if (_started) {
-      SoLoud.instance.deinit();
-      _started = false;
-    }
+    // Behind stop() in the same queue, so a play still in flight cannot revive
+    // a deinitialised engine.
+    await _enqueue(() async {
+      if (_started) {
+        SoLoud.instance.deinit();
+        _started = false;
+      }
+    });
   }
 }
 

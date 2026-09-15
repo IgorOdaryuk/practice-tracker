@@ -111,8 +111,17 @@ class MetronomeViewModel extends ChangeNotifier {
     }
   }
 
-  ClickTrack _render() =>
-      ClickTrack.render(bpm: _bpm, beatsPerBar: _beatsPerBar);
+  /// One beat per bar means "no accent": every click is the plain beat sound.
+  /// Rendered as a single unaccented beat looped, it is a bare tick at the
+  /// tempo — what you want when the music's bar line and the click's disagree.
+  ClickTrack _render() => _beatsPerBar == 1
+      ? ClickTrack.render(
+          bpm: _bpm,
+          beatsPerBar: 1,
+          accentHz: 1000,
+          accentGain: 0.6,
+        )
+      : ClickTrack.render(bpm: _bpm, beatsPerBar: _beatsPerBar);
 
   /// Silences the click when the screen goes away or the app is backgrounded.
   ///

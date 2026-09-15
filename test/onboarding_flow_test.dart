@@ -17,8 +17,15 @@ void main() {
         animateBackground: false,
       );
 
+  /// Sits through the assembling-logo splash that now precedes the funnel.
+  Future<void> passSplash(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+  }
+
   /// Drives the funnel up to, but not including, the final "Build my path".
   Future<void> answerEverything(WidgetTester tester) async {
+    await passSplash(tester);
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
 
@@ -32,8 +39,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('My phone is on silent'));
-    await tester.tap(find.text("I'm somewhere I won't be interrupted"));
+    await tester.tap(find.text("I'm in a quiet place and ready to begin"));
     await tester.pumpAndSettle();
     await tester.tap(find.text("I'm ready 🎯"));
     await tester.pumpAndSettle();
@@ -50,7 +56,8 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
-    // Welcome → instrument.
+    // Splash → welcome → instrument.
+    await passSplash(tester);
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
 
@@ -66,9 +73,8 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    // Focus gate: check both, then proceed.
-    await tester.tap(find.text('My phone is on silent'));
-    await tester.tap(find.text("I'm somewhere I won't be interrupted"));
+    // Focus gate: pick the "ready" answer, then proceed.
+    await tester.tap(find.text("I'm in a quiet place and ready to begin"));
     await tester.pumpAndSettle();
     await tester.tap(find.text("I'm ready 🎯"));
     await tester.pumpAndSettle();

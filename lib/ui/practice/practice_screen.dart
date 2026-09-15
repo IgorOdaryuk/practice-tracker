@@ -10,6 +10,7 @@ import '../../viewmodels/app_view_model.dart';
 import '../../viewmodels/reminder_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
 import '../../viewmodels/rewards_view_model.dart';
+import '../../viewmodels/metronome_view_model.dart';
 import '../../viewmodels/timer_view_model.dart';
 import '../../viewmodels/plan_view_model.dart';
 import '../metronome/metronome_screen.dart';
@@ -172,16 +173,6 @@ class _PracticeScreenState extends State<PracticeScreen>
         // No title: the selected tab already reads "Practice", and repeating it
         // here spent a line of height on saying the same thing twice.
         actions: [
-          // On the timer screen because that is the free one, and because the
-          // click is wanted at the moment you start playing, not somewhere in
-          // a settings menu.
-          IconButton(
-            tooltip: 'Metronome',
-            icon: const Icon(Icons.graphic_eq),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const MetronomeScreen()),
-            ),
-          ),
           IconButton(
             tooltip: 'Settings',
             icon: const Icon(Icons.tune),
@@ -268,6 +259,15 @@ class _PracticeScreenState extends State<PracticeScreen>
                           style: theme.textTheme.titleMedium
                               ?.copyWith(color: Colors.white70),
                         ),
+                        // The click lives on the timer screen itself: it is
+                        // wanted at the moment you start playing, and a click
+                        // behind a push-route is a click that does not get
+                        // turned on. Hidden in review — that state is about
+                        // logging, and the keyboard needs the room.
+                        if (timer.status != TimerStatus.review) ...[
+                          const SizedBox(height: 24),
+                          const _MetronomeBar(),
+                        ],
                       ],
                     ),
                     _Controls(
@@ -282,6 +282,64 @@ class _PracticeScreenState extends State<PracticeScreen>
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// The metronome, in the flow of practice: tempo and the click toggle right
+/// on the timer screen, with the full screen (slider, time signature) one tap
+/// away on the row itself.
+class _MetronomeBar extends StatelessWidget {
+  const _MetronomeBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final metronome = context.watch<MetronomeViewModel>();
+    final theme = Theme.of(context);
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const MetronomeScreen()),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            children: [
+              Icon(
+                Icons.graphic_eq,
+                color: metronome.playing ? AppColors.magenta : AppColors.violet,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  '${metronome.bpm} BPM',
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Slower',
+                icon: const Icon(Icons.remove),
+                onPressed: () => metronome.nudge(-5),
+              ),
+              IconButton(
+                tooltip: 'Faster',
+                icon: const Icon(Icons.add),
+                onPressed: () => metronome.nudge(5),
+              ),
+              const SizedBox(width: 4),
+              IconButton.filled(
+                tooltip: metronome.playing ? 'Stop the click' : 'Start the click',
+                icon: Icon(
+                  metronome.playing ? Icons.stop : Icons.play_arrow,
+                ),
+                onPressed: metronome.toggle,
+              ),
+            ],
+          ),
         ),
       ),
     );

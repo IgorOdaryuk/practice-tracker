@@ -5,6 +5,7 @@ import '../../models/instrument.dart';
 import '../../viewmodels/app_view_model.dart';
 import 'instrument_select_screen.dart';
 import 'onboarding_steps.dart';
+import 'splash_screen.dart';
 import 'welcome_screen.dart';
 
 /// Onboarding funnel: welcome → instrument → daily time → focus → years → goal.
@@ -19,6 +20,9 @@ class OnboardingFlow extends StatefulWidget {
 
 class _OnboardingFlowState extends State<OnboardingFlow> {
   final PageController _controller = PageController();
+
+  /// The assembling-logo splash runs once, then the funnel takes over.
+  bool _showSplash = true;
 
   // Collected answers.
   InstrumentFilter _filter = InstrumentFilter.bass;
@@ -70,6 +74,11 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
 
   @override
   Widget build(BuildContext context) {
+    if (_showSplash) {
+      return SplashScreen(
+        onDone: () => setState(() => _showSplash = false),
+      );
+    }
     return Scaffold(
       body: SafeArea(
         child: PageView(

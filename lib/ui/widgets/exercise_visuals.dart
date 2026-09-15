@@ -14,16 +14,22 @@ IconData iconForExercise(String exerciseId) => switch (exerciseId) {
       'bass_scales' => Icons.stairs,
       'bass_arps' => Icons.auto_awesome,
       'bass_groove' => Icons.av_timer,
+      'drums_singles' => Icons.swap_horiz,
+      'drums_doubles' => Icons.repeat,
+      'drums_paradiddle' => Icons.shuffle,
+      'drums_groove' => Icons.av_timer,
+      'drums_independence' => Icons.call_split,
       _ => Icons.music_note,
     };
 
 IconData iconForInstrument(Instrument instrument) => switch (instrument) {
       Instrument.guitar => Icons.music_note,
       Instrument.bass => Icons.audiotrack,
+      Instrument.drums => Icons.album,
     };
 
 IconData iconForFilter(InstrumentFilter filter) => switch (filter) {
       InstrumentFilter.guitar => Icons.music_note,
       InstrumentFilter.bass => Icons.audiotrack,
-      InstrumentFilter.all => Icons.library_music,
+      InstrumentFilter.drums => Icons.album,
     };

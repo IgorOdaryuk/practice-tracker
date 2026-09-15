@@ -64,7 +64,8 @@ class PaywallView extends StatelessWidget {
                     icon: Icons.lock_outline,
                     title: 'What needs unlocking',
                     body: 'The weekly report, the month calendar, your streak, '
-                        'the full session history and the roadmap.',
+                        'the full session history, the roadmap — and video '
+                        'lessons for your path, coming soon.',
                   ),
                   _Line(
                     icon: Icons.check_circle_outline,

@@ -5,7 +5,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../models/bass_roadmap.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/app_view_model.dart';
-import '../widgets/beats_pill.dart';
 
 /// "Your Path" tab: the roadmap built from the chosen goal + years, as an
 /// ordered list of stages. The first stage is highlighted as what to work on now.
@@ -18,10 +17,7 @@ class YourPathScreen extends StatelessWidget {
     final goal = app.goalId == null ? null : goalById(app.goalId!);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Your path'),
-        actions: const [BeatsPill()],
-      ),
+      appBar: AppBar(title: const Text('Your path')),
       body: goal == null
           ? const _NoGoal()
           : _Roadmap(goal: goal, years: app.years),
@@ -185,7 +181,7 @@ class _StageTile extends StatelessWidget {
                       ),
                     if (stage.videoUrl != null) ...[
                       const SizedBox(height: 8),
-                      WatchButton(url: stage.videoUrl!),
+                      const _LessonComingSoon(),
                     ],
                   ],
                 ),
@@ -198,10 +194,49 @@ class _StageTile extends StatelessWidget {
   }
 }
 
+/// Marks a stage whose video lesson is part of paid access and not filmed yet.
+///
+/// The lessons are a paid feature by design — the free tier is logging your
+/// practice and seeing your progress. The content itself is being produced
+/// per instrument, so until it lands this is a promise, not a button: no tap
+/// target, nothing to mislead.
+class _LessonComingSoon extends StatelessWidget {
+  const _LessonComingSoon();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.violetDeep.withValues(alpha: 0.25),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.violet.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.lock_outline, size: 14, color: AppColors.violet),
+          const SizedBox(width: 6),
+          Text(
+            'Video lesson · full access · coming soon',
+            style: TextStyle(
+              color: AppColors.violet,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Opens a stage's lesson video in the YouTube app / browser.
 ///
 /// Public so its failure paths can be tested directly: the links are entered by
-/// hand and are the one place in this screen that can throw.
+/// hand and are the one place in this screen that can throw. Currently unused
+/// on the path — lessons are behind paid access and not filmed yet — but this
+/// is the button they will ship on.
 class WatchButton extends StatelessWidget {
   const WatchButton({super.key, required this.url});
 
@@ -215,7 +250,10 @@ class WatchButton extends StatelessWidget {
     final uri = Uri.tryParse(url);
     if (uri != null) {
       try {
-        opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+        // In-app browser, not the YouTube app: browsing the path is how the
+        // roadmap gets chosen, and a lesson that ejects you from the app has
+        // no visible way back. The sheet's own Done button returns here.
+        opened = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
       } catch (_) {
         opened = false;
       }

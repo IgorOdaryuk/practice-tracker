@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../theme/app_theme.dart';
 import '../../viewmodels/streak_view_model.dart';
+import '../widgets/streak_flame.dart';
 
 /// The habit hero: current streak, best streak, and today's progress toward the
 /// daily goal — with a tap target to change the goal.
@@ -25,10 +26,10 @@ class StreakCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  current > 0 ? '🔥' : '🌱',
-                  style: const TextStyle(fontSize: 34),
-                ),
+                // Drawn, not an emoji: the same gradient language as the app
+                // mark, and an unlit outline reads "not started yet" without
+                // borrowing a random green leaf from the system font.
+                StreakFlame(lit: current > 0, size: 38),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

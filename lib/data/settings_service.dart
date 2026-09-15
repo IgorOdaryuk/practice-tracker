@@ -75,7 +75,7 @@ class SettingsService {
     final prefs = await SharedPreferences.getInstance();
     final name = prefs.getString(_kFilter);
     return name == null
-        ? InstrumentFilter.all
+        ? InstrumentFilter.bass
         : InstrumentFilter.fromName(name);
   }
 

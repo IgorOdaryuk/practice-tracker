@@ -165,9 +165,11 @@ class _BeatsPerBar extends StatelessWidget {
           spacing: 8,
           alignment: WrapAlignment.center,
           children: [
-            for (final beats in const [2, 3, 4, 5, 6, 7])
+            // 1 is the "no accent" mode: a bare tick on every beat, for when
+            // the music's bar line and the click's shouldn't be tied together.
+            for (final beats in const [1, 2, 3, 4])
               ChoiceChip(
-                label: Text('$beats'),
+                label: Text(beats == 1 ? 'No accent' : '$beats'),
                 selected: metronome.beatsPerBar == beats,
                 onSelected: (_) => metronome.setBeatsPerBar(beats),
               ),

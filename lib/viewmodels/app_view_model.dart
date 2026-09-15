@@ -17,7 +17,7 @@ class AppViewModel extends ChangeNotifier {
   bool _loading = true;
   Object? _error;
   bool _onboarded = false;
-  InstrumentFilter _filter = InstrumentFilter.all;
+  InstrumentFilter _filter = InstrumentFilter.bass;
   int _years = 0;
   String? _goalId;
 

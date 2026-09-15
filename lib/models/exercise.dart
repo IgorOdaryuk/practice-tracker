@@ -86,6 +86,38 @@ const List<Exercise> kExercises = [
     instrument: Instrument.bass,
     blurb: 'Lock to the metronome — feel & pocket',
   ),
+
+  // --- Drums ---
+  Exercise(
+    id: 'drums_singles',
+    name: 'Single Stroke Roll',
+    instrument: Instrument.drums,
+    blurb: 'R-L-R-L evenly — the first rudiment, hands & feet',
+  ),
+  Exercise(
+    id: 'drums_doubles',
+    name: 'Double Stroke Roll',
+    instrument: Instrument.drums,
+    blurb: 'RR-LL — controlled rebound at every tempo',
+  ),
+  Exercise(
+    id: 'drums_paradiddle',
+    name: 'Paradiddles',
+    instrument: Instrument.drums,
+    blurb: 'RLRR-LRLL — sticking control & accent placement',
+  ),
+  Exercise(
+    id: 'drums_groove',
+    name: 'Groove & Timing',
+    instrument: Instrument.drums,
+    blurb: 'Lock to the metronome — steady time is the job',
+  ),
+  Exercise(
+    id: 'drums_independence',
+    name: 'Limb Independence',
+    instrument: Instrument.drums,
+    blurb: 'Hands keep the pattern while feet do their own',
+  ),
 ];
 
 /// Marks an exercise the user wrote themselves.
