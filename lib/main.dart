@@ -1,4 +1,3 @@
-import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart'
@@ -6,7 +5,6 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'data/backup_service.dart';
@@ -17,7 +15,6 @@ import 'data/practice_repository.dart';
 import 'data/reminder_service.dart';
 import 'data/purchase_service.dart';
 import 'data/settings_service.dart';
-import 'models/practice_session.dart';
 import 'theme/app_theme.dart';
 import 'ui/home_screen.dart';
 import 'ui/onboarding/onboarding_flow.dart';
@@ -35,46 +32,6 @@ import 'viewmodels/report_view_model.dart';
 import 'viewmodels/rewards_view_model.dart';
 import 'viewmodels/streak_view_model.dart';
 import 'viewmodels/timer_view_model.dart';
-
-/// TEMPORARY (demo): a believable practice week, Mon–Sun of the current week,
-/// ~45 minutes a day split over varied bass exercises, some with tempo/notes.
-Future<void> _seedDemoWeek(PracticeRepository repository) async {
-  const marker = 'demo_week_2026_08_17';
-  final prefs = await SharedPreferences.getInstance();
-  if (prefs.getBool(marker) ?? false) return;
-
-  final now = DateTime.now();
-  final monday = DateTime(now.year, now.month, now.day)
-      .subtract(Duration(days: now.weekday - 1));
-
-  // (day offset, hour, exercise, minutes, tempo, note)
-  const plan = [
-    (0, 18, 'bass_fingers', 15, null, 'Slow and clean'),
-    (0, 18, 'bass_scales', 30, 80, ''),
-    (1, 19, 'bass_pluck', 20, null, 'String crossing still rough'),
-    (1, 19, 'bass_groove', 25, 92, ''),
-    (2, 17, 'bass_scales', 25, 84, 'Minor felt better today'),
-    (2, 18, 'bass_arps', 20, null, ''),
-    (3, 19, 'bass_groove', 45, 96, 'Locked in with the click'),
-    (4, 18, 'bass_fingers', 10, null, ''),
-    (4, 18, 'bass_pluck', 35, 100, 'Best run yet'),
-    (5, 11, 'bass_arps', 25, null, ''),
-    (5, 12, 'bass_scales', 20, 88, ''),
-    (6, 11, 'bass_groove', 30, 100, ''),
-    (6, 12, 'bass_fingers', 15, null, 'Light day'),
-  ];
-
-  for (final (day, hour, exercise, minutes, tempo, note) in plan) {
-    await repository.addSession(PracticeSession(
-      exerciseId: exercise,
-      durationSeconds: minutes * 60,
-      startedAt: monday.add(Duration(days: day, hours: hour)),
-      tempoBpm: tempo,
-      note: note,
-    ));
-  }
-  await prefs.setBool(marker, true);
-}
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -102,11 +59,6 @@ void main() {
     databaseService,
   );
   final settingsService = SettingsService();
-
-  // TEMPORARY (demo, 22.08): seeds one full Mon–Sun week of sessions so the
-  // report can be reviewed as a finished product. One-shot via a marker.
-  // Remove before any store build.
-  unawaited(_seedDemoWeek(repository));
 
   // Only iOS and Android have a store; the macOS build used for development
   // gets a stand-in so it runs with everything open instead of crashing.
