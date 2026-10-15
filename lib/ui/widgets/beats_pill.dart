@@ -3,8 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../theme/app_theme.dart';
 import '../../viewmodels/rewards_view_model.dart';
+import 'reward_glyphs.dart';
 
-/// Small "🎵 1,234" balance chip, shown in app bars.
+/// Small note-and-number balance chip, shown in app bars.
 class BeatsPill extends StatelessWidget {
   const BeatsPill({super.key});
 
@@ -22,7 +23,7 @@ class BeatsPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('🎵', style: TextStyle(fontSize: 13)),
+          const BeatsNote(size: 14, color: AppColors.violet),
           const SizedBox(width: 5),
           Text(
             '$beats',

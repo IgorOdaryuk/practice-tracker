@@ -5,6 +5,7 @@ import '../../models/rewards.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/duration_format.dart';
 import '../../viewmodels/rewards_view_model.dart';
+import '../widgets/reward_glyphs.dart';
 
 /// Rewards tab: Beats balance, progress to the next tier, and the reward ladder.
 class RewardsScreen extends StatelessWidget {
@@ -65,10 +66,9 @@ class _BeatsHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text('🎵', style: TextStyle(fontSize: 30)),
+              const BeatsNote(size: 40),
               const SizedBox(width: 10),
               Text(
                 '${rewards.beats}',
@@ -99,10 +99,21 @@ class _BeatsHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              '${next.beats - rewards.beats} Beats to ${next.emoji} ${next.name}',
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+            Row(
+              children: [
+                Text(
+                  '${next.beats - rewards.beats} Beats to ',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                      color: Colors.white, fontWeight: FontWeight.w600),
+                ),
+                TierGlyph(glyph: next.glyph, lit: true, size: 16),
+                const SizedBox(width: 4),
+                Text(
+                  next.name,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                      color: Colors.white, fontWeight: FontWeight.w600),
+                ),
+              ],
             ),
           ],
         ],
@@ -133,10 +144,7 @@ class _TierRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Opacity(
-              opacity: unlocked ? 1 : 0.4,
-              child: Text(tier.emoji, style: const TextStyle(fontSize: 26)),
-            ),
+            TierGlyph(glyph: tier.glyph, lit: unlocked, size: 32),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -149,10 +157,16 @@ class _TierRow extends StatelessWidget {
                       color: unlocked ? Colors.white : Colors.white70,
                     ),
                   ),
-                  Text(
-                    '🎵 ${tier.beats}',
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: Colors.white60),
+                  Row(
+                    children: [
+                      const BeatsNote(size: 13, color: Colors.white60),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${tier.beats}',
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: Colors.white60),
+                      ),
+                    ],
                   ),
                 ],
               ),

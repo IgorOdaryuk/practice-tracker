@@ -8,6 +8,7 @@ import '../../utils/duration_format.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../widgets/exercise_visuals.dart';
 import '../widgets/gradient_background.dart';
+import '../widgets/reward_glyphs.dart';
 import '../widgets/weekly_report.dart';
 
 /// Shown right after a session is saved: what you just did, Beats earned, and
@@ -76,7 +77,7 @@ class SessionReportScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Text('🎵', style: TextStyle(fontSize: 28)),
+                      const BeatsNote(size: 36),
                       const SizedBox(width: 14),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
