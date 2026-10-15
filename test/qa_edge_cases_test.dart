@@ -170,9 +170,9 @@ void main() {
       await vm.startTrial();
       await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      // Ten days in, the user sets the clock back a year to keep the trial.
-      clock = clock.add(const Duration(days: 10));
-      expect(vm.trialDaysLeft, 4);
+      // Four days in, the user sets the clock back a year to keep the trial.
+      clock = clock.add(const Duration(days: 4));
+      expect(vm.trialDaysLeft, 3);
 
       clock = clock.subtract(const Duration(days: 365));
       expect(
@@ -180,7 +180,7 @@ void main() {
         lessThanOrEqualTo(Products.trialLength.inDays),
         reason: 'a rolled-back clock must not mint extra days',
       );
-      expect(vm.trialDaysLeft, 4, reason: 'time is measured from the high mark');
+      expect(vm.trialDaysLeft, 3, reason: 'time is measured from the high mark');
 
       // And once the period is genuinely over, going back does not reopen it.
       clock = clock.add(const Duration(days: 365 + 10));
@@ -207,10 +207,10 @@ void main() {
       await vm.startTrial();
       await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      clock = clock.add(const Duration(days: 14)).subtract(
+      clock = clock.add(const Duration(days: 7)).subtract(
             const Duration(hours: 1),
           );
-      expect(vm.hasAccess, isTrue, reason: 'still inside fourteen days');
+      expect(vm.hasAccess, isTrue, reason: 'still inside seven days');
 
       clock = clock.add(const Duration(hours: 2));
       expect(vm.hasAccess, isFalse, reason: 'and out the other side');

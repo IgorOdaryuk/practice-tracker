@@ -9,13 +9,13 @@
       "internalID" : "1001",
       "localizations" : [
         {
-          "description" : "Fourteen days with every screen open.",
-          "displayName" : "14-day Trial",
+          "description" : "Seven days with every screen open.",
+          "displayName" : "7-day Trial",
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.odaryuk.practiceTracker.trial14",
-      "referenceName" : "14-day Trial",
+      "productID" : "com.odaryuk.practiceTracker.trial7",
+      "referenceName" : "7-day Trial",
       "type" : "NonConsumable"
     },
     {

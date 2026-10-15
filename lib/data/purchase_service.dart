@@ -8,16 +8,16 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 /// App Store guideline 3.1.1 asks for exactly that ("XX-day Trial" at price
 /// tier 0), and it buys us something a local flag cannot — the purchase is
 /// attached to the Apple Account, so deleting and reinstalling the app does not
-/// hand the user a fresh fortnight.
+/// hand the user a fresh week.
 class Products {
-  static const String trial = 'com.odaryuk.practiceTracker.trial14';
+  static const String trial = 'com.odaryuk.practiceTracker.trial7';
   static const String unlock = 'com.odaryuk.practiceTracker.unlock';
 
   static const Set<String> all = {trial, unlock};
 
   /// Length of the free period. Also stated in the paywall copy — the guideline
   /// requires the duration to be spelled out before the trial starts.
-  static const Duration trialLength = Duration(days: 14);
+  static const Duration trialLength = Duration(days: 7);
 }
 
 /// What the store knows about one product, reduced to what the UI needs.

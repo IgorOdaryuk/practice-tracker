@@ -31,7 +31,7 @@ class FakePurchaseBackend implements PurchaseBackend {
 
   @override
   Future<List<StoreProduct>> loadProducts(Set<String> ids) async => const [
-        StoreProduct(id: Products.trial, title: '14-day Trial', price: 'Free'),
+        StoreProduct(id: Products.trial, title: '7-day Trial', price: 'Free'),
         StoreProduct(id: Products.unlock, title: 'Unlock', price: '\$9.99'),
       ];
 
@@ -79,21 +79,21 @@ void main() {
     expect(vm.unlockPrice, '\$9.99');
   });
 
-  test('starting the trial opens everything for fourteen days', () async {
+  test('starting the trial opens everything for seven days', () async {
     final vm = await build(FakePurchaseBackend(boughtAt: clock));
 
     await vm.startTrial();
     await Future<void>.delayed(const Duration(milliseconds: 20));
 
     expect(vm.hasAccess, isTrue);
-    expect(vm.trialDaysLeft, 14);
+    expect(vm.trialDaysLeft, 7);
 
-    // Thirteen days in: still inside the free period.
-    clock = clock.add(const Duration(days: 13));
+    // Six days in: still inside the free period.
+    clock = clock.add(const Duration(days: 6));
     expect(vm.hasAccess, isTrue);
     expect(vm.trialDaysLeft, 1);
 
-    // Day fifteen: the progress is behind the wall, the timer is not.
+    // Day eight: the progress is behind the wall, the timer is not.
     clock = clock.add(const Duration(days: 2));
     expect(vm.hasAccess, isFalse);
     expect(vm.trialDaysLeft, 0);
@@ -119,16 +119,16 @@ void main() {
     await vm.startTrial();
     await Future<void>.delayed(const Duration(milliseconds: 20));
 
-    // Ten days later the app is reinstalled and the store replays the trial —
-    // but with today's date attached, which would hand out a second fortnight.
-    clock = clock.add(const Duration(days: 10));
+    // Four days later the app is reinstalled and the store replays the trial —
+    // but with today's date attached, which would hand out a second week.
+    clock = clock.add(const Duration(days: 4));
     backend.owned
       ..clear()
       ..add(PurchaseRecord(productId: Products.trial, purchasedAt: clock));
     await vm.restore();
     await Future<void>.delayed(const Duration(milliseconds: 20));
 
-    expect(vm.trialDaysLeft, 4, reason: 'still counted from the first start');
+    expect(vm.trialDaysLeft, 3, reason: 'still counted from the first start');
   });
 
   test('a returning paid user is not locked out while the store answers',

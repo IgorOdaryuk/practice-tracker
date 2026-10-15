@@ -105,8 +105,8 @@ void main() {
     await completeOnboardingIfShown(tester);
 
     // The free period has to be offered before anything opens up.
-    expect(find.text('Your first 14 days'), findsOneWidget);
-    await tester.tap(find.text('Start my 14 days'));
+    expect(find.text('Your first 7 days'), findsOneWidget);
+    await tester.tap(find.text('Start my 7 days'));
     await tester.pumpAndSettle();
 
     // Path — the roadmap tiles are the tallest content in the app.
@@ -257,7 +257,7 @@ class _WalkPurchaseBackend implements PurchaseBackend {
 
   @override
   Future<List<StoreProduct>> loadProducts(Set<String> ids) async => const [
-        StoreProduct(id: Products.trial, title: '14-day Trial', price: 'Free'),
+        StoreProduct(id: Products.trial, title: '7-day Trial', price: 'Free'),
         StoreProduct(id: Products.unlock, title: 'Unlock', price: r'$9.99'),
       ];
 

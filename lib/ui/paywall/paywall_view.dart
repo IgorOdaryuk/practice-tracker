@@ -38,7 +38,7 @@ class PaywallView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _isIntro ? 'Your first 14 days' : 'Your progress is waiting',
+                    _isIntro ? 'Your first 7 days' : 'Your progress is waiting',
                     style: theme.textTheme.headlineSmall
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
