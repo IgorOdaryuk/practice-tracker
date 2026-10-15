@@ -93,7 +93,7 @@ void main() {
     // Fundamentals first, and the goal title shown.
     expect(find.text('Your path'), findsOneWidget);
     expect(find.text('Improve timing / groove'), findsOneWidget);
-    expect(find.text('Beginner · 10 stages'), findsOneWidget);
+    expect(find.text('Beginner · 0 of 10 stages done'), findsOneWidget);
     expect(find.text('Fretting-hand basics'), findsOneWidget); // F1, current
     expect(find.text('now'), findsOneWidget);
   });

@@ -19,13 +19,14 @@ void main() {
   });
 
   Widget app() => PracticeTrackerApp(
-        repository: FakePracticeRepository(),
-        settings: SettingsService(),
-        animateBackground: false,
-      );
+    repository: FakePracticeRepository(),
+    settings: SettingsService(),
+    animateBackground: false,
+  );
 
-  testWidgets('roadmap tiles render on a narrow screen without overflow',
-      (tester) async {
+  testWidgets('roadmap tiles render on a narrow screen without overflow', (
+    tester,
+  ) async {
     // A narrow phone width forces the long stage item to wrap onto two lines —
     // the case that previously overflowed the timeline tile by ~20px.
     tester.view.physicalSize = const Size(320, 900);
@@ -40,9 +41,56 @@ void main() {
     expect(find.text('Your path'), findsOneWidget);
     expect(find.text('Fretting-hand basics'), findsOneWidget);
     // The long, wrap-prone item is present.
-    expect(
-      find.textContaining('Mute unused strings'),
-      findsOneWidget,
+    expect(find.textContaining('Mute unused strings'), findsOneWidget);
+  });
+
+  testWidgets('tapping a stage ticks it and moves "now" to the next one', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    // "now" starts on the first stage, nothing ticked.
+    expect(find.text('now'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsNothing);
+    expect(find.textContaining('0 of'), findsOneWidget);
+
+    await tester.tap(find.text('Fretting-hand basics'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.textContaining('1 of'), findsOneWidget);
+    // "now" is still shown exactly once — on the next stage, not the ticked one.
+    expect(find.text('now'), findsOneWidget);
+    final nowRow = find.ancestor(
+      of: find.text('now'),
+      matching: find.byType(Row),
     );
+    expect(
+      find.descendant(
+        of: nowRow.first,
+        matching: find.text('Fretting-hand basics'),
+      ),
+      findsNothing,
+    );
+
+    // A second tap unticks it.
+    await tester.tap(find.text('Fretting-hand basics'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check), findsNothing);
+    expect(find.textContaining('0 of'), findsOneWidget);
+
+    // And it survives a restart.
+    await tester.tap(find.text('Fretting-hand basics'));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check), findsOneWidget);
   });
 }

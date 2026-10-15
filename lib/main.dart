@@ -26,6 +26,7 @@ import 'viewmodels/backup_view_model.dart';
 import 'viewmodels/exercises_view_model.dart';
 import 'viewmodels/history_view_model.dart';
 import 'viewmodels/metronome_view_model.dart';
+import 'viewmodels/path_view_model.dart';
 import 'viewmodels/reminder_view_model.dart';
 import 'viewmodels/plan_view_model.dart';
 import 'viewmodels/report_view_model.dart';
@@ -148,6 +149,7 @@ class PracticeTrackerApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider(create: (_) => ExercisesViewModel(settings)),
+        ChangeNotifierProvider(create: (_) => PathViewModel(settings)),
         ChangeNotifierProvider(
           create: (_) => PlanViewModel(repository, settings),
         ),

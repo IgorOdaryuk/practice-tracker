@@ -62,6 +62,7 @@ class SettingsService {
   static const String _kReminderAt = 'reminder_minute_of_day';
   static const String _kMetronomeBpm = 'metronome_bpm';
   static const String _kMetronomeBeats = 'metronome_beats_per_bar';
+  static const String _kDoneStages = 'roadmap_done_stages';
 
   /// Default daily goal: 20 minutes — a realistic, keepable habit target.
   static const int defaultDailyGoalSeconds = 20 * 60;
@@ -151,6 +152,30 @@ class SettingsService {
       _kCustomExercises,
       jsonEncode([for (final e in exercises) writeCustomExercise(e)]),
     );
+  }
+
+  // --- Roadmap progress ---
+  //
+  // The path is built from the goal and years every time it is shown; what the
+  // user has ticked off is the only thing that needs remembering. Stage ids are
+  // stable catalogue keys, so a set of them survives the roadmap being rebuilt.
+
+  Future<Set<String>> doneStages() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kDoneStages);
+    if (raw == null || raw.isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const {};
+      return {for (final id in decoded) if (id is String) id};
+    } on FormatException {
+      return const {};
+    }
+  }
+
+  Future<void> setDoneStages(Set<String> ids) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kDoneStages, jsonEncode(ids.toList()..sort()));
   }
 
   // --- Today's plan ---
