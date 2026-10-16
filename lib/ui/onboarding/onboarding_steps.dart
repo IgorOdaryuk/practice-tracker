@@ -24,7 +24,8 @@ class _StepScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(28, 40, 28, 28),
+      // 56 on top leaves room for the flow's back arrow.
+      padding: const EdgeInsets.fromLTRB(28, 56, 28, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -58,11 +59,13 @@ class _ChoicePill extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.centered = false,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
@@ -86,8 +89,11 @@ class _ChoicePill extends StatelessWidget {
           ),
           child: Text(
             label,
+            textAlign: centered ? TextAlign.center : TextAlign.start,
             style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              // One weight either way: a bolder selected label widened the
+              // pill and knocked the time grid out of its columns.
+              fontWeight: FontWeight.w600,
               color: Colors.white,
             ),
           ),
@@ -116,24 +122,34 @@ class _DailyTimeStepState extends State<DailyTimeStep> {
   Widget build(BuildContext context) {
     return _StepScaffold(
       title: 'How much time can you dedicate to practice each day?',
+      // No roadmap promise here: only bass has one so far.
       lead: 'Even 20–30 focused minutes a day builds real skill. Pick what you '
-          "can honestly keep — we'll build your roadmap around it. This is also "
-          'your daily streak goal.',
+          'can honestly keep — this is your daily streak goal.',
       buttonLabel: 'Continue',
       onContinue: _minutes == null ? null : () => widget.onDone(_minutes!),
+      // A fixed three-column grid so the rows line up.
       child: Align(
         alignment: Alignment.topLeft,
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            for (final m in _options)
-              _ChoicePill(
-                label: '$m min',
-                selected: _minutes == m,
-                onTap: () => setState(() => _minutes = m),
-              ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = (constraints.maxWidth - 24) / 3;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final m in _options)
+                  SizedBox(
+                    width: width,
+                    child: _ChoicePill(
+                      label: '$m min',
+                      selected: _minutes == m,
+                      centered: true,
+                      onTap: () => setState(() => _minutes = m),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -162,8 +178,10 @@ class _FocusStepState extends State<FocusStep> {
       title: "Let's lock in your focus",
       lead: 'Progress depends entirely on focus — the app only counts, it '
           "can't concentrate for you. Be honest about right now.",
-      buttonLabel: _ready == true ? "I'm ready 🎯" : 'Not yet',
-      onContinue: _ready == true ? widget.onReady : null,
+      // "Not ready" no longer locks the funnel: the answer is honest either
+      // way, and a disabled button with no way back was a dead end.
+      buttonLabel: _ready == false ? 'Continue anyway' : "I'm ready",
+      onContinue: _ready == null ? null : widget.onReady,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -181,11 +199,11 @@ class _FocusStepState extends State<FocusStep> {
           const SizedBox(height: 20),
           if (_ready == false)
             Text(
-              "No rush. Come back when it's quiet and you can give it your "
-              'full attention — these minutes only count if you\'re actually '
-              'here for them.',
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: AppColors.violet, height: 1.4),
+              "Fair enough. Finish setting up now, and start the timer when "
+              "it's quiet — these minutes only count if you're actually here "
+              'for them.',
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: Colors.white70, height: 1.4),
             ),
         ],
       ),
@@ -247,7 +265,18 @@ class _ChoiceRow extends StatelessWidget {
 // --- Step: years of experience (exact) -------------------------------------
 
 class YearsStep extends StatefulWidget {
-  const YearsStep({super.key, required this.onDone});
+  const YearsStep({
+    super.key,
+    required this.onDone,
+    this.buttonLabel = 'Continue',
+    this.lead = "Be precise — it's the diagnosis your roadmap is built from.",
+  });
+
+  final String lead;
+
+  /// "Continue" when a goal step follows, the finishing label when it is the
+  /// last question (instruments without a roadmap yet).
+  final String buttonLabel;
 
   final ValueChanged<int> onDone;
 
@@ -257,9 +286,11 @@ class YearsStep extends StatefulWidget {
 
 class _YearsStepState extends State<YearsStep> {
   static const _maxYear = 25; // shown as "25+"
+  // Index = years played; 0 is "less than a year", which a beginner needs and
+  // the wheel used to lack. Opens on 1 so there is a year above it too.
   int _year = 1;
   late final FixedExtentScrollController _controller =
-      FixedExtentScrollController();
+      FixedExtentScrollController(initialItem: 1);
 
   @override
   void dispose() {
@@ -267,15 +298,20 @@ class _YearsStepState extends State<YearsStep> {
     super.dispose();
   }
 
-  String _label(int year) => year >= _maxYear ? '$_maxYear+' : '$year';
+  String _label(int year) => switch (year) {
+        0 => '< 1 year',
+        1 => '1 year',
+        _ when year >= _maxYear => '$_maxYear+ years',
+        _ => '$year years',
+      };
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return _StepScaffold(
       title: 'How long have you been playing?',
-      lead: "Be precise — it's the diagnosis your roadmap is built from.",
-      buttonLabel: 'Continue',
+      lead: widget.lead,
+      buttonLabel: widget.buttonLabel,
       onContinue: () => widget.onDone(_year),
       child: Center(
         child: SizedBox(
@@ -302,11 +338,11 @@ class _YearsStepState extends State<YearsStep> {
                 // the whole thing feel shorter than it is.
                 diameterRatio: 2.2,
                 physics: const FixedExtentScrollPhysics(),
-                onSelectedItemChanged: (i) => setState(() => _year = i + 1),
+                onSelectedItemChanged: (i) => setState(() => _year = i),
                 childDelegate: ListWheelChildBuilderDelegate(
-                  childCount: _maxYear,
+                  childCount: _maxYear + 1,
                   builder: (context, i) {
-                    final year = i + 1;
+                    final year = i;
                     final selected = year == _year;
                     // A wheel only answers to a drag, but a list of numbers
                     // invites a tap — so tapping a visible year scrolls to it
@@ -320,7 +356,7 @@ class _YearsStepState extends State<YearsStep> {
                       ),
                       child: Center(
                         child: Text(
-                          '${_label(year)}  ${year == 1 ? 'year' : 'years'}',
+                          _label(year),
                           style: theme.textTheme.titleLarge?.copyWith(
                             color: selected ? Colors.white : Colors.white38,
                             fontWeight:

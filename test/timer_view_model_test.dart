@@ -166,4 +166,19 @@ void main() {
     expect(vm.tickerActive, isTrue);
     expect(vm.elapsed, const Duration(seconds: 45));
   });
+
+  test('arming and clearing a planned length notifies the screen', () {
+    final vm = TimerViewModel(FakePracticeRepository(), now: now);
+    addTearDown(vm.dispose);
+    var notified = 0;
+    vm.addListener(() => notified++);
+
+    vm.setTarget(const Duration(minutes: 5));
+    expect(vm.target, const Duration(minutes: 5));
+    expect(notified, 1);
+
+    vm.setTarget(null);
+    expect(vm.target, isNull);
+    expect(notified, 2);
+  });
 }

@@ -18,14 +18,15 @@ class MonthCalendar extends StatelessWidget {
   const MonthCalendar({super.key});
 
   static const List<String> _weekdayLabels = [
-    'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su' //
+    'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su', //
   ];
+
   /// Exposed so the day sheet can title itself without a second copy.
   static String monthName(int month) => _monthNames[month - 1];
 
   static const List<String> _monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June', //
-    'July', 'August', 'September', 'October', 'November', 'December'
+    'July', 'August', 'September', 'October', 'November', 'December',
   ];
 
   @override
@@ -53,8 +54,9 @@ class MonthCalendar extends StatelessWidget {
       children: [
         Text(
           '${monthName(today.month)} ${today.year}',
-          style: theme.textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.w700),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(height: 12),
         Row(
@@ -64,8 +66,9 @@ class MonthCalendar extends StatelessWidget {
                 child: Center(
                   child: Text(
                     label,
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: Colors.white38),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: Colors.white60,
+                    ),
                   ),
                 ),
               ),
@@ -110,8 +113,10 @@ class _DayCell extends StatelessWidget {
     final progress = streak.progressOn(date);
     final met = progress >= 1.0;
 
-    // Empty days stay a faint wash; practiced days ramp opacity with progress;
-    // met days go solid. Future days are barely visible (nothing to show yet).
+    // Empty days stay a faint wash; met days go solid. A day short of the goal
+    // gets only a light tint and an outline: ramped up to near-solid, it read
+    // as "goal met" next to a legend that says only met days are filled.
+    // Future days are barely visible (nothing to show yet).
     final Color fill;
     if (isFuture) {
       fill = Colors.white.withValues(alpha: 0.03);
@@ -120,12 +125,12 @@ class _DayCell extends StatelessWidget {
     } else if (met) {
       fill = AppColors.violetDeep;
     } else {
-      fill = AppColors.violetDeep.withValues(alpha: 0.30 + 0.55 * progress);
+      fill = AppColors.violetDeep.withValues(alpha: 0.10 + 0.15 * progress);
     }
 
     final textColor = isFuture
         ? Colors.white24
-        : (progress > 0.5 ? Colors.white : Colors.white54);
+        : (progress > 0 ? Colors.white : Colors.white54);
 
     final cell = DecoratedBox(
       decoration: BoxDecoration(
@@ -134,8 +139,12 @@ class _DayCell extends StatelessWidget {
         border: isToday
             ? Border.all(color: AppColors.violet, width: 2)
             : (met
-                ? Border.all(color: AppColors.magenta.withValues(alpha: 0.5))
-                : null),
+                  ? Border.all(color: AppColors.magenta.withValues(alpha: 0.5))
+                  : (progress > 0
+                        ? Border.all(
+                            color: AppColors.violet.withValues(alpha: 0.6),
+                          )
+                        : null)),
       ),
       child: Center(
         child: Text(
@@ -174,15 +183,18 @@ void showDayDetail(
   final seconds = streak.secondsOn(date);
   final goal = streak.goalSeconds;
   final percent = goal <= 0 ? 100 : ((seconds / goal) * 100).round();
-  final sessions = context
-      .read<HistoryViewModel>()
-      .sessions
-      .where((s) =>
-          s.startedAt.year == date.year &&
-          s.startedAt.month == date.month &&
-          s.startedAt.day == date.day)
-      .toList()
-    ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+  final sessions =
+      context
+          .read<HistoryViewModel>()
+          .sessions
+          .where(
+            (s) =>
+                s.startedAt.year == date.year &&
+                s.startedAt.month == date.month &&
+                s.startedAt.day == date.day,
+          )
+          .toList()
+        ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
 
   showModalBottomSheet<void>(
     context: context,
@@ -197,6 +209,11 @@ void showDayDetail(
     ),
   );
 }
+
+/// Minutes for the day sheet, with seconds only when under a minute, so the
+/// line reads "8 of 20 min" in the same unit as the goal.
+String _minutes(int seconds) =>
+    seconds < 60 ? '${seconds}s' : '${seconds ~/ 60}';
 
 class _DayDetail extends StatelessWidget {
   const _DayDetail({
@@ -217,62 +234,77 @@ class _DayDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final met = goalSeconds > 0 && seconds >= goalSeconds;
+    final now = DateTime.now();
+    final isToday =
+        date.year == now.year && date.month == now.month && date.day == now.day;
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${MonthCalendar.monthName(date.month)} ${date.day}',
-              style: theme.textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              seconds == 0
-                  ? 'Nothing logged.'
-                  : '$percent% of your goal · '
-                      '${Duration(seconds: seconds).compact} of '
-                      '${Duration(seconds: goalSeconds).compact}',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: met ? AppColors.violet : Colors.white70,
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (sessions.isEmpty)
+    // Full width: a Material 3 sheet sizes to its content otherwise, and a
+    // short day left this one hanging in the middle of the screen.
+    return SizedBox(
+      width: double.infinity,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                'A day off is a day off. The streak survives one.',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: Colors.white38),
-              )
-            else
-              for (final session in sessions)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.circle,
-                          size: 8, color: AppColors.violet),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          exerciseById(session.exerciseId)?.name ??
-                              session.exerciseId,
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                      ),
-                      Text(
-                        session.duration.compact,
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(color: Colors.white60),
-                      ),
-                    ],
-                  ),
+                '${MonthCalendar.monthName(date.month)} ${date.day}',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
-          ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                seconds == 0
+                    ? (isToday ? 'Nothing yet today.' : 'Nothing logged.')
+                    : '$percent% of your goal · '
+                          '${_minutes(seconds)} of ${goalSeconds ~/ 60} min',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: met ? AppColors.violet : Colors.white70,
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (sessions.isEmpty)
+                Text(
+                  isToday
+                      ? 'The day is not over. Your streak waits until midnight.'
+                      : 'A day under your goal breaks the streak.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Colors.white60,
+                  ),
+                )
+              else
+                for (final session in sessions)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.circle,
+                          size: 8,
+                          color: AppColors.violet,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            exerciseById(session.exerciseId)?.name ??
+                                session.exerciseId,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                        Text(
+                          session.duration.compact,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: Colors.white60,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+            ],
+          ),
         ),
       ),
     );

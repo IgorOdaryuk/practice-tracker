@@ -68,7 +68,7 @@ class BackupService {
   static const int formatVersion = 1;
 
   static const String _notABackup =
-      "That file isn't a Practice Tracker backup.";
+      "That file isn't a Practice Journal backup.";
 
   /// A sane ceiling for the daily goal, so a corrupt file can't set a target
   /// that no day can satisfy and silently kill every future streak.

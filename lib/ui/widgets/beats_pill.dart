@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../utils/number_format.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/rewards_view_model.dart';
 import 'reward_glyphs.dart';
@@ -26,7 +27,7 @@ class BeatsPill extends StatelessWidget {
           const BeatsNote(size: 14, color: AppColors.violet),
           const SizedBox(width: 5),
           Text(
-            '$beats',
+            groupThousands(beats),
             style: const TextStyle(
               color: AppColors.violet,
               fontWeight: FontWeight.w700,

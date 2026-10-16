@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/bass_roadmap.dart';
+import '../../models/instrument.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../../viewmodels/path_view_model.dart';
+import '../widgets/trial_notice.dart';
 
 /// "Your Path" tab: the roadmap built from the chosen goal + years, as an
 /// ordered list of stages. The first stage not yet ticked off is "now"; a tap
@@ -18,11 +20,18 @@ class YourPathScreen extends StatelessWidget {
     final app = context.watch<AppViewModel>();
     final goal = app.goalId == null ? null : goalById(app.goalId!);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Your path')),
-      body: goal == null
+    // The roadmap is written for bass only. Guitar and drums get an honest
+    // placeholder instead of a bass syllabus they would be paying for.
+    final body = switch (app.filter) {
+      InstrumentFilter.bass => goal == null
           ? const _NoGoal()
           : _Roadmap(goal: goal, years: app.years),
+      InstrumentFilter.guitar => const _ComingSoon(noun: 'guitar'),
+      InstrumentFilter.drums => const _ComingSoon(noun: 'drum'),
+    };
+    return Scaffold(
+      appBar: AppBar(title: const Text('Your path')),
+      body: body,
     );
   }
 }
@@ -45,6 +54,7 @@ class _Roadmap extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        const TrialNotice(),
         Text(
           goal.label,
           style: theme.textTheme.headlineSmall?.copyWith(
@@ -61,7 +71,7 @@ class _Roadmap extends StatelessWidget {
           current == null
               ? 'Every stage ticked. Tap one to work on it again.'
               : 'Already own a stage? Tap it to tick it off.',
-          style: theme.textTheme.bodySmall?.copyWith(color: Colors.white38),
+          style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
         ),
         const SizedBox(height: 24),
         for (var i = 0; i < stages.length; i++)
@@ -315,6 +325,42 @@ class WatchButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         ),
       ),
+    );
+  }
+}
+
+class _ComingSoon extends StatelessWidget {
+  const _ComingSoon({required this.noun});
+
+  /// "guitar" / "drum", as in "a drum roadmap".
+  final String noun;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const TrialNotice(),
+        const SizedBox(height: 40),
+        const Icon(Icons.route_outlined, size: 48, color: AppColors.violet),
+        const SizedBox(height: 16),
+        Text(
+          'A $noun roadmap is coming',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'The step-by-step path is written for bass first. Until the $noun '
+          'one is ready, the timer, plan, metronome and report all work for '
+          'you exactly as they do for everyone.',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium
+              ?.copyWith(color: Colors.white70, height: 1.4),
+        ),
+      ],
     );
   }
 }

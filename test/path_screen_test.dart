@@ -36,8 +36,10 @@ void main() {
 
     await tester.pumpWidget(app());
     await tester.pumpAndSettle(); // throws if any RenderFlex overflows
+    await tester.tap(find.text('Path'));
+    await tester.pumpAndSettle();
 
-    // Path tab is the default landing tab; the roadmap is on screen.
+    // The roadmap is on screen.
     expect(find.text('Your path'), findsOneWidget);
     expect(find.text('Fretting-hand basics'), findsOneWidget);
     // The long, wrap-prone item is present.
@@ -53,6 +55,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Path'));
     await tester.pumpAndSettle();
 
     // "now" starts on the first stage, nothing ticked.
@@ -90,6 +94,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Path'));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.check), findsOneWidget);
   });

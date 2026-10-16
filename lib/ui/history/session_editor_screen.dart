@@ -367,8 +367,15 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
         FilteringTextInputFormatter.digitsOnly,
         if (maxValue != null) _MaxValueFormatter(maxValue),
       ],
+      // The unit as a suffix icon, not suffixText: suffixText only shows once
+      // the field has focus or text, which left an empty seconds box reading
+      // as a bare "0".
       decoration: _fieldDecoration(hint: '0').copyWith(
-        suffixText: suffix,
+        suffixIcon: Padding(
+          padding: const EdgeInsets.only(right: 14),
+          child: Text(suffix, style: const TextStyle(color: Colors.white60)),
+        ),
+        suffixIconConstraints: const BoxConstraints(),
         counterText: '',
       ),
       maxLength: maxDigits,

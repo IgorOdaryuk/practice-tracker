@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/duration_format.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../../viewmodels/reminder_view_model.dart';
+import '../../viewmodels/streak_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
 import '../../viewmodels/rewards_view_model.dart';
 import '../../viewmodels/metronome_view_model.dart';
@@ -31,7 +32,12 @@ class PracticeScreen extends StatefulWidget {
 class _PracticeScreenState extends State<PracticeScreen>
     with WidgetsBindingObserver {
   final TextEditingController _noteController = TextEditingController();
+  final TextEditingController _tempoController = TextEditingController();
   bool _submitting = false;
+
+  /// Stop stays on screen while today's total reloads; a second tap in that
+  /// window would open a second nudge or stop the timer twice.
+  bool _stopping = false;
 
   @override
   void initState() {
@@ -66,6 +72,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _noteController.dispose();
+    _tempoController.dispose();
     super.dispose();
   }
 
@@ -99,9 +106,44 @@ class _PracticeScreenState extends State<PracticeScreen>
   }
 
   Future<void> _handleStop() async {
+    if (_stopping) return;
+    _stopping = true;
+    try {
+      await _stop();
+    } finally {
+      _stopping = false;
+    }
+  }
+
+  Future<void> _stop() async {
     final timer = context.read<TimerViewModel>();
-    final confirmedStop = await _showStopNudge(context);
-    if (confirmedStop == true) timer.stop();
+    final streak = context.read<StreakViewModel>();
+    final metronome = context.read<MetronomeViewModel>();
+    // Today's total only refreshes when the Report tab opens; without this a
+    // session saved a minute ago would not count toward the goal check below.
+    await streak.load();
+    if (!mounted) return;
+    // The "push a little longer" nudge is for stopping short. Once today's
+    // goal is covered, or the plan set this run's length, it would only nag.
+    final reachesGoal = streak.todaySeconds + timer.elapsed.inSeconds >=
+        streak.goalSeconds;
+    if (timer.target == null && !reachesGoal) {
+      final confirmedStop = await _showStopNudge(context);
+      if (confirmedStop != true) return;
+    }
+    // A click left running into the review state has no stop button on
+    // screen. Its tempo is the likeliest answer to "what tempo", so it seeds
+    // the field rather than leaving it blank.
+    final clickBpm = metronome.playing ? metronome.bpm : null;
+    timer.stop();
+    if (clickBpm == null) return;
+    await metronome.stop();
+    // A sub-second run drops straight back to idle; there is no review to
+    // fill in then, and the tempo would leak into the next session.
+    if (timer.status == TimerStatus.review) {
+      _tempoController.text = '$clickBpm';
+      timer.setTempo(clickBpm);
+    }
   }
 
   Future<void> _save() async {
@@ -116,6 +158,10 @@ class _PracticeScreenState extends State<PracticeScreen>
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final exercise = timer.exercise;
+    final streak = context.read<StreakViewModel>();
+    // Read before reset() clears it: a planned run that ran its course must
+    // not be teased on the report screen either.
+    final hitTarget = timer.hitTarget;
 
     // Keep the button in its loading state for the whole operation so the
     // review UI never flickers back to idle before the report appears.
@@ -143,9 +189,12 @@ class _PracticeScreenState extends State<PracticeScreen>
     await reminder.refresh();
     // Ticks off whatever this session just completed on today's plan.
     await plan.refresh();
+    // Keeps today's total current for the next stop nudge.
+    await streak.load();
     if (!mounted) return;
 
     _noteController.clear();
+    _tempoController.clear();
     // Reset to idle now, then push in the same frame: the report screen covers
     // the transition, so the underlying screen shows a clean idle state (never
     // a half-reset review) both on the way in and on the way back.
@@ -155,6 +204,7 @@ class _PracticeScreenState extends State<PracticeScreen>
         builder: (_) => SessionReportScreen(
           exercise: exercise,
           duration: saved.duration,
+          hitTarget: hitTarget,
         ),
       ),
     );
@@ -168,6 +218,22 @@ class _PracticeScreenState extends State<PracticeScreen>
     final theme = Theme.of(context);
     final exercise = timer.exercise;
 
+    // A planned run stops itself, not through _handleStop, so the click has to
+    // be caught here too or it plays on into review with no stop on screen.
+    if (timer.status == TimerStatus.review) {
+      final metronome = context.read<MetronomeViewModel>();
+      if (metronome.playing) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !metronome.playing) return;
+          if (_tempoController.text.isEmpty) {
+            _tempoController.text = '${metronome.bpm}';
+            timer.setTempo(metronome.bpm);
+          }
+          metronome.stop();
+        });
+      }
+    }
+
     return Scaffold(
       appBar: AppBar(
         // No title: the selected tab already reads "Practice", and repeating it
@@ -175,7 +241,7 @@ class _PracticeScreenState extends State<PracticeScreen>
         actions: [
           IconButton(
             tooltip: 'Settings',
-            icon: const Icon(Icons.tune),
+            icon: const Icon(Icons.settings_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
             ),
@@ -243,14 +309,15 @@ class _PracticeScreenState extends State<PracticeScreen>
                         Text(
                           switch (timer.status) {
                             TimerStatus.idle => 'Ready when you are',
-                            TimerStatus.running => 'Keep going 🔥',
+                            TimerStatus.running => 'Keep going',
                             // A planned run that ran its course is not the same
                             // as giving up early, and must never be teased for
                             // it — the app set that length itself.
                             TimerStatus.review when timer.hitTarget =>
-                              "That's your time ⏱",
-                            TimerStatus.review => timer.elapsed.inSeconds <= 600
-                                ? 'Are you serious? 🤨'
+                              "That's your time",
+                            TimerStatus.review =>
+                              timer.elapsed.inSeconds <= teaseUpToSeconds
+                                ? 'Are you serious?'
                                 : 'Nice — log it below',
                           },
                           textAlign: TextAlign.center,
@@ -259,6 +326,15 @@ class _PracticeScreenState extends State<PracticeScreen>
                           style: theme.textTheme.titleMedium
                               ?.copyWith(color: Colors.white70),
                         ),
+                        // A plan row arms the timer to stop by itself. Said
+                        // out loud, or the stop comes as a surprise.
+                        if (timer.target case final target?
+                            when timer.status != TimerStatus.review)
+                          _TargetLine(
+                            target: target,
+                            canClear: timer.status == TimerStatus.idle,
+                            onClear: () => timer.setTarget(null),
+                          ),
                         // The click lives on the timer screen itself: it is
                         // wanted at the moment you start playing, and a click
                         // behind a push-route is a click that does not get
@@ -273,9 +349,17 @@ class _PracticeScreenState extends State<PracticeScreen>
                     _Controls(
                       timer: timer,
                       noteController: _noteController,
+                      tempoController: _tempoController,
                       submitting: _submitting,
                       onStop: _handleStop,
                       onSave: _save,
+                      // Clears the fields too: a tempo left in the box would
+                      // show on the next session without being saved with it.
+                      onDiscard: () {
+                        _noteController.clear();
+                        _tempoController.clear();
+                        timer.discard();
+                      },
                     ),
                   ],
                 ),
@@ -346,6 +430,48 @@ class _MetronomeBar extends StatelessWidget {
   }
 }
 
+/// "Stops at 10:00 · Paradiddles"-style line under the clock while a plan row
+/// has armed the timer, with a way to disarm it before starting.
+class _TargetLine extends StatelessWidget {
+  const _TargetLine({
+    required this.target,
+    required this.canClear,
+    required this.onClear,
+  });
+
+  final Duration target;
+  final bool canClear;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context)
+        .textTheme
+        .bodyMedium
+        ?.copyWith(color: AppColors.violet);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.timer_outlined, size: 16, color: AppColors.violet),
+          const SizedBox(width: 6),
+          Text('Stops by itself at ${target.clock}', style: style),
+          if (canClear)
+            IconButton(
+              tooltip: 'Run without a time limit',
+              visualDensity: VisualDensity.compact,
+              iconSize: 18,
+              color: Colors.white60,
+              icon: const Icon(Icons.close),
+              onPressed: onClear,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The "are you sure?" nudge. Returns true if the user still wants to stop.
 Future<bool?> _showStopNudge(BuildContext context) {
   final bonus = beatsForExtraMinutes(10);
@@ -355,7 +481,7 @@ Future<bool?> _showStopNudge(BuildContext context) {
       backgroundColor: const Color(0xFF1B0F38),
       title: const Text('Stopping already?'),
       content: Text(
-        'Practice 10 more minutes and bank +$bonus Beats 🔥\n'
+        'Practice 10 more minutes and bank +$bonus Beats.\n'
         'The gaps close faster when you push a little longer.',
       ),
       actions: [
@@ -496,16 +622,20 @@ class _Controls extends StatelessWidget {
   const _Controls({
     required this.timer,
     required this.noteController,
+    required this.tempoController,
     required this.submitting,
     required this.onStop,
     required this.onSave,
+    required this.onDiscard,
   });
 
   final TimerViewModel timer;
   final TextEditingController noteController;
+  final TextEditingController tempoController;
   final bool submitting;
   final VoidCallback onStop;
   final VoidCallback onSave;
+  final VoidCallback onDiscard;
 
   @override
   Widget build(BuildContext context) {
@@ -524,8 +654,8 @@ class _Controls extends StatelessWidget {
           label: const Text('Stop'),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(56),
-            backgroundColor: Theme.of(context).colorScheme.error,
-            foregroundColor: Theme.of(context).colorScheme.onError,
+            backgroundColor: AppColors.gap,
+            foregroundColor: Colors.white,
           ),
         );
       case TimerStatus.review:
@@ -540,7 +670,6 @@ class _Controls extends StatelessWidget {
               decoration: const InputDecoration(
                 labelText: 'Note (optional)',
                 hintText: 'What did you work on?',
-                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -548,6 +677,7 @@ class _Controls extends StatelessWidget {
             // number attached; where it does, that number is the one that
             // shows the thing you could not play getting closer to playable.
             TextField(
+              controller: tempoController,
               enabled: !submitting,
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.done,
@@ -555,7 +685,6 @@ class _Controls extends StatelessWidget {
               decoration: const InputDecoration(
                 labelText: 'Tempo (optional)',
                 hintText: 'BPM you played it at',
-                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -563,7 +692,7 @@ class _Controls extends StatelessWidget {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: submitting ? null : timer.discard,
+                    onPressed: submitting ? null : onDiscard,
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
                     ),

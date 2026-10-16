@@ -165,7 +165,7 @@ class PracticeTrackerApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
-        title: 'Practice Tracker',
+        title: 'Practice Journal',
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
         themeMode: ThemeMode.dark,

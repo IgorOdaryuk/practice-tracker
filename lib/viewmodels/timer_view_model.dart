@@ -94,6 +94,8 @@ class TimerViewModel extends ChangeNotifier {
     if (_status != TimerStatus.idle) return;
     _target = target;
     _hitTarget = false;
+    // The "Stops by itself" line under the clock follows this value.
+    notifyListeners();
   }
 
   /// Whether the per-second UI ticker is armed. Elapsed time never depends on

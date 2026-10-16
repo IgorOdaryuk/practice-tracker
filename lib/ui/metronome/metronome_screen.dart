@@ -28,8 +28,23 @@ class MetronomeScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
             child: Column(
               children: [
-                Expanded(child: _Tempo(metronome: metronome)),
-                _BeatsPerBar(metronome: metronome),
+                // Tempo and bar size as one centred block: with only the tempo
+                // expanded, a 6.9" screen opened a ~400px hole between the
+                // slider and the beats-per-bar chips.
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _Tempo(metronome: metronome),
+                          const SizedBox(height: 32),
+                          _BeatsPerBar(metronome: metronome),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 20),
                 if (metronome.error != null) ...[
                   Text(
@@ -59,7 +74,7 @@ class MetronomeScreen extends StatelessWidget {
                   style: Theme.of(context)
                       .textTheme
                       .bodySmall
-                      ?.copyWith(color: Colors.white38, height: 1.3),
+                      ?.copyWith(color: Colors.white60, height: 1.3),
                 ),
               ],
             ),
@@ -79,7 +94,7 @@ class _Tempo extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         FittedBox(
           child: Text(
@@ -138,6 +153,9 @@ class _Nudge extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(60, 48),
           padding: EdgeInsets.zero,
+          foregroundColor: Colors.white,
+          side: BorderSide(color: AppColors.violet.withValues(alpha: 0.5)),
+          shape: const StadiumBorder(),
         ),
         child: Text(label),
       ),

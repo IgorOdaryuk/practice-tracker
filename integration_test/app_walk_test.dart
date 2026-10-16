@@ -77,10 +77,9 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('My phone is on silent'));
-    await tester.tap(find.text("I'm somewhere I won't be interrupted"));
+    await tester.tap(find.text("I'm in a quiet place and ready to begin"));
     await tester.pumpAndSettle();
-    await tester.tap(find.text("I'm ready 🎯"));
+    await tester.tap(find.text("I'm ready"));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Continue'));
@@ -210,9 +209,9 @@ void main() {
     // Settings, the other entry in the timer's app bar: the reminder switch and
     // the daily goal, both of which have to stay reachable when the report is
     // locked.
-    await tester.tap(find.byIcon(Icons.tune));
+    await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
-    expect(find.text('Remind me to practise'), findsOneWidget);
+    expect(find.text('Remind me to practice'), findsOneWidget);
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(find.text('Time'), findsOneWidget);

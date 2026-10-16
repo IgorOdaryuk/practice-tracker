@@ -71,6 +71,44 @@ ThemeData buildAppTheme() {
         ),
       ),
     ),
+    // Filled, rounded fields everywhere: the session editor drew its own and
+    // the review step fell back to Material's square grey outline.
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.card,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.cardBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.cardBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.violet, width: 1.5),
+      ),
+    ),
+    // Selection chips in the app's own violet rather than Material's grey with
+    // a tick, to match every other picker.
+    chipTheme: ChipThemeData(
+      backgroundColor: AppColors.card,
+      selectedColor: AppColors.violetDeep.withValues(alpha: 0.45),
+      side: WidgetStateBorderSide.resolveWith(
+        (states) => BorderSide(
+          color: states.contains(WidgetState.selected)
+              ? AppColors.violet
+              : AppColors.cardBorder,
+        ),
+      ),
+      shape: const StadiumBorder(),
+      showCheckmark: false,
+      labelStyle: const TextStyle(fontFamily: fontFamily, color: Colors.white),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Color(0xFF1B0F38),
+      showDragHandle: true,
+    ),
     cardTheme: CardThemeData(
       color: AppColors.card,
       elevation: 0,

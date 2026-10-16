@@ -23,7 +23,7 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
-    expect(find.text('PRACTICE TRACKER'), findsOneWidget);
+    expect(find.text('PRACTICE JOURNAL'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
   });
 
@@ -38,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Past onboarding: the welcome pitch is gone.
-    expect(find.text('PRACTICE TRACKER'), findsNothing);
+    expect(find.text('PRACTICE JOURNAL'), findsNothing);
     expect(find.text('Get started'), findsNothing);
   });
 

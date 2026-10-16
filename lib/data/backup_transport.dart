@@ -76,7 +76,7 @@ class FileBackupTransport implements BackupTransport {
     } on FormatException {
       // Not text at all: a photo, a video, an archive.
       throw const BackupFormatException(
-        "That file isn't a Practice Tracker backup.",
+        "That file isn't a Practice Journal backup.",
       );
     }
   }

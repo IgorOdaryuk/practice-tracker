@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/purchase_service.dart';
+import '../../models/instrument.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/access_view_model.dart';
+import '../../viewmodels/app_view_model.dart';
 import '../backup/backup_screen.dart';
 
 /// Shown in place of the progress screens once the free period is over, and as
@@ -24,6 +26,8 @@ class PaywallView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isBass =
+        context.watch<AppViewModel>().filter == InstrumentFilter.bass;
     final theme = Theme.of(context);
     final access = context.watch<AccessViewModel>();
     final price = access.unlockPrice;
@@ -46,7 +50,7 @@ class PaywallView extends StatelessWidget {
                   Text(
                     _isIntro
                         ? 'Everything is open for ${Products.trialLength.inDays} '
-                            'days. Practise, and let the app collect what you '
+                            'days. Practice, and let the app collect what you '
                             'actually played.'
                         : 'The free period is over. Everything you logged is '
                             'still here — unlock to see it again.',
@@ -57,15 +61,20 @@ class PaywallView extends StatelessWidget {
                   const _Line(
                     icon: Icons.timer_outlined,
                     title: 'The timer stays free. Always.',
-                    body: 'Practising is never behind a payment screen, and '
+                    body: 'Practicing is never behind a payment screen, and '
                         'your sessions keep being recorded.',
                   ),
-                  const _Line(
+                  _Line(
                     icon: Icons.lock_outline,
                     title: 'What needs unlocking',
-                    body: 'The weekly report, the month calendar, your streak, '
-                        'the full session history, the roadmap — and video '
-                        'lessons for your path, coming soon.',
+                    // The roadmap exists for bass only; nobody is sold a
+                    // path their instrument does not have yet.
+                    body: isBass
+                        ? 'The weekly report, the month calendar, your streak, '
+                            'the full session history, the roadmap — and video '
+                            'lessons for your path, coming soon.'
+                        : 'The weekly report, the month calendar, your streak '
+                            'and the full session history.',
                   ),
                   _Line(
                     icon: Icons.check_circle_outline,

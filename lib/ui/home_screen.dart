@@ -22,7 +22,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _index = 0;
+  // Opens on the timer: it is the one tab that is free forever, so after the
+  // trial the app still opens on something that works instead of a paywall.
+  int _index = 1;
 
   /// What the purchase buys is the *record* of the practice — the roadmap and
   /// the report — so those two are swapped for the paywall once the free period

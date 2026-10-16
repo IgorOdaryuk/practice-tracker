@@ -160,7 +160,7 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining("isn't a Practice Tracker backup"),
+    expect(find.textContaining("isn't a Practice Journal backup"),
         findsOneWidget);
   });
 

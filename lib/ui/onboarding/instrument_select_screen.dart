@@ -21,10 +21,12 @@ class _InstrumentSelectScreenState extends State<InstrumentSelectScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(28, 40, 28, 28),
+    // Same frame as the other steps: content scrolls, Continue stays pinned
+    // to the bottom, so the button does not jump between pages.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(28, 56, 28, 28),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'What instrument do you play?',
@@ -34,18 +36,26 @@ class _InstrumentSelectScreenState extends State<InstrumentSelectScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'This sets your daily exercises. You can always add your own '
-            'later in Settings.',
+            'This sets your daily exercises. You can add your own later in '
+            'Settings — the gear on the timer screen.',
             style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
           ),
           const SizedBox(height: 28),
-          for (final filter in InstrumentFilter.values)
-            _InstrumentCard(
-              filter: filter,
-              selected: _selected == filter,
-              onTap: () => setState(() => _selected = filter),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  for (final filter in InstrumentFilter.values)
+                    _InstrumentCard(
+                      filter: filter,
+                      selected: _selected == filter,
+                      onTap: () => setState(() => _selected = filter),
+                    ),
+                ],
+              ),
             ),
-          const SizedBox(height: 32),
+          ),
+          const SizedBox(height: 16),
           FilledButton(
             onPressed: _selected == null
                 ? null

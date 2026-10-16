@@ -18,10 +18,14 @@ class SessionReportScreen extends StatelessWidget {
     super.key,
     required this.exercise,
     required this.duration,
+    this.hitTarget = false,
   });
 
   final Exercise exercise;
   final Duration duration;
+
+  /// The run was a planned length that ran its course: never teased.
+  final bool hitTarget;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +49,7 @@ class SessionReportScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _SessionVerdict(duration: duration),
+                _SessionVerdict(duration: duration, hitTarget: hitTarget),
                 const SizedBox(height: 10),
                 Row(
                   children: [
@@ -63,6 +67,9 @@ class SessionReportScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+                // A few seconds earn nothing, and a celebration of "+0" reads
+                // as the app mocking itself.
+                if (beatsEarned > 0) ...[
                 const SizedBox(height: 20),
                 Container(
                   padding: const EdgeInsets.all(18),
@@ -99,6 +106,7 @@ class SessionReportScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                ],
                 const SizedBox(height: 28),
                 Text(
                   'YOUR WEEK',
@@ -140,7 +148,7 @@ enum _Effort { tooShort, medium, solid }
 
 _Effort _effortFor(Duration duration) {
   final seconds = duration.inSeconds;
-  if (seconds <= 300) return _Effort.tooShort; // ≤ 5:00
+  if (seconds <= teaseUpToSeconds) return _Effort.tooShort; // ≤ 5:00
   if (seconds <= 600) return _Effort.medium; // 5:01–10:00
   return _Effort.solid; // > 10:00
 }
@@ -148,9 +156,10 @@ _Effort _effortFor(Duration duration) {
 /// The reactive header on the session-complete screen. For the middle tier it
 /// asks whether the user was distracted, then reacts to their answer.
 class _SessionVerdict extends StatefulWidget {
-  const _SessionVerdict({required this.duration});
+  const _SessionVerdict({required this.duration, required this.hitTarget});
 
   final Duration duration;
+  final bool hitTarget;
 
   @override
   State<_SessionVerdict> createState() => _SessionVerdictState();
@@ -162,7 +171,10 @@ class _SessionVerdictState extends State<_SessionVerdict> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final effort = _effortFor(widget.duration);
+    // The app set a planned run's length itself, so finishing it is a full
+    // session whatever the clock says.
+    final effort =
+        widget.hitTarget ? _Effort.solid : _effortFor(widget.duration);
 
     String title;
     String subtitle;
@@ -170,16 +182,16 @@ class _SessionVerdictState extends State<_SessionVerdict> {
 
     switch (effort) {
       case _Effort.tooShort:
-        title = 'Done already? 🤨';
+        title = 'Done already?';
         subtitle =
             "That barely counts as a warm-up. A real session is just getting "
             'started — come back and give it a proper go.';
       case _Effort.solid:
-        title = 'Nice work! 🎉';
+        title = 'Nice work!';
         subtitle = "That's how the gaps close. Keep showing up like that.";
       case _Effort.medium:
         if (_wasScrolling == null) {
-          title = 'Not bad 👀';
+          title = 'Not bad';
           subtitle =
               "You could've gone a little longer. And be honest — were you "
               'scrolling your phone the whole time?';
@@ -201,10 +213,10 @@ class _SessionVerdictState extends State<_SessionVerdict> {
             ],
           );
         } else if (_wasScrolling == false) {
-          title = 'Haha — just kidding 😄';
+          title = 'Haha — just kidding';
           subtitle = 'Respect. Keep that focus and the gaps close fast.';
         } else {
-          title = 'Yeah… I figured 😐';
+          title = 'Yeah… I figured';
           subtitle =
               'Progress depends entirely on your focus. Be here while '
               "you're here — the timer only counts, it can't concentrate for you.";

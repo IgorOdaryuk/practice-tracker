@@ -62,7 +62,7 @@ class PlanCard extends StatelessWidget {
                   'Optional. Line up what you mean to play, and it will not let '
                   'you write down more than your day holds.',
                   style: theme.textTheme.bodySmall
-                      ?.copyWith(color: Colors.white38, height: 1.3),
+                      ?.copyWith(color: Colors.white60, height: 1.3),
                 ),
               )
             else
@@ -71,11 +71,18 @@ class PlanCard extends StatelessWidget {
             const SizedBox(height: 6),
             Align(
               alignment: Alignment.centerLeft,
+              // Zero padding so the plus sits on the same left edge as the
+              // icon and text above it.
               child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 40),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
                 onPressed: plan.remainingMinutes <= 0
                     ? null
                     : () => _addSheet(context),
-                icon: const Icon(Icons.add, size: 18),
+                icon: const Icon(Icons.add, size: 20),
                 label: Text(
                   plan.remainingMinutes <= 0
                       ? 'Your day is full'
@@ -92,14 +99,16 @@ class PlanCard extends StatelessWidget {
   Future<void> _addSheet(BuildContext context) async {
     final planModel = context.read<PlanViewModel>();
     final filter = context.read<AppViewModel>().filter;
+    final current = context.read<TimerViewModel>().exercise?.id;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF1B0F38),
-      showDragHandle: true,
       isScrollControlled: true,
       builder: (_) => ChangeNotifierProvider<PlanViewModel>.value(
         value: planModel,
-        child: _AddToPlanSheet(exercises: exercisesFor(filter)),
+        child: _AddToPlanSheet(
+          exercises: exercisesFor(filter),
+          initialExerciseId: current,
+        ),
       ),
     );
   }
@@ -154,13 +163,16 @@ class _PlanRow extends StatelessWidget {
               ),
             ),
             Text(
-              '${plan.doneMinutesFor(item)}/${item.minutes}m',
+              '${plan.doneMinutesFor(item)}/${item.minutes} min',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: done ? AppColors.violet : Colors.white60,
               ),
             ),
+            // Trailing edge flush with the "N min free" label above it.
             IconButton(
-              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+              alignment: Alignment.centerRight,
               icon: const Icon(Icons.close, size: 16),
               tooltip: 'Remove from plan',
               onPressed: () => context.read<PlanViewModel>().removeAt(index),
@@ -173,16 +185,20 @@ class _PlanRow extends StatelessWidget {
 }
 
 class _AddToPlanSheet extends StatefulWidget {
-  const _AddToPlanSheet({required this.exercises});
+  const _AddToPlanSheet({required this.exercises, this.initialExerciseId});
 
   final List<Exercise> exercises;
+
+  /// The exercise already on the timer: the likeliest pick, so the sheet opens
+  /// ready to add rather than with a disabled button.
+  final String? initialExerciseId;
 
   @override
   State<_AddToPlanSheet> createState() => _AddToPlanSheetState();
 }
 
 class _AddToPlanSheetState extends State<_AddToPlanSheet> {
-  String? _exerciseId;
+  late String? _exerciseId = widget.initialExerciseId;
   int _minutes = 5;
 
   @override
@@ -215,28 +231,42 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
                   theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
             ),
             const SizedBox(height: 12),
+            // Plain rows with a radio glyph rather than RadioListTile, whose
+            // built-in radio padding pushed the list in from the title's edge.
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 260),
-              child: RadioGroup<String>(
-                groupValue: selected,
-                onChanged: (value) => setState(() => _exerciseId = value),
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    for (final exercise in widget.exercises)
-                      RadioListTile<String>(
-                        contentPadding: EdgeInsets.zero,
-                        dense: true,
-                        value: exercise.id,
-                        title: Text(exercise.name),
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final exercise in widget.exercises)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      minLeadingWidth: 0,
+                      horizontalTitleGap: 12,
+                      leading: Icon(
+                        exercise.id == selected
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                        size: 22,
+                        color: exercise.id == selected
+                            ? AppColors.violet
+                            : Colors.white38,
                       ),
-                  ],
-                ),
+                      title: Text(exercise.name),
+                      // Keeps "selected" in the accessibility tree that the
+                      // RadioListTile used to provide.
+                      selected: exercise.id == selected,
+                      selectedColor: Colors.white,
+                      onTap: () => setState(() => _exerciseId = exercise.id),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: [
                 for (final minutes in choices)
                   ChoiceChip(

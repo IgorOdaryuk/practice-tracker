@@ -11,6 +11,7 @@ import '../../viewmodels/report_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
 import '../backup/backup_screen.dart';
 import '../history/history_screen.dart';
+import '../widgets/trial_notice.dart';
 import '../widgets/beats_pill.dart';
 import '../widgets/weekly_report.dart';
 import 'month_calendar.dart';
@@ -35,7 +36,9 @@ class ReportScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('This week'),
+        // Named like its tab: streak and month calendar sit above the week, so
+        // 'This week' undersold it.
+        title: const Text('Report'),
         actions: const [BeatsPill()],
       ),
       body: RefreshIndicator(
@@ -44,6 +47,7 @@ class ReportScreen extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(20),
           children: [
+            const TrialNotice(),
             const StreakCard(),
             const SizedBox(height: 28),
             Text(
@@ -55,7 +59,7 @@ class ReportScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Every day you hit your goal, filled in.',
+              'Filled: goal met. Outlined: played, but short of it.',
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
             ),
             const SizedBox(height: 16),

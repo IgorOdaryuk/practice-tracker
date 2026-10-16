@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../models/rewards.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/duration_format.dart';
+import '../../utils/number_format.dart';
 import '../../viewmodels/rewards_view_model.dart';
 import '../widgets/reward_glyphs.dart';
 
@@ -71,7 +72,7 @@ class _BeatsHeader extends StatelessWidget {
               const BeatsNote(size: 40),
               const SizedBox(width: 10),
               Text(
-                '${rewards.beats}',
+                groupThousands(rewards.beats),
                 style: theme.textTheme.displaySmall
                     ?.copyWith(fontWeight: FontWeight.w800),
               ),
@@ -99,10 +100,13 @@ class _BeatsHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Row(
+            // Wrap, not Row: at large system text the tier name would
+            // otherwise run off the card.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  '${next.beats - rewards.beats} Beats to ',
+                  '${groupThousands(next.beats - rewards.beats)} Beats to ',
                   style: theme.textTheme.bodySmall?.copyWith(
                       color: Colors.white, fontWeight: FontWeight.w600),
                 ),
@@ -162,7 +166,7 @@ class _TierRow extends StatelessWidget {
                       const BeatsNote(size: 13, color: Colors.white60),
                       const SizedBox(width: 4),
                       Text(
-                        '${tier.beats}',
+                        groupThousands(tier.beats),
                         style: theme.textTheme.bodySmall
                             ?.copyWith(color: Colors.white60),
                       ),

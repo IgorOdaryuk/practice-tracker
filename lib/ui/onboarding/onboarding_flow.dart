@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/bass_roadmap.dart';
 import '../../models/instrument.dart';
 import '../../viewmodels/app_view_model.dart';
 import 'instrument_select_screen.dart';
@@ -20,6 +21,7 @@ class OnboardingFlow extends StatefulWidget {
 
 class _OnboardingFlowState extends State<OnboardingFlow> {
   final PageController _controller = PageController();
+  int _page = 0;
 
   /// The assembling-logo splash runs once, then the funnel takes over.
   bool _showSplash = true;
@@ -33,6 +35,13 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _back() {
+    _controller.previousPage(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _next() {
@@ -56,11 +65,11 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await context.read<AppViewModel>().completeOnboarding(
-            _filter,
-            years: _years,
-            goalId: goalId,
-            dailyGoalSeconds: _dailyMinutes * 60,
-          );
+        _filter,
+        years: _years,
+        goalId: goalId,
+        dailyGoalSeconds: _dailyMinutes * 60,
+      );
     } catch (_) {
       messenger.showSnackBar(
         const SnackBar(
@@ -75,34 +84,94 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   @override
   Widget build(BuildContext context) {
     if (_showSplash) {
-      return SplashScreen(
-        onDone: () => setState(() => _showSplash = false),
-      );
+      return SplashScreen(onDone: () => setState(() => _showSplash = false));
     }
     return Scaffold(
       body: SafeArea(
-        child: PageView(
-          controller: _controller,
-          physics: const NeverScrollableScrollPhysics(),
+        child: Stack(
           children: [
-            WelcomeScreen(onNext: _next),
-            InstrumentSelectScreen(onDone: (filter) {
-              _filter = filter;
-              _next();
-            }),
-            DailyTimeStep(onDone: (minutes) {
-              _dailyMinutes = minutes;
-              _next();
-            }),
-            FocusStep(onReady: _next),
-            YearsStep(onDone: (years) {
-              _years = years;
-              _next();
-            }),
-            GoalStep(onDone: _finish),
+            PageView(
+              controller: _controller,
+              physics: const NeverScrollableScrollPhysics(),
+              onPageChanged: (page) => setState(() => _page = page),
+              // Kept alive so going back shows the answer already picked
+              // rather than a blank step with a disabled button.
+              children: [
+                WelcomeScreen(onNext: _next),
+                InstrumentSelectScreen(
+                  onDone: (filter) {
+                    _filter = filter;
+                    _next();
+                  },
+                ),
+                DailyTimeStep(
+                  onDone: (minutes) {
+                    _dailyMinutes = minutes;
+                    _next();
+                  },
+                ),
+                FocusStep(onReady: _next),
+                YearsStep(
+                  lead: _filter == InstrumentFilter.bass
+                      ? "Be precise — it's the diagnosis your roadmap is "
+                          'built from.'
+                      : "Roughly is fine — it tells us where you're starting "
+                          'from.',
+                  // The goals are bass goals: the roadmap exists for bass
+                  // only, so other instruments finish here.
+                  buttonLabel: _filter == InstrumentFilter.bass
+                      ? 'Continue'
+                      : 'Start practicing',
+                  onDone: (years) {
+                    _years = years;
+                    if (_filter == InstrumentFilter.bass) {
+                      _next();
+                    } else {
+                      _finish(kBassGoals.first.id);
+                    }
+                  },
+                ),
+                GoalStep(onDone: _finish),
+              ].map((page) => _KeepAlive(child: page)).toList(),
+            ),
+            // Every answer after the welcome can be revisited: a wrong
+            // instrument or daily goal used to mean reinstalling the app.
+            if (_page > 0)
+              Positioned(
+                left: 8,
+                top: 4,
+                child: IconButton(
+                  tooltip: 'Back',
+                  icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                  onPressed: _back,
+                ),
+              ),
           ],
         ),
       ),
     );
+  }
+}
+
+/// Holds a funnel page in memory once built, so its selection survives a
+/// trip back with the arrow.
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

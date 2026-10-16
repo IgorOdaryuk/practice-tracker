@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/settings_service.dart';
 import '../../theme/app_theme.dart';
+import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
 import '../widgets/streak_flame.dart';
 
@@ -49,8 +51,9 @@ class StreakCard extends StatelessWidget {
                           const SizedBox(width: 6),
                           Text(
                             'day streak',
-                            style: theme.textTheme.bodyMedium
-                                ?.copyWith(color: Colors.white70),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white70,
+                            ),
                           ),
                         ],
                       ),
@@ -58,9 +61,10 @@ class StreakCard extends StatelessWidget {
                         current == 0
                             ? 'Practice today to start one.'
                             : 'Best: ${streak.longestStreak} '
-                                '${streak.longestStreak == 1 ? 'day' : 'days'}',
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: Colors.white54),
+                                  '${streak.longestStreak == 1 ? 'day' : 'days'}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: Colors.white54,
+                        ),
                       ),
                     ],
                   ),
@@ -68,18 +72,24 @@ class StreakCard extends StatelessWidget {
                 if (metToday)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.violetDeep.withValues(alpha: 0.35),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                          color: AppColors.violet.withValues(alpha: 0.6)),
+                        color: AppColors.violet.withValues(alpha: 0.6),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.check_circle,
-                            size: 14, color: AppColors.violet),
+                        const Icon(
+                          Icons.check_circle,
+                          size: 14,
+                          color: AppColors.violet,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           'done',
@@ -134,13 +144,14 @@ class _GoalProgress extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            InkWell(
-              onTap: () => _editGoal(context, streak),
-              borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.all(4),
-                child: Icon(Icons.tune, size: 16, color: AppColors.violet),
-              ),
+            // 44pt target, per the HIG: the 16pt glyph alone was a 24pt
+            // hit area and easy to miss.
+            IconButton(
+              tooltip: 'Change daily goal',
+              onPressed: () => _editGoal(context, streak),
+              icon: const Icon(Icons.tune, size: 18, color: AppColors.violet),
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              padding: EdgeInsets.zero,
             ),
           ],
         ),
@@ -170,52 +181,54 @@ class _GoalProgress extends StatelessWidget {
   }
 
   Future<void> _editGoal(BuildContext context, StreakViewModel streak) async {
-    const presets = [10, 15, 20, 30, 45, 60];
+    const presets = SettingsService.dailyGoalChoicesMinutes;
+    final plan = context.read<PlanViewModel>();
     final chosen = await showModalBottomSheet<int>(
       context: context,
-      backgroundColor: const Color(0xFF160B2E),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Daily goal',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'How long you aim to practice each day.',
-                  style: TextStyle(color: Colors.white60),
-                ),
-                const SizedBox(height: 20),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    for (final min in presets)
-                      ChoiceChip(
-                        label: Text('$min min'),
-                        selected: streak.goalMinutes == min,
-                        onSelected: (_) => Navigator.pop(context, min),
-                      ),
-                  ],
-                ),
-              ],
+        return SizedBox(
+          width: double.infinity,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Daily goal',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'How long you aim to practice each day.',
+                    style: TextStyle(color: Colors.white60),
+                  ),
+                  const SizedBox(height: 20),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final min in presets)
+                        ChoiceChip(
+                          label: Text('$min min'),
+                          selected: streak.goalMinutes == min,
+                          onSelected: (_) => Navigator.pop(context, min),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );
       },
     );
-    if (chosen != null) await streak.setGoalMinutes(chosen);
+    if (chosen == null) return;
+    await streak.setGoalMinutes(chosen);
+    // Today's plan is budgeted against the same number.
+    await plan.refresh();
   }
 }

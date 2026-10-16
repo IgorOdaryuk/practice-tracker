@@ -7,6 +7,7 @@ import '../../models/instrument.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../../viewmodels/exercises_view_model.dart';
 import '../../viewmodels/reminder_view_model.dart';
+import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
 import '../backup/backup_screen.dart';
 import '../widgets/gradient_background.dart';
@@ -58,11 +59,11 @@ class _ReminderCard extends StatelessWidget {
       title: 'Daily reminder',
       body:
           'One a day, at a time you pick — and nothing on a day you have '
-          'already practised. It will not nag you twice.',
+          'already practiced. It will not nag you twice.',
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Remind me to practise'),
+          title: const Text('Remind me to practice'),
           value: reminder.enabled,
           onChanged: reminder.busy
               ? null
@@ -105,64 +106,39 @@ class _ReminderCard extends StatelessWidget {
 /// The goal set during onboarding used to be permanent, which made it the one
 /// number in the app you could get wrong forever. A target that turned out to
 /// be too ambitious is abandoned; a target you can lower is kept.
-class _DailyGoalCard extends StatefulWidget {
+class _DailyGoalCard extends StatelessWidget {
   const _DailyGoalCard();
 
-  @override
-  State<_DailyGoalCard> createState() => _DailyGoalCardState();
-}
-
-class _DailyGoalCardState extends State<_DailyGoalCard> {
-  static const List<int> _choices = [10, 15, 20, 30, 45, 60, 90];
-
-  int? _minutes;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final seconds = await SettingsService().dailyGoalSeconds();
-    if (mounted) setState(() => _minutes = seconds ~/ 60);
-  }
-
-  Future<void> _pick(int minutes) async {
-    final streak = context.read<StreakViewModel>();
-    setState(() => _minutes = minutes);
-    await SettingsService().setDailyGoalSeconds(minutes * 60);
+  Future<void> _pick(BuildContext context, int minutes) async {
+    final plan = context.read<PlanViewModel>();
     // The streak is counted against this number, so past days can change
-    // meaning the moment it does.
-    await streak.load();
+    // meaning the moment it does; the plan's budget is the same number.
+    await context.read<StreakViewModel>().setGoalMinutes(minutes);
+    await plan.refresh();
   }
 
   @override
   Widget build(BuildContext context) {
+    final goal = context.watch<StreakViewModel>().goalMinutes;
     return _Card(
       icon: Icons.flag_outlined,
       title: 'Daily goal',
       body:
-          'A day counts towards your streak once you pass this. Pick one you '
+          'A day counts toward your streak once you pass this. Pick one you '
           'can keep on a bad week, not a good one.',
       children: [
-        if (_minutes == null)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: LinearProgressIndicator(),
-          )
-        else
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final minutes in _choices)
-                ChoiceChip(
-                  label: Text('$minutes min'),
-                  selected: _minutes == minutes,
-                  onSelected: (_) => _pick(minutes),
-                ),
-            ],
-          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final minutes in SettingsService.dailyGoalChoicesMinutes)
+              ChoiceChip(
+                label: Text('$minutes min'),
+                selected: goal == minutes,
+                onSelected: (_) => _pick(context, minutes),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -222,11 +198,11 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
         _problem = trimmed.isEmpty
             ? 'Give it a name first.'
             : trimmed.length > ExercisesViewModel.maxNameLength
-                ? 'That name is too long — keep it under '
-                    '${ExercisesViewModel.maxNameLength} characters.'
-                : exercises.exercises.length >= ExercisesViewModel.maxCustom
-                    ? 'That is as many as the picker can usefully hold.'
-                    : 'You already have one by that name.';
+            ? 'That name is too long — keep it under '
+                  '${ExercisesViewModel.maxNameLength} characters.'
+            : exercises.exercises.length >= ExercisesViewModel.maxCustom
+            ? 'That is as many as the picker can usefully hold.'
+            : 'You already have one by that name.';
       }
     });
   }
@@ -240,8 +216,9 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
     return _Card(
       icon: Icons.playlist_add,
       title: 'Your own exercises',
-      body: 'Rudiments, right-hand work, that one lick that will not sit — '
-          'whatever you actually practise. They show up in the timer alongside '
+      body:
+          'Rudiments, right-hand work, that one lick that will not sit — '
+          'whatever you actually practice. They show up in the timer alongside '
           'the built-in ones.',
       children: [
         for (final exercise in exercises.exercises)
@@ -301,8 +278,7 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               'Removing one keeps every session you logged against it.',
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: Colors.white38),
+              style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
             ),
           ),
       ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import '../widgets/reward_glyphs.dart';
 
 /// First onboarding page — the pitch. Short, and aimed at the real pain:
 /// players repeat what's comfortable and never see what they skip.
@@ -25,7 +26,7 @@ class WelcomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'PRACTICE TRACKER',
+                  'PRACTICE JOURNAL',
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: AppColors.violet,
                     letterSpacing: 3,
@@ -42,17 +43,19 @@ class WelcomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 32),
                 const _PitchPoint(
-                  emoji: '🎯',
+                  icon: Icon(Icons.timer_outlined,
+                      color: AppColors.violet, size: 24),
                   text: 'Time every session in a single tap.',
                 ),
                 const _PitchPoint(
-                  emoji: '📊',
+                  icon: Icon(Icons.bar_chart_rounded,
+                      color: AppColors.violet, size: 24),
                   text:
                       'Every 7 days, a visual report shows what you played — and the '
                       'gaps you keep avoiding.',
                 ),
                 const _PitchPoint(
-                  emoji: '🔥',
+                  icon: BeatsNote(size: 24),
                   text:
                       'Earn Beats for every minute and unlock rewards as you grow.',
                 ),
@@ -65,8 +68,12 @@ class WelcomeScreen extends StatelessWidget {
                     border: Border.all(color: AppColors.cardBorder),
                   ),
                   child: Text(
-                    'Free, no account, no ads — your practice stays on your phone. '
-                    'Give it 30 days and watch the gaps disappear.',
+                    // Said up front: a "free" promise here followed by a
+                    // paywall on day 8 is the kind of surprise that ends up
+                    // in a one-star review.
+                    'No account, no ads — your practice stays on your phone. '
+                    'Everything is open for 7 days, then a one-time unlock '
+                    'keeps the reports. The timer stays free.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.white70,
                     ),
@@ -92,9 +99,9 @@ class WelcomeScreen extends StatelessWidget {
 }
 
 class _PitchPoint extends StatelessWidget {
-  const _PitchPoint({required this.emoji, required this.text});
+  const _PitchPoint({required this.icon, required this.text});
 
-  final String emoji;
+  final Widget icon;
   final String text;
 
   @override
@@ -104,7 +111,7 @@ class _PitchPoint extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 22)),
+          SizedBox(width: 26, child: Center(child: icon)),
           const SizedBox(width: 14),
           Expanded(
             child: Text(

@@ -38,7 +38,7 @@ void main() {
     // Only the few years around the current one are built, so tap one that is
     // genuinely on screen — the same constraint a thumb has.
     final picked = await pickWith(tester, (tester) async {
-      await tester.tap(find.text('3  years'));
+      await tester.tap(find.text('3 years'));
     });
 
     expect(picked, 3);

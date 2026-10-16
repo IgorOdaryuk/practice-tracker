@@ -95,7 +95,7 @@ class BackupScreen extends StatelessWidget {
                 'purchase. Bought the app already? Restore purchases on the '
                 'unlock screen brings that back.',
                 style: theme.textTheme.bodySmall
-                    ?.copyWith(color: Colors.white38, height: 1.35),
+                    ?.copyWith(color: Colors.white60, height: 1.35),
               ),
             ],
           ),

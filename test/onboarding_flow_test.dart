@@ -41,7 +41,7 @@ void main() {
 
     await tester.tap(find.text("I'm in a quiet place and ready to begin"));
     await tester.pumpAndSettle();
-    await tester.tap(find.text("I'm ready 🎯"));
+    await tester.tap(find.text("I'm ready"));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Continue'));
@@ -51,7 +51,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('full onboarding builds a roadmap and lands on the Path tab',
+  testWidgets('full onboarding builds a roadmap shown on the Path tab',
       (tester) async {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
@@ -76,7 +76,7 @@ void main() {
     // Focus gate: pick the "ready" answer, then proceed.
     await tester.tap(find.text("I'm in a quiet place and ready to begin"));
     await tester.pumpAndSettle();
-    await tester.tap(find.text("I'm ready 🎯"));
+    await tester.tap(find.text("I'm ready"));
     await tester.pumpAndSettle();
 
     // Years: default 1 year → Continue.
@@ -89,8 +89,11 @@ void main() {
     await tester.tap(find.text('Build my path'));
     await tester.pumpAndSettle();
 
-    // Lands on the Path tab with the roadmap built for a beginner (1 year):
-    // Fundamentals first, and the goal title shown.
+    // Lands on the timer (the tab that is free forever); the roadmap built
+    // for a beginner (1 year) is one tab away: Fundamentals first, goal shown.
+    expect(find.text('Ready when you are'), findsOneWidget);
+    await tester.tap(find.text('Path'));
+    await tester.pumpAndSettle();
     expect(find.text('Your path'), findsOneWidget);
     expect(find.text('Improve timing / groove'), findsOneWidget);
     expect(find.text('Beginner · 0 of 10 stages done'), findsOneWidget);
@@ -136,6 +139,58 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(settings.attempts, 2);
-    expect(find.text('Your path'), findsOneWidget);
+    // Out of the funnel and onto the timer.
+    expect(find.text('Build my path'), findsNothing);
+    expect(find.text('Ready when you are'), findsOneWidget);
+  });
+
+  testWidgets('a tap skips the splash', (tester) async {
+    await tester.pumpWidget(app());
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tapAt(const Offset(200, 300));
+    await tester.pumpAndSettle();
+    expect(find.text('Get started'), findsOneWidget);
+  });
+
+  testWidgets('drums skip the bass goals and get no bass roadmap',
+      (tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await passSplash(tester);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Drums'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Back and forth keeps the answer: Continue is live straight away.
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('How much time can you dedicate to practice each day?'),
+        findsOneWidget);
+
+    await tester.tap(find.text('20 min'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("I'm not ready to practice right now"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue anyway'));
+    await tester.pumpAndSettle();
+
+    // Years is the last question: no bass goals follow.
+    await tester.tap(find.text('Start practicing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Improve timing / groove'), findsNothing);
+    expect(find.text('Ready when you are'), findsOneWidget);
+
+    await tester.tap(find.text('Path'));
+    await tester.pumpAndSettle();
+    expect(find.text('A drum roadmap is coming'), findsOneWidget);
+    expect(find.text('Fretting-hand basics'), findsNothing);
   });
 }

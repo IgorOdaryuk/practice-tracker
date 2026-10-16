@@ -8,6 +8,10 @@ int beatsFromSeconds(int seconds) => seconds ~/ 6;
 /// "keep going" nudge when the user tries to stop.
 int beatsForExtraMinutes(int minutes) => beatsFromSeconds(minutes * 60);
 
+/// A session this short is teased, not praised. One number for the timer and
+/// the session report, so the two never disagree about the same session.
+const int teaseUpToSeconds = 300;
+
 /// Which badge a tier wears. The pictures themselves are drawn by the UI
 /// (`ui/widgets/reward_glyphs.dart`); the model only names them so the ladder
 /// stays plain data without a Flutter import.

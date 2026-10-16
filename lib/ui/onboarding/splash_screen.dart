@@ -47,43 +47,55 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        // Centered explicitly: a Column shrinks to its widest child on the
-        // cross axis, and an unwrapped one sits at the body's top-left.
-        child: Center(
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) {
-              final t = _controller.value;
-              final textT = const Interval(0.80, 0.94, curve: Curves.easeOut)
-                  .transform(t);
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 240,
-                    height: 240,
-                    child: CustomPaint(painter: _LogoAssemblyPainter(t)),
-                  ),
-                  const SizedBox(height: 36),
-                  Opacity(
-                    opacity: textT,
-                    child: Transform.translate(
-                      offset: Offset(0, 12 * (1 - textT)),
-                      child: Text(
-                        'PRACTICE TRACKER',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: AppColors.violet,
-                          letterSpacing: 4,
-                          fontWeight: FontWeight.w700,
+    // A tap skips the assembly: it plays in full for whoever waits, and
+    // nobody is held for 5.5 seconds who would rather not be.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (_controller.isAnimating) _controller.stop();
+        widget.onDone();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          // Centered explicitly: a Column shrinks to its widest child on the
+          // cross axis, and an unwrapped one sits at the body's top-left.
+          child: Center(
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                final t = _controller.value;
+                final textT = const Interval(
+                  0.80,
+                  0.94,
+                  curve: Curves.easeOut,
+                ).transform(t);
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 240,
+                      height: 240,
+                      child: CustomPaint(painter: _LogoAssemblyPainter(t)),
+                    ),
+                    const SizedBox(height: 36),
+                    Opacity(
+                      opacity: textT,
+                      child: Transform.translate(
+                        offset: Offset(0, 12 * (1 - textT)),
+                        child: Text(
+                          'PRACTICE JOURNAL',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: AppColors.violet,
+                            letterSpacing: 4,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -99,7 +111,19 @@ class _LogoAssemblyPainter extends CustomPainter {
 
   /// Relative bar heights of the waveform diamond, centre outwards.
   static const _barHeights = [
-    0.16, 0.28, 0.42, 0.56, 0.72, 0.86, 1.0, 0.86, 0.72, 0.56, 0.42, 0.28, 0.16,
+    0.16,
+    0.28,
+    0.42,
+    0.56,
+    0.72,
+    0.86,
+    1.0,
+    0.86,
+    0.72,
+    0.56,
+    0.42,
+    0.28,
+    0.16,
   ];
 
   static const _tickCount = 56;
@@ -138,8 +162,10 @@ class _LogoAssemblyPainter extends CustomPainter {
       final eased = Curves.easeOutBack.transform(local);
 
       final x = center.dx + (i - mid) * (barWidth + gap);
-      final halfHeight =
-          math.max(_barHeights[i] * maxHalfHeight * eased, barWidth / 2);
+      final halfHeight = math.max(
+        _barHeights[i] * maxHalfHeight * eased,
+        barWidth / 2,
+      );
       final rect = RRect.fromRectAndRadius(
         Rect.fromCenter(
           center: Offset(x, center.dy),
@@ -150,24 +176,29 @@ class _LogoAssemblyPainter extends CustomPainter {
       );
 
       final paint = Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.violet, AppColors.magenta],
-        ).createShader(
-          Rect.fromCenter(
-            center: Offset(x, center.dy),
-            width: barWidth,
-            height: maxHalfHeight * 2,
-          ),
-        );
+        ..shader =
+            const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [AppColors.violet, AppColors.magenta],
+            ).createShader(
+              Rect.fromCenter(
+                center: Offset(x, center.dy),
+                width: barWidth,
+                height: maxHalfHeight * 2,
+              ),
+            );
       canvas.drawRRect(rect, paint);
     }
   }
 
   /// Phase two: the tick ring lights up clockwise from the top.
   void _paintTicks(Canvas canvas, Offset center, double radius) {
-    final phase = const Interval(0.34, 0.62, curve: Curves.easeInOut).transform(t);
+    final phase = const Interval(
+      0.34,
+      0.62,
+      curve: Curves.easeInOut,
+    ).transform(t);
     if (phase == 0) return;
     final inner = radius * 0.80;
     final outer = radius * 0.90;
@@ -191,8 +222,11 @@ class _LogoAssemblyPainter extends CustomPainter {
 
   /// Phase three: the arc sweeps around the ring; a dot pins each end.
   void _paintArc(Canvas canvas, Offset center, double radius) {
-    final phase =
-        const Interval(0.58, 0.88, curve: Curves.easeInOutCubic).transform(t);
+    final phase = const Interval(
+      0.58,
+      0.88,
+      curve: Curves.easeInOutCubic,
+    ).transform(t);
     if (phase == 0) return;
 
     final arcRadius = radius * 0.97;

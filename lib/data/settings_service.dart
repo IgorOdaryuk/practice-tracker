@@ -67,6 +67,10 @@ class SettingsService {
   /// Default daily goal: 20 minutes — a realistic, keepable habit target.
   static const int defaultDailyGoalSeconds = 20 * 60;
 
+  /// The daily goals offered after onboarding (Settings and the streak card),
+  /// one list so a goal picked in one place is always selectable in the other.
+  static const List<int> dailyGoalChoicesMinutes = [10, 15, 20, 30, 45, 60, 90];
+
   Future<bool> isOnboarded() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_kOnboarded) ?? false;
