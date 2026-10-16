@@ -74,6 +74,10 @@ ThemeData buildAppTheme() {
     cardTheme: CardThemeData(
       color: AppColors.card,
       elevation: 0,
+      // No outer margin: screens mix Card with painted containers, and the
+      // default 4pt inset left the Cards visibly narrower than their siblings.
+      // Gaps between cards come from the layout's own SizedBoxes.
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.cardBorder),
