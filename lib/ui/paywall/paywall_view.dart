@@ -155,6 +155,18 @@ class PaywallView extends StatelessWidget {
                                   : 'Unlock for $price',
                         ),
                 ),
+                // Someone ready to pay should not have to sit through a trial
+                // first.
+                if (isIntro && price != null) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: access.busy ? null : access.unlock,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    child: Text('Or unlock now for $price'),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 // Required for non-consumables: a new phone must not mean
                 // paying twice.

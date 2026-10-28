@@ -93,6 +93,33 @@ void main() {
     expect(again.offerDismissed, isTrue);
   });
 
+  test('a refunded unlock is taken back on the next launch', () async {
+    final backend = FakePurchaseBackend();
+    final vm = await build(backend);
+    await vm.startTrial();
+    await vm.unlock();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(vm.unlocked, isTrue);
+
+    // Apple refunds the unlock: it no longer appears among what is owned.
+    final refunded = FakePurchaseBackend()
+      ..owned.addAll(backend.owned.where((r) => r.productId != Products.unlock));
+    final again = await build(refunded);
+    expect(again.unlocked, isFalse);
+  });
+
+  test('a store that answers with nothing never takes a paid unlock away',
+      () async {
+    final backend = FakePurchaseBackend();
+    final vm = await build(backend);
+    await vm.unlock();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(vm.unlocked, isTrue);
+
+    final again = await build(FakePurchaseBackend()); // owns nothing it reports
+    expect(again.unlocked, isTrue);
+  });
+
   test('the trial can start once the unlock price is known', () async {
     final vm = await build(FakePurchaseBackend());
     expect(vm.unlockPrice, '\$9.99');

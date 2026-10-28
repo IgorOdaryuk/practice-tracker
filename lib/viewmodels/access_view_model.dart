@@ -37,6 +37,9 @@ class AccessViewModel extends ChangeNotifier {
   DateTime? _highWater;
   List<StoreProduct> _products = const [];
 
+  /// Product ids delivered while a launch-time restore is in flight.
+  Set<String>? _restoreSeen;
+
   bool get loading => _loading;
 
   /// A purchase or restore is in flight; the buttons should be inert.
@@ -123,11 +126,16 @@ class AccessViewModel extends ChangeNotifier {
         _products = await _backend.loadProducts(Products.all);
         // Ask the store what this account already owns: a reinstall must not
         // restart the free period, and a paid user must not pay twice.
+        _restoreSeen = <String>{};
         await _backend.restorePurchases();
+        // The store answers in one batch; let it land before reading it.
+        await Future<void>.delayed(Duration.zero);
+        await _revokeIfRefunded(_restoreSeen!);
       }
     } catch (error) {
       _error = error;
     } finally {
+      _restoreSeen = null;
       _loading = false;
       notifyListeners();
     }
@@ -180,7 +188,18 @@ class AccessViewModel extends ChangeNotifier {
     }
   }
 
+  /// A refunded unlock drops out of what the store reports as owned. Access is
+  /// only taken back when the store demonstrably answered (it delivered the
+  /// account's other purchase in the same batch) and the unlock was not in it:
+  /// silence, an error or no network never locks out someone who paid.
+  Future<void> _revokeIfRefunded(Set<String> seen) async {
+    if (!_unlocked || seen.isEmpty || seen.contains(Products.unlock)) return;
+    _unlocked = false;
+    await _settings.setUnlocked(false);
+  }
+
   Future<void> _apply(List<PurchaseRecord> records) async {
+    _restoreSeen?.addAll(records.map((r) => r.productId));
     for (final record in records) {
       if (record.productId == Products.unlock) {
         _unlocked = true;
