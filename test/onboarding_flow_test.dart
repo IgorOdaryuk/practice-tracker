@@ -190,7 +190,7 @@ void main() {
 
     await tester.tap(find.text('Path'));
     await tester.pumpAndSettle();
-    expect(find.text('A drum roadmap is coming'), findsOneWidget);
+    expect(find.text('The roadmap is written for bass'), findsOneWidget);
     expect(find.text('Fretting-hand basics'), findsNothing);
   });
 }

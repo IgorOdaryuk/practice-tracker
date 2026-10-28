@@ -11,6 +11,7 @@ import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
 import '../backup/backup_screen.dart';
 import '../widgets/gradient_background.dart';
+import '../widgets/legal_links.dart';
 
 /// The few things worth changing after the first day.
 ///
@@ -37,6 +38,8 @@ class SettingsScreen extends StatelessWidget {
               _MyExercisesCard(),
               SizedBox(height: 16),
               _BackupLink(),
+              SizedBox(height: 16),
+              _AboutCard(),
             ],
           ),
         ),
@@ -58,7 +61,7 @@ class _ReminderCard extends StatelessWidget {
       icon: Icons.notifications_none,
       title: 'Daily reminder',
       body:
-          'One a day, at a time you pick — and nothing on a day you have '
+          'One a day, at a time you pick, and nothing on a day you have '
           'already practiced. It will not nag you twice.',
       children: [
         SwitchListTile(
@@ -198,7 +201,7 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
         _problem = trimmed.isEmpty
             ? 'Give it a name first.'
             : trimmed.length > ExercisesViewModel.maxNameLength
-            ? 'That name is too long — keep it under '
+            ? 'That name is too long. Keep it under '
                   '${ExercisesViewModel.maxNameLength} characters.'
             : exercises.exercises.length >= ExercisesViewModel.maxCustom
             ? 'That is as many as the picker can usefully hold.'
@@ -217,7 +220,7 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
       icon: Icons.playlist_add,
       title: 'Your own exercises',
       body:
-          'Rudiments, right-hand work, that one lick that will not sit — '
+          'Rudiments, right-hand work, that one lick that will not sit, '
           'whatever you actually practice. They show up in the timer alongside '
           'the built-in ones.',
       children: [
@@ -306,6 +309,44 @@ class _BackupLink extends StatelessWidget {
             minimumSize: const Size.fromHeight(48),
           ),
           child: const Text('Back up or restore'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Privacy policy, support and the licences of what the app is built from.
+class _AboutCard extends StatelessWidget {
+  const _AboutCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      icon: Icons.info_outline,
+      title: 'About',
+      body: 'Nothing you log is ever sent to us. It leaves this phone only in '
+          'a backup file you send yourself or in your own iCloud backup.',
+      children: [
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Privacy policy'),
+          trailing: const Icon(Icons.open_in_new, size: 20),
+          onTap: () => openLegalPage(context, LegalUrls.privacy),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Support'),
+          trailing: const Icon(Icons.open_in_new, size: 20),
+          onTap: () => openLegalPage(context, LegalUrls.support),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Licenses'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => showLicensePage(
+            context: context,
+            applicationName: 'Practice Journal',
+          ),
         ),
       ],
     );

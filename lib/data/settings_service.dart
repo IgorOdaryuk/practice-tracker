@@ -56,6 +56,7 @@ class SettingsService {
   static const String _kUnlocked = 'entitlement_unlocked';
   static const String _kTrialStartedAt = 'trial_started_at';
   static const String _kLastSeenAt = 'last_seen_at';
+  static const String _kOfferDismissed = 'trial_offer_dismissed';
   static const String _kCustomExercises = 'custom_exercises';
   static const String _kDayPlan = 'day_plan';
   static const String _kReminderOn = 'reminder_enabled';
@@ -346,6 +347,19 @@ class SettingsService {
     await prefs.setInt(_kTrialStartedAt, incoming);
   }
 
+  /// Whether the free-period offer after onboarding was put aside with
+  /// "Not now". The timer is free, so the app must open without anyone having
+  /// to start the trial or reach the store first.
+  Future<bool> trialOfferDismissed() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kOfferDismissed) ?? false;
+  }
+
+  Future<void> setTrialOfferDismissed() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kOfferDismissed, true);
+  }
+
   /// The latest wall-clock time this app has ever observed.
   ///
   /// Trial expiry is measured against this rather than the raw clock: winding
@@ -373,6 +387,7 @@ class SettingsService {
     await prefs.remove(_kDailyGoal);
     await prefs.remove(_kYears);
     await prefs.remove(_kGoalId);
+    await prefs.remove(_kOfferDismissed);
     await clearSessionDraft();
   }
 }

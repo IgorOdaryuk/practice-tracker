@@ -79,6 +79,26 @@ void main() {
     expect(vm.unlockPrice, '\$9.99');
   });
 
+  test('"Not now" opens the app without granting access, and is remembered',
+      () async {
+    final vm = await build(FakePurchaseBackend());
+    expect(vm.offerDismissed, isFalse);
+
+    await vm.dismissOffer();
+    expect(vm.offerDismissed, isTrue);
+    expect(vm.hasAccess, isFalse);
+    expect(vm.trialStarted, isFalse);
+
+    final again = await build(FakePurchaseBackend());
+    expect(again.offerDismissed, isTrue);
+  });
+
+  test('the trial can start once the unlock price is known', () async {
+    final vm = await build(FakePurchaseBackend());
+    expect(vm.unlockPrice, '\$9.99');
+    expect(vm.canStartTrial, isTrue);
+  });
+
   test('starting the trial opens everything for seven days', () async {
     final vm = await build(FakePurchaseBackend(boughtAt: clock));
 

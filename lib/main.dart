@@ -218,11 +218,17 @@ class _Root extends StatelessWidget {
     // Straight after onboarding, before anything is unlocked, the free period
     // has to be offered explicitly: the guideline wants the terms shown *before*
     // the trial starts, and starting it silently would also hide the price.
-    if (access.hasStore && !access.trialStarted && !access.unlocked) {
+    // "Not now" opens the timer, which is free: without a way past this screen
+    // anyone offline, or a reviewer whose sandbox has no products, would be
+    // stuck in front of a store that never answers.
+    if (access.hasStore &&
+        !access.trialStarted &&
+        !access.unlocked &&
+        !access.offerDismissed) {
       if (access.loading) {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
-      return PaywallView(onTrialStarted: () {});
+      return PaywallView(onTrialStarted: () {}, onNotNow: access.dismissOffer);
     }
     return const HomeScreen();
   }

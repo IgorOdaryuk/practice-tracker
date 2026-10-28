@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../viewmodels/access_view_model.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../backup/backup_screen.dart';
+import '../widgets/legal_links.dart';
 
 /// Shown in place of the progress screens once the free period is over, and as
 /// the disclosure step before it begins.
@@ -17,12 +18,14 @@ import '../backup/backup_screen.dart';
 /// listing — and the same screen doubles as the wall afterwards, so the promise
 /// and the wall can never drift apart.
 class PaywallView extends StatelessWidget {
-  const PaywallView({super.key, this.onTrialStarted});
+  const PaywallView({super.key, this.onTrialStarted, this.onNotNow});
 
   /// Called after the free period has been started from the intro variant.
   final VoidCallback? onTrialStarted;
 
-  bool get _isIntro => onTrialStarted != null;
+  /// Puts the offer aside and opens the free timer. Only the screen shown
+  /// straight after onboarding has it; a locked tab is left by switching tabs.
+  final VoidCallback? onNotNow;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +34,9 @@ class PaywallView extends StatelessWidget {
     final theme = Theme.of(context);
     final access = context.watch<AccessViewModel>();
     final price = access.unlockPrice;
+    // Anyone who never started the free period is offered it, here and on a
+    // locked tab alike: telling them it is "over" would be untrue.
+    final isIntro = !access.trialStarted && !access.unlocked;
 
     return SafeArea(
       child: Column(
@@ -42,18 +48,18 @@ class PaywallView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _isIntro ? 'Your first 7 days' : 'Your progress is waiting',
+                    isIntro ? 'Your first 7 days' : 'Your progress is waiting',
                     style: theme.textTheme.headlineSmall
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    _isIntro
+                    isIntro
                         ? 'Everything is open for ${Products.trialLength.inDays} '
                             'days. Practice, and let the app collect what you '
                             'actually played.'
                         : 'The free period is over. Everything you logged is '
-                            'still here — unlock to see it again.',
+                            'still here. Unlock to see it again.',
                     style: theme.textTheme.bodyLarge
                         ?.copyWith(color: Colors.white70, height: 1.35),
                   ),
@@ -71,8 +77,7 @@ class PaywallView extends StatelessWidget {
                     // path their instrument does not have yet.
                     body: isBass
                         ? 'The weekly report, the month calendar, your streak, '
-                            'the full session history, the roadmap — and video '
-                            'lessons for your path, coming soon.'
+                            'the full session history and the roadmap.'
                         : 'The weekly report, the month calendar, your streak '
                             'and the full session history.',
                   ),
@@ -81,7 +86,7 @@ class PaywallView extends StatelessWidget {
                     title: price == null
                         ? 'One payment, no subscription'
                         : 'One payment of $price, no subscription',
-                    body: 'Paid once, yours for good — on every device signed '
+                    body: 'Paid once, yours for good, on every device signed '
                         'in to your account.',
                   ),
                 ],
@@ -92,7 +97,24 @@ class PaywallView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
             child: Column(
               children: [
-                if (access.error != null) ...[
+                // An empty answer from the store is not an error, but it still
+                // leaves the buttons with no price; say so and offer a retry
+                // instead of showing a dead button.
+                if (!access.loading &&
+                    price == null &&
+                    !(isIntro && access.canStartTrial)) ...[
+                  Text(
+                    "The App Store isn't answering right now.",
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: AppColors.gap),
+                  ),
+                  TextButton(
+                    onPressed: access.busy ? null : access.load,
+                    child: const Text('Try again'),
+                  ),
+                  const SizedBox(height: 4),
+                ] else if (access.error != null) ...[
                   Text(
                     "The store didn't respond. Check your connection and try "
                     'again.',
@@ -103,12 +125,15 @@ class PaywallView extends StatelessWidget {
                   const SizedBox(height: 12),
                 ],
                 FilledButton(
-                  onPressed: access.busy
+                  // The trial is not offered until the price it leads to is on
+                  // screen (guideline 3.1.1).
+                  onPressed: access.busy ||
+                          (isIntro ? !access.canStartTrial : price == null)
                       ? null
                       : () async {
-                          if (_isIntro) {
+                          if (isIntro) {
                             await access.startTrial();
-                            if (access.error == null) onTrialStarted!();
+                            if (access.error == null) onTrialStarted?.call();
                           } else {
                             await access.unlock();
                           }
@@ -123,7 +148,7 @@ class PaywallView extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(
-                          _isIntro
+                          isIntro
                               ? 'Start my ${Products.trialLength.inDays} days'
                               : price == null
                                   ? 'Unlock'
@@ -137,11 +162,16 @@ class PaywallView extends StatelessWidget {
                   onPressed: access.busy ? null : access.restore,
                   child: const Text('Restore purchases'),
                 ),
+                if (onNotNow != null)
+                  TextButton(
+                    onPressed: access.busy ? null : onNotNow,
+                    child: const Text('Not now, take me to the timer'),
+                  ),
                 // Locked out of *seeing* the history is not the same as locked
                 // out of *owning* it. Once the wall is up this is the only route
                 // left to the data, so it has to be here rather than only behind
                 // the report it replaced.
-                if (!_isIntro)
+                if (!isIntro)
                   TextButton(
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -150,6 +180,7 @@ class PaywallView extends StatelessWidget {
                     ),
                     child: const Text('Back up or restore my practice'),
                   ),
+                const LegalLinks(),
               ],
             ),
           ),

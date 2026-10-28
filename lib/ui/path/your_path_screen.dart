@@ -224,10 +224,6 @@ class _StageTile extends StatelessWidget {
                             ),
                           ),
                         ),
-                      if (stage.videoUrl != null) ...[
-                        const SizedBox(height: 8),
-                        const _LessonComingSoon(),
-                      ],
                     ],
                   ),
                 ),
@@ -236,43 +232,6 @@ class _StageTile extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Marks a stage whose video lesson is part of paid access and not filmed yet.
-///
-/// The lessons are a paid feature by design — the free tier is logging your
-/// practice and seeing your progress. The content itself is being produced
-/// per instrument, so until it lands this is a promise, not a button: no tap
-/// target, nothing to mislead.
-class _LessonComingSoon extends StatelessWidget {
-  const _LessonComingSoon();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.violetDeep.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.violet.withValues(alpha: 0.45)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.lock_outline, size: 14, color: AppColors.violet),
-          const SizedBox(width: 6),
-          Text(
-            'Video lesson · full access · coming soon',
-            style: TextStyle(
-              color: AppColors.violet,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -346,16 +305,16 @@ class _ComingSoon extends StatelessWidget {
         const Icon(Icons.route_outlined, size: 48, color: AppColors.violet),
         const SizedBox(height: 16),
         Text(
-          'A $noun roadmap is coming',
+          'The roadmap is written for bass',
           textAlign: TextAlign.center,
           style: theme.textTheme.titleLarge
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Text(
-          'The step-by-step path is written for bass first. Until the $noun '
-          'one is ready, the timer, plan, metronome and report all work for '
-          'you exactly as they do for everyone.',
+          'The step-by-step path covers bass only. For $noun, the timer, '
+          'plan, metronome and report all work exactly as they do for '
+          'everyone.',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium
               ?.copyWith(color: Colors.white70, height: 1.4),

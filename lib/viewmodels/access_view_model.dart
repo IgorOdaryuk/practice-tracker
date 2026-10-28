@@ -33,6 +33,7 @@ class AccessViewModel extends ChangeNotifier {
   Object? _error;
   bool _unlocked = false;
   DateTime? _trialStartedAt;
+  bool _offerDismissed = false;
   DateTime? _highWater;
   List<StoreProduct> _products = const [];
 
@@ -45,6 +46,9 @@ class AccessViewModel extends ChangeNotifier {
   /// Bought outright — permanent.
   bool get unlocked => _unlocked;
   bool get trialStarted => _trialStartedAt != null;
+
+  /// The free-period offer was put aside; the app opens on the timer instead.
+  bool get offerDismissed => _offerDismissed;
   List<StoreProduct> get products => _products;
 
   /// The clock, but never allowed to run backwards.
@@ -104,6 +108,7 @@ class AccessViewModel extends ChangeNotifier {
     try {
       _unlocked = await _settings.isUnlocked();
       _trialStartedAt = await _settings.trialStartedAt();
+      _offerDismissed = await _settings.trialOfferDismissed();
       _highWater = await _settings.lastSeenAt();
       // Show whatever is already known before the store answers, so a paid user
       // never blinks past a locked screen on a slow network.
@@ -126,6 +131,18 @@ class AccessViewModel extends ChangeNotifier {
       _loading = false;
       notifyListeners();
     }
+  }
+
+  /// The trial may only start once the price it leads to is on screen
+  /// (guideline 3.1.1). The debug build with no products starts it locally, so
+  /// there is no price to wait for.
+  bool get canStartTrial =>
+      unlockPrice != null || (kDebugMode && _products.isEmpty);
+
+  Future<void> dismissOffer() async {
+    _offerDismissed = true;
+    notifyListeners();
+    await _settings.setTrialOfferDismissed();
   }
 
   /// Starts the free period by "buying" the zero-priced trial product.
