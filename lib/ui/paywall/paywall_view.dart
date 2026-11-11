@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../viewmodels/access_view_model.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../backup/backup_screen.dart';
+import '../widgets/design_kit.dart';
 import '../widgets/legal_links.dart';
 
 /// Shown in place of the progress screens once the free period is over, and as
@@ -43,58 +44,64 @@ class PaywallView extends StatelessWidget {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 12),
+              padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  Headline(
                     isIntro ? 'Your first 7 days' : 'Your progress is waiting',
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    size: isIntro ? 48 : 40,
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: isIntro ? 14 : 10),
                   Text(
                     isIntro
                         ? 'Everything is open for ${Products.trialLength.inDays} '
-                            'days. Practice, and let the app collect what you '
-                            'actually played.'
-                        : 'The free period is over. Everything you logged is '
-                            'still here. Unlock to see it again.',
-                    style: theme.textTheme.bodyLarge
-                        ?.copyWith(color: Colors.white70, height: 1.35),
+                              'days\nPractice, and let the app collect what you '
+                              'actually played'
+                        : 'The free period is over\nEverything you logged is '
+                              'still here\nUnlock to see it again',
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: AppColors.textDim,
+                      height: 1.4,
+                    ),
                   ),
-                  const SizedBox(height: 28),
+                  SizedBox(height: isIntro ? 24 : 16),
                   const _Line(
+                    color: AppColors.lime,
                     icon: Icons.timer_outlined,
-                    title: 'The timer stays free. Always.',
-                    body: 'Practicing is never behind a payment screen, and '
-                        'your sessions keep being recorded.',
+                    title: 'The timer stays free, always',
+                    body:
+                        'Practicing is never behind a payment screen, and '
+                        'your sessions keep being recorded',
                   ),
                   _Line(
+                    color: AppColors.sky,
                     icon: Icons.lock_outline,
                     title: 'What needs unlocking',
                     // The roadmap exists for bass only; nobody is sold a
                     // path their instrument does not have yet.
                     body: isBass
                         ? 'The weekly report, the month calendar, your streak, '
-                            'the full session history and the roadmap.'
+                              'the full session history and the roadmap'
                         : 'The weekly report, the month calendar, your streak '
-                            'and the full session history.',
+                              'and the full session history',
                   ),
                   _Line(
+                    color: AppColors.sun,
                     icon: Icons.check_circle_outline,
                     title: price == null
                         ? 'One payment, no subscription'
                         : 'One payment of $price, no subscription',
-                    body: 'Paid once, yours for good, on every device signed '
-                        'in to your account.',
+                    body:
+                        'Paid once, yours for good, on every device signed '
+                        'in to your account',
                   ),
                 ],
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: Column(
               children: [
                 // An empty answer from the store is not an error, but it still
@@ -104,10 +111,11 @@ class PaywallView extends StatelessWidget {
                     price == null &&
                     !(isIntro && access.canStartTrial)) ...[
                   Text(
-                    "The App Store isn't answering right now.",
+                    "The App Store isn't answering right now",
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: AppColors.gap),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.gap,
+                    ),
                   ),
                   TextButton(
                     onPressed: access.busy ? null : access.load,
@@ -116,18 +124,20 @@ class PaywallView extends StatelessWidget {
                   const SizedBox(height: 4),
                 ] else if (access.error != null) ...[
                   Text(
-                    "The store didn't respond. Check your connection and try "
-                    'again.',
+                    "The store didn't respond\nCheck your connection and try "
+                    'again',
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: AppColors.gap),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.gap,
+                    ),
                   ),
                   const SizedBox(height: 12),
                 ],
                 FilledButton(
                   // The trial is not offered until the price it leads to is on
                   // screen (guideline 3.1.1).
-                  onPressed: access.busy ||
+                  onPressed:
+                      access.busy ||
                           (isIntro ? !access.canStartTrial : price == null)
                       ? null
                       : () async {
@@ -139,7 +149,12 @@ class PaywallView extends StatelessWidget {
                           }
                         },
                   style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(54),
+                    minimumSize: const Size.fromHeight(58),
+                    textStyle: const TextStyle(
+                      fontFamily: fontFamily,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   child: access.busy
                       ? const SizedBox(
@@ -151,8 +166,8 @@ class PaywallView extends StatelessWidget {
                           isIntro
                               ? 'Start my ${Products.trialLength.inDays} days'
                               : price == null
-                                  ? 'Unlock'
-                                  : 'Unlock for $price',
+                              ? 'Unlock'
+                              : 'Unlock for $price',
                         ),
                 ),
                 // Someone ready to pay should not have to sit through a trial
@@ -203,41 +218,61 @@ class PaywallView extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.icon, required this.title, required this.body});
+  const _Line({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.color,
+  });
 
   final IconData icon;
   final String title;
   final String body;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ink = AppColors.inkOn(color);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 22),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: AppColors.violet),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  body,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: Colors.white70, height: 1.3),
-                ),
-              ],
+      padding: const EdgeInsets.only(bottom: 10),
+      child: ColorBlock(
+        color: color,
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontFamily: fontFamily,
+                      fontSize: 20,
+                      height: 1.15,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.5,
+                      color: ink,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    body,
+                    style: TextStyle(
+                      fontFamily: fontFamily,
+                      fontSize: 14,
+                      height: 1.35,
+                      color: ink.withValues(alpha: 0.78),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Icon(icon, color: ink, size: 26),
+          ],
+        ),
       ),
     );
   }

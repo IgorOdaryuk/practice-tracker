@@ -5,6 +5,7 @@ import '../../data/settings_service.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
+import '../widgets/design_kit.dart';
 import '../widgets/streak_flame.dart';
 
 /// The habit hero: current streak, best streak, and today's progress toward the
@@ -19,95 +20,72 @@ class StreakCard extends StatelessWidget {
     final current = streak.currentStreak;
     final metToday = streak.goalMetToday;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Drawn, not an emoji: the same gradient language as the app
-                // mark, and an unlit outline reads "not started yet" without
-                // borrowing a random green leaf from the system font.
-                StreakFlame(lit: current > 0, size: 38),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            '$current',
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'day streak',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: Colors.white70,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        current == 0
-                            ? 'Practice today to start one.'
-                            : 'Best: ${streak.longestStreak} '
-                                  '${streak.longestStreak == 1 ? 'day' : 'days'}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.white54,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (metToday)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.violetDeep.withValues(alpha: 0.35),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: AppColors.violet.withValues(alpha: 0.6),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+    return GlassCard(
+      tint: AppColors.violetDeep,
+      padding: const EdgeInsets.fromLTRB(20, 18, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Drawn, not an emoji: the same gradient language as the app
+              // mark, and an unlit outline reads "not started yet" without
+              // borrowing a random green leaf from the system font.
+              StreakFlame(lit: current > 0, size: 46),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
                       children: [
-                        const Icon(
-                          Icons.check_circle,
-                          size: 14,
-                          color: AppColors.violet,
-                        ),
-                        const SizedBox(width: 4),
                         Text(
-                          'done',
-                          style: TextStyle(
-                            color: AppColors.violet,
-                            fontSize: 11,
+                          '$current',
+                          style: const TextStyle(
+                            fontFamily: fontFamily,
+                            fontSize: 48,
+                            height: 1,
                             fontWeight: FontWeight.w700,
+                            letterSpacing: -2,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'day streak',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: Colors.white70,
                           ),
                         ),
                       ],
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            _GoalProgress(streak: streak),
-          ],
-        ),
+                    Text(
+                      current == 0
+                          ? 'Practice today to start one'
+                          : 'Best: ${streak.longestStreak} '
+                                '${streak.longestStreak == 1 ? 'day' : 'days'}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.textDim,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (metToday)
+                const Pill(
+                  label: 'done',
+                  icon: Icons.check_circle,
+                  color: AppColors.lime,
+                  filled: true,
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _GoalProgress(streak: streak),
+        ],
       ),
     );
   }
@@ -157,15 +135,15 @@ class _GoalProgress extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(8),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final width = constraints.maxWidth;
               return Stack(
                 children: [
-                  Container(height: 10, width: width, color: Colors.white10),
+                  Container(height: 12, width: width, color: Colors.white10),
                   Container(
-                    height: 10,
+                    height: 12,
                     width: (width * streak.todayProgress).clamp(0.0, width),
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(colors: AppColors.barFill),
@@ -203,7 +181,7 @@ class _GoalProgress extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'How long you aim to practice each day.',
+                    'How long you aim to practice each day',
                     style: TextStyle(color: Colors.white60),
                   ),
                   const SizedBox(height: 20),

@@ -100,7 +100,7 @@ void main() {
     await tester.tap(find.text('12'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nothing logged.'), findsOneWidget);
+    expect(find.text('Nothing logged'), findsOneWidget);
   });
 
   testWidgets('a day that has not happened yet does not open', (tester) async {

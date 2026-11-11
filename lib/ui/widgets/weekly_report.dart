@@ -68,7 +68,7 @@ class _ExerciseBar extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: practiced ? Colors.white : Colors.white60,
+                  color: practiced ? Colors.white : AppColors.textDim,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -91,14 +91,14 @@ class _ExerciseBar extends StatelessWidget {
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             return ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(8),
               child: Stack(
                 children: [
-                  Container(height: 10, width: width, color: Colors.white10),
+                  Container(height: 12, width: width, color: Colors.white10),
                   if (practiced)
                     Container(
-                      height: 10,
-                      width: (width * fraction).clamp(10.0, width),
+                      height: 12,
+                      width: (width * fraction).clamp(12.0, width),
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(colors: AppColors.barFill),
                       ),

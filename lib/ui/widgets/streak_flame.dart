@@ -34,17 +34,47 @@ class _FlamePainter extends CustomPainter {
   Path _outer(Size s) {
     final p = Path();
     p.moveTo(0.56 * s.width, 0.04 * s.height); // tip, leaning right
-    p.cubicTo(0.60 * s.width, 0.20 * s.height, 0.86 * s.width,
-        0.32 * s.height, 0.86 * s.width, 0.60 * s.height);
-    p.cubicTo(0.86 * s.width, 0.82 * s.height, 0.70 * s.width,
-        0.96 * s.height, 0.50 * s.width, 0.96 * s.height);
-    p.cubicTo(0.30 * s.width, 0.96 * s.height, 0.14 * s.width,
-        0.82 * s.height, 0.14 * s.width, 0.60 * s.height);
-    p.cubicTo(0.14 * s.width, 0.44 * s.height, 0.26 * s.width,
-        0.38 * s.height, 0.30 * s.width, 0.26 * s.height);
+    p.cubicTo(
+      0.60 * s.width,
+      0.20 * s.height,
+      0.86 * s.width,
+      0.32 * s.height,
+      0.86 * s.width,
+      0.60 * s.height,
+    );
+    p.cubicTo(
+      0.86 * s.width,
+      0.82 * s.height,
+      0.70 * s.width,
+      0.96 * s.height,
+      0.50 * s.width,
+      0.96 * s.height,
+    );
+    p.cubicTo(
+      0.30 * s.width,
+      0.96 * s.height,
+      0.14 * s.width,
+      0.82 * s.height,
+      0.14 * s.width,
+      0.60 * s.height,
+    );
+    p.cubicTo(
+      0.14 * s.width,
+      0.44 * s.height,
+      0.26 * s.width,
+      0.38 * s.height,
+      0.30 * s.width,
+      0.26 * s.height,
+    );
     // A small lick of flame on the left before returning to the tip.
-    p.cubicTo(0.38 * s.width, 0.34 * s.height, 0.50 * s.width,
-        0.24 * s.height, 0.56 * s.width, 0.04 * s.height);
+    p.cubicTo(
+      0.38 * s.width,
+      0.34 * s.height,
+      0.50 * s.width,
+      0.24 * s.height,
+      0.56 * s.width,
+      0.04 * s.height,
+    );
     p.close();
     return p;
   }
@@ -53,14 +83,38 @@ class _FlamePainter extends CustomPainter {
   Path _inner(Size s) {
     final p = Path();
     p.moveTo(0.50 * s.width, 0.48 * s.height);
-    p.cubicTo(0.62 * s.width, 0.60 * s.height, 0.68 * s.width,
-        0.66 * s.height, 0.68 * s.width, 0.76 * s.height);
-    p.cubicTo(0.68 * s.width, 0.87 * s.height, 0.60 * s.width,
-        0.94 * s.height, 0.50 * s.width, 0.94 * s.height);
-    p.cubicTo(0.40 * s.width, 0.94 * s.height, 0.32 * s.width,
-        0.87 * s.height, 0.32 * s.width, 0.76 * s.height);
-    p.cubicTo(0.32 * s.width, 0.66 * s.height, 0.38 * s.width,
-        0.60 * s.height, 0.50 * s.width, 0.48 * s.height);
+    p.cubicTo(
+      0.62 * s.width,
+      0.60 * s.height,
+      0.68 * s.width,
+      0.66 * s.height,
+      0.68 * s.width,
+      0.76 * s.height,
+    );
+    p.cubicTo(
+      0.68 * s.width,
+      0.87 * s.height,
+      0.60 * s.width,
+      0.94 * s.height,
+      0.50 * s.width,
+      0.94 * s.height,
+    );
+    p.cubicTo(
+      0.40 * s.width,
+      0.94 * s.height,
+      0.32 * s.width,
+      0.87 * s.height,
+      0.32 * s.width,
+      0.76 * s.height,
+    );
+    p.cubicTo(
+      0.32 * s.width,
+      0.66 * s.height,
+      0.38 * s.width,
+      0.60 * s.height,
+      0.50 * s.width,
+      0.48 * s.height,
+    );
     p.close();
     return p;
   }

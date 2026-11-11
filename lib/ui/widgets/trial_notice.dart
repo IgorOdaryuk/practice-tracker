@@ -29,10 +29,10 @@ class TrialNotice extends StatelessWidget {
               lastDay
                   ? 'Last day of full access'
                   : '$days days of full access left',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: color, fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

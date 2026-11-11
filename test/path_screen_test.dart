@@ -42,7 +42,12 @@ void main() {
     // The roadmap is on screen.
     expect(find.text('Your path'), findsOneWidget);
     expect(find.text('Fretting-hand basics'), findsOneWidget);
-    // The long, wrap-prone item is present.
+    // The long, wrap-prone item is present (scrolled to: the header is tall).
+    await tester.scrollUntilVisible(
+      find.textContaining('Mute unused strings'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.textContaining('Mute unused strings'), findsOneWidget);
   });
 

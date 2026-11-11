@@ -357,7 +357,7 @@ const List<BassGoal> kBassGoals = [
   BassGoal(id: 'reading', label: 'Read music', targetClusterId: 'Rd'),
   BassGoal(
     id: 'beginner',
-    label: 'Total beginner — where do I start',
+    label: 'Total beginner, where do I start',
     targetClusterId: 'F',
   ),
 ];

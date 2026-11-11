@@ -8,6 +8,8 @@ import '../../models/practice_session.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/date_format.dart';
 import '../../viewmodels/history_view_model.dart';
+import '../widgets/design_kit.dart';
+import '../widgets/exercise_visuals.dart';
 import '../widgets/gradient_background.dart';
 
 /// Add a session you did off-app, or edit/correct an existing one.
@@ -64,7 +66,9 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     // Add mode starts empty rather than at "0": a zero sitting in the field is
     // something to delete before typing, every single time.
     final dur = existing?.duration;
-    _minutes = TextEditingController(text: dur == null ? '' : '${dur.inMinutes}');
+    _minutes = TextEditingController(
+      text: dur == null ? '' : '${dur.inMinutes}',
+    );
     _seconds = TextEditingController(
       text: dur == null ? '' : '${dur.inSeconds.remainder(60)}',
     );
@@ -134,7 +138,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     // days, and being told about a bad time only after filling in the rest of
     // the form means going back for it.
     if (chosen.isAfter(DateTime.now())) {
-      _toast("That's still ahead — pick a time you've already practiced.");
+      _toast("That's still ahead\nPick a time you've already practiced");
       return;
     }
     setState(() => _when = chosen);
@@ -143,15 +147,15 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
   Future<void> _save() async {
     final seconds = _durationSeconds;
     if (seconds <= 0) {
-      _toast('Enter a duration greater than zero.');
+      _toast('Enter a duration greater than zero');
       return;
     }
     if (seconds > PracticeSession.maxDurationSeconds) {
-      _toast('That is over 12 hours — check the minutes.');
+      _toast('That is over 12 hours\nCheck the minutes');
       return;
     }
     if (_when.isAfter(DateTime.now())) {
-      _toast("That time is in the future — pick when you actually practiced.");
+      _toast("That time is in the future\nPick when you actually practiced");
       return;
     }
 
@@ -175,7 +179,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
-        _toast("Couldn't save. Try again.");
+        _toast("Couldn't save\nTry again");
       }
     }
   }
@@ -188,7 +192,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete this session?'),
-        content: const Text('This removes it from your history for good.'),
+        content: const Text('This removes it from your history for good'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -211,7 +215,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
-        _toast("Couldn't delete. Try again.");
+        _toast("Couldn't delete\nTry again");
       }
     }
   }
@@ -244,87 +248,188 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
           ],
         ),
         body: SafeArea(
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
-            children: [
-              _label(theme, 'EXERCISE'),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                initialValue: _exerciseId,
-                isExpanded: true,
-                dropdownColor: const Color(0xFF160B2E),
-                decoration: _fieldDecoration(),
-                items: [
-                  for (final ex in options)
-                    DropdownMenuItem(value: ex.id, child: Text(ex.name)),
-                ],
-                onChanged: _saving
-                    ? null
-                    : (value) {
-                        if (value != null) setState(() => _exerciseId = value);
-                      },
-              ),
-              const SizedBox(height: 24),
-              _label(theme, 'DURATION'),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(child: _numberField(_minutes, 'min', maxDigits: 4)),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _numberField(_seconds, 'sec',
-                        maxDigits: 2, maxValue: 59),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              _label(theme, 'WHEN'),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: _pickerTile(
-                      icon: Icons.calendar_today_outlined,
-                      label: friendlyDate(_when),
-                      onTap: _saving ? null : _pickDate,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _pickerTile(
-                      icon: Icons.schedule,
-                      label: hhmm(_when),
-                      onTap: _saving ? null : _pickTime,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              _label(theme, 'NOTE (OPTIONAL)'),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _note,
-                enabled: !_saving,
-                minLines: 2,
-                maxLines: 4,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: _fieldDecoration(hint: 'What did you work on?'),
-              ),
-              const SizedBox(height: 32),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // What is being logged, big: the KPI tile of this screen.
+                ListenableBuilder(
+                  listenable: Listenable.merge([_minutes, _seconds]),
+                  builder: (context, _) {
+                    final ex = exerciseById(_exerciseId);
+                    final m = int.tryParse(_minutes.text) ?? 0;
+                    final sec = int.tryParse(_seconds.text) ?? 0;
+                    return ColorBlock(
+                      color: AppColors.violetDeep,
+                      radius: 30,
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _isEdit ? 'LOGGED' : 'NEW SESSION',
+                                  style: const TextStyle(
+                                    fontFamily: fontFamily,
+                                    fontSize: 12,
+                                    letterSpacing: 2,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [
+                                    Text(
+                                      '$m',
+                                      style: const TextStyle(
+                                        fontFamily: fontFamily,
+                                        fontSize: 64,
+                                        height: 1,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: -3,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      sec > 0 ? 'min ${sec}s' : 'min',
+                                      style: const TextStyle(
+                                        fontFamily: fontFamily,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  ex?.name ?? 'Pick an exercise',
+                                  style: const TextStyle(
+                                    fontFamily: fontFamily,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (ex != null)
+                            Container(
+                              width: 56,
+                              height: 56,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: Icon(
+                                iconForExercise(ex.id),
+                                color: Colors.white,
+                                size: 30,
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
-                child: _saving
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(_isEdit ? 'Save changes' : 'Add session'),
-              ),
-            ],
+                const SizedBox(height: 24),
+                _label(theme, 'EXERCISE'),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: _exerciseId,
+                  isExpanded: true,
+                  dropdownColor: AppColors.sheet,
+                  borderRadius: BorderRadius.circular(18),
+                  decoration: _fieldDecoration(),
+                  items: [
+                    for (final ex in options)
+                      DropdownMenuItem(value: ex.id, child: Text(ex.name)),
+                  ],
+                  onChanged: _saving
+                      ? null
+                      : (value) {
+                          if (value != null) {
+                            setState(() => _exerciseId = value);
+                          }
+                        },
+                ),
+                const SizedBox(height: 24),
+                _label(theme, 'DURATION'),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _numberField(_minutes, 'min', maxDigits: 4),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _numberField(
+                        _seconds,
+                        'sec',
+                        maxDigits: 2,
+                        maxValue: 59,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                _label(theme, 'WHEN'),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _pickerTile(
+                        icon: Icons.calendar_today_outlined,
+                        label: friendlyDate(_when),
+                        onTap: _saving ? null : _pickDate,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _pickerTile(
+                        icon: Icons.schedule,
+                        label: hhmm(_when),
+                        onTap: _saving ? null : _pickTime,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                _label(theme, 'NOTE (OPTIONAL)'),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _note,
+                  enabled: !_saving,
+                  minLines: 2,
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: _fieldDecoration(hint: 'What did you work on?'),
+                ),
+                const SizedBox(height: 32),
+                FilledButton(
+                  onPressed: _saving ? null : _save,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(_isEdit ? 'Save changes' : 'Add session'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -333,8 +438,9 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
 
   Widget _label(ThemeData theme, String text) => Text(
     text,
-    style: theme.textTheme.labelSmall?.copyWith(
+    style: theme.textTheme.labelMedium?.copyWith(
       color: AppColors.violet,
+      fontWeight: FontWeight.w700,
       letterSpacing: 2,
     ),
   );
@@ -344,11 +450,11 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     filled: true,
     fillColor: AppColors.card,
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       borderSide: const BorderSide(color: AppColors.cardBorder),
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       borderSide: const BorderSide(color: AppColors.cardBorder),
     ),
   );
@@ -389,12 +495,12 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
         decoration: BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(

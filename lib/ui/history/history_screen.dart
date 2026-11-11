@@ -9,6 +9,8 @@ import '../../utils/date_format.dart';
 import '../../utils/duration_format.dart';
 import '../../viewmodels/history_view_model.dart';
 import '../widgets/gradient_background.dart';
+import '../widgets/design_kit.dart';
+import '../widgets/exercise_visuals.dart';
 import 'session_editor_screen.dart';
 
 /// Full list of logged sessions: tap to edit, swipe to delete, + to add one you
@@ -63,12 +65,39 @@ class HistoryScreen extends StatelessWidget {
     if (history.isEmpty) {
       return const _EmptyState();
     }
+    final total = history.sessions.fold<int>(
+      0,
+      (sum, s) => sum + s.durationSeconds,
+    );
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: history.sessions.length,
-      separatorBuilder: (_, _) =>
-          const Divider(height: 1, color: AppColors.cardBorder),
-      itemBuilder: (context, i) {
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+      itemCount: history.sessions.length + 1,
+      separatorBuilder: (_, i) => SizedBox(height: i == 0 ? 18 : 10),
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Row(
+            children: [
+              Expanded(
+                child: KpiTile(
+                  label: 'Sessions logged',
+                  value: '${history.sessions.length}',
+                  color: AppColors.lime,
+                  icon: Icons.history,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: KpiTile(
+                  label: 'Time logged',
+                  value: Duration(seconds: total).compact,
+                  color: AppColors.violetDeep,
+                  icon: Icons.timer_outlined,
+                ),
+              ),
+            ],
+          );
+        }
+        final i = index - 1;
         final session = history.sessions[i];
         return _SessionTile(
           session: session,
@@ -102,7 +131,10 @@ class _SessionTile extends StatelessWidget {
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
-        color: AppColors.gap.withValues(alpha: 0.25),
+        decoration: BoxDecoration(
+          color: AppColors.gap.withValues(alpha: 0.3),
+          borderRadius: BorderRadius.circular(22),
+        ),
         padding: const EdgeInsets.only(right: 24),
         child: const Icon(Icons.delete_outline, color: Colors.white),
       ),
@@ -135,35 +167,57 @@ class _SessionTile extends StatelessWidget {
           // to explain why.
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("Couldn't delete — try again.")),
+              const SnackBar(content: Text("Couldn't delete\nTry again")),
             );
           }
           return false;
         }
       },
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-        title: Text(
-          name,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
+      child: GlassCard(
+        radius: 22,
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          onTap: onTap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
           ),
-        ),
-        subtitle: Text(
-          session.note.isNotEmpty
-              ? '${friendlyDay(when)} · ${hhmm(when)} · ${session.note}'
-              : '${friendlyDay(when)} · ${hhmm(when)}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall?.copyWith(color: Colors.white54),
-        ),
-        trailing: Text(
-          session.duration.compact,
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: AppColors.violet,
-            fontWeight: FontWeight.w700,
+          contentPadding: const EdgeInsets.fromLTRB(14, 6, 18, 6),
+          leading: Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(
+              iconForExercise(session.exerciseId),
+              color: AppColors.violet,
+              size: 22,
+            ),
+          ),
+          title: Text(
+            name,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+          subtitle: Text(
+            session.note.isNotEmpty
+                ? '${friendlyDay(when)} · ${hhmm(when)} · ${session.note}'
+                : '${friendlyDay(when)} · ${hhmm(when)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.textDim,
+            ),
+          ),
+          trailing: Text(
+            session.duration.compact,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: AppColors.violet,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),
@@ -193,8 +247,8 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Practiced off-app? Tap + to log it — it still counts toward '
-              'your streak.',
+              'Practiced off-app? Tap + to log it\n'
+              'It still counts toward your streak',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: Colors.white60,
@@ -221,7 +275,7 @@ class _ErrorState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              "Couldn't load your history.",
+              "Couldn't load your history",
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),

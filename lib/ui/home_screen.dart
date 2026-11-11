@@ -11,6 +11,8 @@ import 'paywall/paywall_view.dart';
 import 'practice/practice_screen.dart';
 import 'report/report_screen.dart';
 import 'report/rewards_screen.dart';
+import 'widgets/design_kit.dart';
+import '../theme/app_theme.dart';
 
 /// Main shell with three tabs. [IndexedStack] keeps each tab's state (a running
 /// timer survives peeking at the report).
@@ -32,11 +34,11 @@ class _HomeScreenState extends State<HomeScreen> {
   /// blocked, and the reward counter keeps giving an unpaid user a reason to
   /// come back, which is what makes the locked report worth buying later.
   List<Widget> _tabs(bool hasAccess) => [
-        hasAccess ? const YourPathScreen() : const PaywallView(),
-        const PracticeScreen(),
-        hasAccess ? const ReportScreen() : const PaywallView(),
-        const RewardsScreen(),
-      ];
+    hasAccess ? const YourPathScreen() : const PaywallView(),
+    const PracticeScreen(),
+    hasAccess ? const ReportScreen() : const PaywallView(),
+    const RewardsScreen(),
+  ];
 
   void _onSelect(int index) {
     setState(() => _index = index);
@@ -49,6 +51,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (index == 3) context.read<RewardsViewModel>().load();
   }
 
+  static const _items = [
+    (Icons.route_outlined, Icons.route, 'Path'),
+    (Icons.timer_outlined, Icons.timer, 'Practice'),
+    (Icons.bar_chart_outlined, Icons.bar_chart, 'Report'),
+    (Icons.emoji_events_outlined, Icons.emoji_events, 'Rewards'),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -56,31 +65,101 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _index,
         children: _tabs(context.watch<AccessViewModel>().hasAccess),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _onSelect,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.route_outlined),
-            selectedIcon: Icon(Icons.route),
-            label: 'Path',
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.only(bottom: 8),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+          child: GlassCard(
+            radius: 40,
+            padding: const EdgeInsets.all(6),
+            child: Row(
+              children: [
+                for (var i = 0; i < _items.length; i++)
+                  Expanded(
+                    flex: i == _index ? 15 : 10,
+                    child: _NavItem(
+                      icon: i == _index ? _items[i].$2 : _items[i].$1,
+                      label: _items[i].$3,
+                      selected: i == _index,
+                      onTap: () => _onSelect(i),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.timer_outlined),
-            selectedIcon: Icon(Icons.timer),
-            label: 'Practice',
+        ),
+      ),
+    );
+  }
+}
+
+/// One slot of the pill bar: the active tab is a filled violet pill with its
+/// label beside the icon, the others an icon over a small label.
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final labelStyle = TextStyle(
+      fontFamily: fontFamily,
+      fontSize: selected ? 14 : 11,
+      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      color: selected ? Colors.white : AppColors.textDim,
+    );
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? AppColors.violetDeep : Colors.transparent,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            height: 56,
+            child: selected
+                ? Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, size: 20, color: Colors.white),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.fade,
+                          softWrap: false,
+                          style: labelStyle,
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, size: 22, color: AppColors.textDim),
+                      const SizedBox(height: 2),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.fade,
+                        softWrap: false,
+                        style: labelStyle,
+                      ),
+                    ],
+                  ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart),
-            label: 'Report',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.emoji_events_outlined),
-            selectedIcon: Icon(Icons.emoji_events),
-            label: 'Rewards',
-          ),
-        ],
+        ),
       ),
     );
   }

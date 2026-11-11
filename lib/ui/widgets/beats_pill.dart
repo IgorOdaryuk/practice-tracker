@@ -15,21 +15,22 @@ class BeatsPill extends StatelessWidget {
     final beats = context.watch<RewardsViewModel>().beats;
     return Container(
       margin: const EdgeInsets.only(right: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.violetDeep.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.violet.withValues(alpha: 0.5)),
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(40),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const BeatsNote(size: 14, color: AppColors.violet),
+          const BeatsNote(size: 14, color: AppColors.sun),
           const SizedBox(width: 5),
           Text(
             groupThousands(beats),
             style: const TextStyle(
-              color: AppColors.violet,
+              fontFamily: fontFamily,
+              color: Colors.white,
               fontWeight: FontWeight.w700,
             ),
           ),

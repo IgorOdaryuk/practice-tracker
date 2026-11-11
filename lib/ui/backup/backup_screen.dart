@@ -8,6 +8,7 @@ import '../../viewmodels/history_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
 import '../../viewmodels/rewards_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
+import '../widgets/design_kit.dart';
 import '../widgets/gradient_background.dart';
 
 /// Take your practice off this phone, and bring it back onto another one.
@@ -48,56 +49,69 @@ class BackupScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(title: const Text('Backup')),
         body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-            children: [
-              Text(
-                'Your practice lives on this phone and nowhere else. No account, '
-                'no server, nothing sent anywhere — which also means a lost '
-                'phone is a lost history unless you keep a copy.',
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: Colors.white70, height: 1.4),
-              ),
-              const SizedBox(height: 28),
-              _Action(
-                icon: Icons.ios_share,
-                title: 'Back up now',
-                body: 'Saves one file with every session and your settings. Put '
-                    'it in Files, a cloud drive, or send it to yourself.',
-                buttonLabel: 'Save a copy',
-                busy: backup.busy,
-                onPressed: () => context.read<BackupViewModel>().export(),
-              ),
-              const SizedBox(height: 20),
-              _Action(
-                icon: Icons.settings_backup_restore,
-                title: 'Restore from a file',
-                body: 'Adds back anything missing. Sessions already here are '
-                    'left alone, so restoring twice changes nothing.',
-                buttonLabel: 'Choose a file',
-                busy: backup.busy,
-                filled: false,
-                onPressed: () async {
-                  final changed =
-                      await context.read<BackupViewModel>().import();
-                  if (changed && context.mounted) {
-                    await _reloadEverything(context);
-                  }
-                },
-              ),
-              if (backup.message != null) ...[
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Headline('Keep a copy\nof your practice', size: 38),
+                const SizedBox(height: 14),
+                Text(
+                  'Your practice lives on this phone and nowhere else\n'
+                  'No account, no server, nothing sent anywhere, which also '
+                  'means a lost phone is a lost history unless you keep a copy',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textDim,
+                    height: 1.4,
+                  ),
+                ),
                 const SizedBox(height: 24),
-                _Outcome(message: backup.message!, failed: backup.failed),
+                _Action(
+                  color: AppColors.lime,
+                  icon: Icons.ios_share,
+                  title: 'Back up now',
+                  body:
+                      'Saves one file with every session and your settings\nPut '
+                      'it in Files, a cloud drive, or send it to yourself',
+                  buttonLabel: 'Save a copy',
+                  busy: backup.busy,
+                  onPressed: () => context.read<BackupViewModel>().export(),
+                ),
+                const SizedBox(height: 10),
+                _Action(
+                  icon: Icons.settings_backup_restore,
+                  title: 'Restore from a file',
+                  body:
+                      'Adds back anything missing\nSessions already here are '
+                      'left alone, so restoring twice changes nothing',
+                  buttonLabel: 'Choose a file',
+                  busy: backup.busy,
+                  filled: false,
+                  onPressed: () async {
+                    final changed = await context
+                        .read<BackupViewModel>()
+                        .import();
+                    if (changed && context.mounted) {
+                      await _reloadEverything(context);
+                    }
+                  },
+                ),
+                if (backup.message != null) ...[
+                  const SizedBox(height: 24),
+                  _Outcome(message: backup.message!, failed: backup.failed),
+                ],
+                const SizedBox(height: 24),
+                Text(
+                  'The file holds your sessions and your answers, never your '
+                  'purchase\nBought the app already? Restore purchases on the '
+                  'unlock screen brings that back',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textDim,
+                    height: 1.4,
+                  ),
+                ),
               ],
-              const SizedBox(height: 24),
-              Text(
-                'The file holds your sessions and your answers — never your '
-                'purchase. Bought the app already? Restore purchases on the '
-                'unlock screen brings that back.',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: Colors.white60, height: 1.35),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -114,6 +128,7 @@ class _Action extends StatelessWidget {
     required this.busy,
     required this.onPressed,
     this.filled = true,
+    this.color,
   });
 
   final IconData icon;
@@ -124,59 +139,70 @@ class _Action extends StatelessWidget {
   final VoidCallback onPressed;
   final bool filled;
 
+  /// A colour block when set, glass otherwise.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final block = color;
+    final ink = block == null ? Colors.white : AppColors.inkOn(block);
     final button = filled
         ? FilledButton(
             onPressed: busy ? null : onPressed,
             style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(50),
+              minimumSize: const Size.fromHeight(52),
+              backgroundColor: block == null ? null : AppColors.navyDeep,
             ),
             child: Text(buttonLabel),
           )
         : OutlinedButton(
             onPressed: busy ? null : onPressed,
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(50),
+              minimumSize: const Size.fromHeight(52),
             ),
             child: Text(buttonLabel),
           );
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: AppColors.violet),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontFamily: fontFamily,
+                  fontSize: 24,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.8,
+                  color: ink,
                 ),
               ),
-            ],
+            ),
+            Icon(icon, color: block == null ? AppColors.violet : ink),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          body,
+          style: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 13,
+            height: 1.4,
+            color: block == null
+                ? AppColors.textDim
+                : ink.withValues(alpha: 0.78),
           ),
-          const SizedBox(height: 10),
-          Text(
-            body,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: Colors.white60, height: 1.35),
-          ),
-          const SizedBox(height: 16),
-          button,
-        ],
-      ),
+        ),
+        const SizedBox(height: 16),
+        button,
+      ],
     );
+    return block == null
+        ? GlassCard(child: content)
+        : ColorBlock(color: block, child: content);
   }
 }
 
@@ -194,7 +220,7 @@ class _Outcome extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colour.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: colour.withValues(alpha: 0.4)),
       ),
       child: Row(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import '../widgets/design_kit.dart';
 import '../widgets/reward_glyphs.dart';
 
 /// First onboarding page — the pitch. Short, and aimed at the real pain:
@@ -21,7 +22,7 @@ class WelcomeScreen extends StatelessWidget {
       children: [
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 40, 28, 12),
+            padding: const EdgeInsets.fromLTRB(20, 32, 20, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -33,49 +34,43 @@ class WelcomeScreen extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 20),
-                Text(
-                  'You practice.\nBut do you know what\nyou keep skipping?',
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    height: 1.15,
-                  ),
+                const SizedBox(height: 16),
+                const Headline(
+                  'You practice\nBut do you know what you keep skipping?',
+                  size: 44,
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 28),
                 const _PitchPoint(
-                  icon: Icon(Icons.timer_outlined,
-                      color: AppColors.violet, size: 24),
-                  text: 'Time every session in a single tap.',
+                  color: AppColors.violetDeep,
+                  icon: Icon(Icons.timer_outlined, size: 26),
+                  text: 'Time every session in a single tap',
                 ),
                 const _PitchPoint(
-                  icon: Icon(Icons.bar_chart_rounded,
-                      color: AppColors.violet, size: 24),
+                  color: AppColors.lime,
+                  icon: Icon(Icons.bar_chart_rounded, size: 26),
                   text:
-                      'Every 7 days, a visual report shows what you played — and the '
-                      'gaps you keep avoiding.',
+                      'Every 7 days, a visual report shows what you played, '
+                      'and the gaps you keep avoiding',
                 ),
                 const _PitchPoint(
-                  icon: BeatsNote(size: 24),
+                  color: AppColors.coral,
+                  icon: BeatsNote(size: 26, color: Colors.white),
                   text:
-                      'Earn Beats for every minute and unlock rewards as you grow.',
+                      'Earn Beats for every minute and unlock rewards as you grow',
                 ),
-                const SizedBox(height: 36),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.card,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.cardBorder),
-                  ),
+                const SizedBox(height: 10),
+                GlassCard(
+                  padding: const EdgeInsets.all(18),
                   child: Text(
                     // Said up front: a "free" promise here followed by a
                     // paywall on day 8 is the kind of surprise that ends up
                     // in a one-star review.
-                    'No account, no ads — your practice stays on your phone. '
+                    'No account, no ads, your practice stays on your phone\n'
                     'Everything is open for 7 days, then a one-time unlock '
-                    'keeps the reports. The timer stays free.',
+                    'keeps the reports\nThe timer stays free',
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: Colors.white70,
+                      color: AppColors.textDim,
+                      height: 1.45,
                     ),
                   ),
                 ),
@@ -84,11 +79,11 @@ class WelcomeScreen extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(28, 8, 28, 28),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
           child: FilledButton(
             onPressed: onNext,
             style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(54),
+              minimumSize: const Size.fromHeight(58),
             ),
             child: const Text('Get started'),
           ),
@@ -99,29 +94,41 @@ class WelcomeScreen extends StatelessWidget {
 }
 
 class _PitchPoint extends StatelessWidget {
-  const _PitchPoint({required this.icon, required this.text});
+  const _PitchPoint({
+    required this.icon,
+    required this.text,
+    required this.color,
+  });
 
   final Widget icon;
   final String text;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: 26, child: Center(child: icon)),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(color: Colors.white, height: 1.3),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: ColorBlock(
+        color: color,
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                style: const TextStyle(
+                  fontFamily: fontFamily,
+                  fontSize: 19,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.4,
+                ),
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: 14),
+            icon,
+          ],
+        ),
       ),
     );
   }

@@ -28,13 +28,13 @@ const List<Exercise> kExercises = [
     id: 'guitar_chromatic',
     name: 'Chromatic Warm-up',
     instrument: Instrument.guitar,
-    blurb: '1-2-3-4 across the strings — dexterity & finger independence',
+    blurb: '1-2-3-4 across the strings for dexterity & finger independence',
   ),
   Exercise(
     id: 'guitar_picking',
     name: 'Alternate Picking',
     instrument: Instrument.guitar,
-    blurb: 'Down-up-down-up — clean, even pick strokes',
+    blurb: 'Down-up-down-up, clean and even pick strokes',
   ),
   Exercise(
     id: 'guitar_chords',
@@ -60,7 +60,7 @@ const List<Exercise> kExercises = [
     id: 'bass_fingers',
     name: 'Warm-up',
     instrument: Instrument.bass,
-    blurb: '1-2-3-4 permutations — loosen up the fretting hand',
+    blurb: '1-2-3-4 permutations to loosen up the fretting hand',
   ),
   Exercise(
     id: 'bass_pluck',
@@ -72,7 +72,7 @@ const List<Exercise> kExercises = [
     id: 'bass_scales',
     name: 'Scales',
     instrument: Instrument.bass,
-    blurb: 'Major & minor — the building blocks',
+    blurb: 'Major & minor, the building blocks',
   ),
   Exercise(
     id: 'bass_arps',
@@ -84,7 +84,7 @@ const List<Exercise> kExercises = [
     id: 'bass_groove',
     name: 'Groove & Timing',
     instrument: Instrument.bass,
-    blurb: 'Lock to the metronome — feel & pocket',
+    blurb: 'Lock to the metronome for feel & pocket',
   ),
 
   // --- Drums ---
@@ -92,25 +92,25 @@ const List<Exercise> kExercises = [
     id: 'drums_singles',
     name: 'Single Stroke Roll',
     instrument: Instrument.drums,
-    blurb: 'R-L-R-L evenly — the first rudiment, hands & feet',
+    blurb: 'R-L-R-L evenly, the first rudiment, hands & feet',
   ),
   Exercise(
     id: 'drums_doubles',
     name: 'Double Stroke Roll',
     instrument: Instrument.drums,
-    blurb: 'RR-LL — controlled rebound at every tempo',
+    blurb: 'RR-LL, controlled rebound at every tempo',
   ),
   Exercise(
     id: 'drums_paradiddle',
     name: 'Paradiddles',
     instrument: Instrument.drums,
-    blurb: 'RLRR-LRLL — sticking control & accent placement',
+    blurb: 'RLRR-LRLL for sticking control & accent placement',
   ),
   Exercise(
     id: 'drums_groove',
     name: 'Groove & Timing',
     instrument: Instrument.drums,
-    blurb: 'Lock to the metronome — steady time is the job',
+    blurb: 'Lock to the metronome, steady time is the job',
   ),
   Exercise(
     id: 'drums_independence',

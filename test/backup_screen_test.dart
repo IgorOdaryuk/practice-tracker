@@ -146,6 +146,7 @@ void main() {
 
     await pumpScreen(tester, _FakeTransport(incoming: file));
 
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.pumpAndSettle();
 
@@ -157,6 +158,7 @@ void main() {
       (tester) async {
     await pumpScreen(tester, _FakeTransport(incoming: 'a photo, really'));
 
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.pumpAndSettle();
 
@@ -171,6 +173,7 @@ void main() {
       _FakeTransport(failure: StateError('picker exploded')),
     );
 
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.pumpAndSettle();
 
@@ -180,6 +183,7 @@ void main() {
   testWidgets('cancelling the picker reports nothing at all', (tester) async {
     await pumpScreen(tester, _FakeTransport());
 
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.pumpAndSettle();
 

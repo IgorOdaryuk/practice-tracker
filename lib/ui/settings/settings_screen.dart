@@ -11,6 +11,7 @@ import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
 import '../backup/backup_screen.dart';
 import '../widgets/gradient_background.dart';
+import '../widgets/design_kit.dart';
 import '../widgets/legal_links.dart';
 
 /// The few things worth changing after the first day.
@@ -29,16 +30,16 @@ class SettingsScreen extends StatelessWidget {
         appBar: AppBar(title: const Text('Settings')),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
             children: const [
               _ReminderCard(),
-              SizedBox(height: 16),
+              SizedBox(height: 12),
               _DailyGoalCard(),
-              SizedBox(height: 16),
+              SizedBox(height: 12),
               _MyExercisesCard(),
-              SizedBox(height: 16),
+              SizedBox(height: 12),
               _BackupLink(),
-              SizedBox(height: 16),
+              SizedBox(height: 12),
               _AboutCard(),
             ],
           ),
@@ -59,10 +60,11 @@ class _ReminderCard extends StatelessWidget {
 
     return _Card(
       icon: Icons.notifications_none,
+      color: AppColors.sun,
       title: 'Daily reminder',
       body:
           'One a day, at a time you pick, and nothing on a day you have '
-          'already practiced. It will not nag you twice.',
+          'already practiced\nIt will not nag you twice',
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
@@ -76,8 +78,8 @@ class _ReminderCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              'Notifications are switched off for this app. Turn them on in '
-              'your phone settings first.',
+              'Notifications are switched off for this app\nTurn them on in '
+              'your phone settings first',
               style: theme.textTheme.bodySmall?.copyWith(color: AppColors.gap),
             ),
           ),
@@ -125,10 +127,11 @@ class _DailyGoalCard extends StatelessWidget {
     final goal = context.watch<StreakViewModel>().goalMinutes;
     return _Card(
       icon: Icons.flag_outlined,
+      color: AppColors.lime,
       title: 'Daily goal',
       body:
-          'A day counts toward your streak once you pass this. Pick one you '
-          'can keep on a bad week, not a good one.',
+          'A day counts toward your streak once you pass this\nPick one you '
+          'can keep on a bad week, not a good one',
       children: [
         Wrap(
           spacing: 8,
@@ -199,13 +202,13 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
         // Say which of the three it was; "couldn't add" tells nobody anything.
         final trimmed = _name.text.trim();
         _problem = trimmed.isEmpty
-            ? 'Give it a name first.'
+            ? 'Give it a name first'
             : trimmed.length > ExercisesViewModel.maxNameLength
-            ? 'That name is too long. Keep it under '
-                  '${ExercisesViewModel.maxNameLength} characters.'
+            ? 'That name is too long\nKeep it under '
+                  '${ExercisesViewModel.maxNameLength} characters'
             : exercises.exercises.length >= ExercisesViewModel.maxCustom
-            ? 'That is as many as the picker can usefully hold.'
-            : 'You already have one by that name.';
+            ? 'That is as many as the picker can usefully hold'
+            : 'You already have one by that name';
       }
     });
   }
@@ -218,11 +221,12 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
 
     return _Card(
       icon: Icons.playlist_add,
+      color: AppColors.coral,
       title: 'Your own exercises',
       body:
           'Rudiments, right-hand work, that one lick that will not sit, '
-          'whatever you actually practice. They show up in the timer alongside '
-          'the built-in ones.',
+          'whatever you actually practice\nThey show up in the timer alongside '
+          'the built-in ones',
       children: [
         for (final exercise in exercises.exercises)
           ListTile(
@@ -280,7 +284,7 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'Removing one keeps every session you logged against it.',
+              'Removing one keeps every session you logged against it',
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
             ),
           ),
@@ -296,10 +300,11 @@ class _BackupLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return _Card(
       icon: Icons.backup_outlined,
+      color: AppColors.sky,
       title: 'Backup',
       body:
-          'Your practice lives on this phone only. Keep a copy somewhere that '
-          'outlives it.',
+          'Your practice lives on this phone only\nKeep a copy somewhere that '
+          'outlives it',
       children: [
         OutlinedButton(
           onPressed: () => Navigator.of(
@@ -323,9 +328,11 @@ class _AboutCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return _Card(
       icon: Icons.info_outline,
+      color: AppColors.violetDeep,
       title: 'About',
-      body: 'Nothing you log is ever sent to us. It leaves this phone only in '
-          'a backup file you send yourself or in your own iCloud backup.',
+      body:
+          'Nothing you log is ever sent to us\nIt leaves this phone only in '
+          'a backup file you send yourself or in your own iCloud backup',
       children: [
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -359,6 +366,7 @@ class _Card extends StatelessWidget {
     required this.title,
     required this.body,
     required this.children,
+    required this.color,
   });
 
   final IconData icon;
@@ -366,51 +374,54 @@ class _Card extends StatelessWidget {
   final String body;
   final List<Widget> children;
 
+  /// The colour of the card's badge, so each section reads as its own block.
+  final Color color;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      // Transparent Material, not decoration alone: the rows inside are
-      // ListTiles, and a ListTile paints its ripple onto the nearest Material
-      // above it. With only a painted box in between, every tap in this card
-      // would land with no feedback at all.
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: AppColors.violet),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+    // GlassCard carries a transparent Material, so the ListTiles inside still
+    // paint their ripple.
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: AppColors.inkOn(color), size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: fontFamily,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.6,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              body,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: Colors.white60,
-                height: 1.35,
               ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            body,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.textDim,
+              height: 1.4,
             ),
-            const SizedBox(height: 8),
-            ...children,
-          ],
-        ),
+          ),
+          const SizedBox(height: 8),
+          ...children,
+        ],
       ),
     );
   }

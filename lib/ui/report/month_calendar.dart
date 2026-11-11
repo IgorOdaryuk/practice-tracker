@@ -54,7 +54,7 @@ class MonthCalendar extends StatelessWidget {
       children: [
         Text(
           '${monthName(today.month)} ${today.year}',
-          style: theme.textTheme.titleMedium?.copyWith(
+          style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -125,7 +125,7 @@ class _DayCell extends StatelessWidget {
     } else if (met) {
       fill = AppColors.violetDeep;
     } else {
-      fill = AppColors.violetDeep.withValues(alpha: 0.10 + 0.15 * progress);
+      fill = AppColors.violet.withValues(alpha: 0.08 + 0.14 * progress);
     }
 
     final textColor = isFuture
@@ -135,11 +135,11 @@ class _DayCell extends StatelessWidget {
     final cell = DecoratedBox(
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(40),
         border: isToday
-            ? Border.all(color: AppColors.violet, width: 2)
+            ? Border.all(color: Colors.white, width: 2)
             : (met
-                  ? Border.all(color: AppColors.magenta.withValues(alpha: 0.5))
+                  ? null
                   : (progress > 0
                         ? Border.all(
                             color: AppColors.violet.withValues(alpha: 0.6),
@@ -150,9 +150,10 @@ class _DayCell extends StatelessWidget {
         child: Text(
           '${date.day}',
           style: TextStyle(
+            fontFamily: fontFamily,
             color: textColor,
-            fontSize: 12,
-            fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
+            fontSize: 13,
+            fontWeight: isToday || met ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
       ),
@@ -165,7 +166,7 @@ class _DayCell extends StatelessWidget {
       button: true,
       label: '${date.day}, ${(progress * 100).round()} percent of the goal',
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(40),
         onTap: () => showDayDetail(context, date: date, streak: streak),
         child: cell,
       ),
@@ -198,8 +199,6 @@ void showDayDetail(
 
   showModalBottomSheet<void>(
     context: context,
-    backgroundColor: const Color(0xFF1B0F38),
-    showDragHandle: true,
     builder: (context) => _DayDetail(
       date: date,
       seconds: seconds,
@@ -251,14 +250,18 @@ class _DayDetail extends StatelessWidget {
             children: [
               Text(
                 '${MonthCalendar.monthName(date.month)} ${date.day}',
-                style: theme.textTheme.titleLarge?.copyWith(
+                style: const TextStyle(
+                  fontFamily: fontFamily,
+                  fontSize: 32,
+                  height: 1.05,
                   fontWeight: FontWeight.w700,
+                  letterSpacing: -1.2,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 seconds == 0
-                    ? (isToday ? 'Nothing yet today.' : 'Nothing logged.')
+                    ? (isToday ? 'Nothing yet today' : 'Nothing logged')
                     : '$percent% of your goal · '
                           '${_minutes(seconds)} of ${goalSeconds ~/ 60} min',
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -269,8 +272,8 @@ class _DayDetail extends StatelessWidget {
               if (sessions.isEmpty)
                 Text(
                   isToday
-                      ? 'The day is not over. Your streak waits until midnight.'
-                      : 'A day under your goal breaks the streak.',
+                      ? 'The day is not over\nYour streak waits until midnight'
+                      : 'A day under your goal breaks the streak',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: Colors.white60,
                   ),

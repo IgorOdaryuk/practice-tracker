@@ -122,32 +122,63 @@ class _AuroraPainter extends CustomPainter {
 
   final ValueNotifier<double> time;
 
+  // Deep navy, a touch lighter at the top where the headline sits.
   static const List<Color> _base = [
-    Color(0xFF1E0A3C),
-    Color(0xFF0E0622),
-    Color(0xFF060309),
+    Color(0xFF121B44),
+    Color(0xFF0A1030),
+    Color(0xFF05070F),
   ];
 
+  // Few, soft glows: violet (the brand) up top, a cool blue low down, a faint
+  // pink for warmth. Kept dim so glass cards and colour blocks carry the page.
   static const List<_Blob> _blobs = [
     _Blob(
       color: Color(0xFF7C3AED),
-      baseX: 0.30, baseY: 0.28, ampX: 0.34, ampY: 0.22,
-      freqX: 0.33, freqY: 0.27, phase: 0.0, radius: 0.95, alpha: 0.42,
+      baseX: 0.22,
+      baseY: 0.12,
+      ampX: 0.26,
+      ampY: 0.12,
+      freqX: 0.33,
+      freqY: 0.27,
+      phase: 0.0,
+      radius: 0.95,
+      alpha: 0.34,
+    ),
+    _Blob(
+      color: Color(0xFF3B6BFF),
+      baseX: 0.85,
+      baseY: 0.62,
+      ampX: 0.20,
+      ampY: 0.22,
+      freqX: 0.24,
+      freqY: 0.37,
+      phase: 1.7,
+      radius: 0.85,
+      alpha: 0.22,
     ),
     _Blob(
       color: Color(0xFFE95FE0),
-      baseX: 0.72, baseY: 0.40, ampX: 0.28, ampY: 0.30,
-      freqX: 0.24, freqY: 0.37, phase: 1.7, radius: 0.80, alpha: 0.32,
-    ),
-    _Blob(
-      color: Color(0xFF4361EE),
-      baseX: 0.45, baseY: 0.75, ampX: 0.36, ampY: 0.24,
-      freqX: 0.41, freqY: 0.21, phase: 3.1, radius: 0.90, alpha: 0.34,
+      baseX: 0.10,
+      baseY: 0.86,
+      ampX: 0.22,
+      ampY: 0.12,
+      freqX: 0.41,
+      freqY: 0.21,
+      phase: 3.1,
+      radius: 0.70,
+      alpha: 0.12,
     ),
     _Blob(
       color: Color(0xFFB388FF),
-      baseX: 0.62, baseY: 0.68, ampX: 0.30, ampY: 0.34,
-      freqX: 0.29, freqY: 0.31, phase: 4.6, radius: 0.72, alpha: 0.30,
+      baseX: 0.70,
+      baseY: 0.28,
+      ampX: 0.24,
+      ampY: 0.20,
+      freqX: 0.29,
+      freqY: 0.31,
+      phase: 4.6,
+      radius: 0.60,
+      alpha: 0.14,
     ),
   ];
 
@@ -170,10 +201,13 @@ class _AuroraPainter extends CustomPainter {
 
     // Additive drifting glows.
     for (final b in _blobs) {
-      final cx = size.width * (b.baseX + b.ampX * math.sin(t * b.freqX + b.phase));
-      final cy = size.height *
+      final cx =
+          size.width * (b.baseX + b.ampX * math.sin(t * b.freqX + b.phase));
+      final cy =
+          size.height *
           (b.baseY + b.ampY * math.cos(t * b.freqY + b.phase * 1.3));
-      final r = size.width * b.radius * (0.9 + 0.12 * math.sin(t * 0.5 + b.phase));
+      final r =
+          size.width * b.radius * (0.9 + 0.12 * math.sin(t * 0.5 + b.phase));
       final center = Offset(cx, cy);
       canvas.drawCircle(
         center,

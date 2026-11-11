@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../theme/app_theme.dart';
 import '../../viewmodels/metronome_view_model.dart';
+import '../widgets/design_kit.dart';
 import '../widgets/gradient_background.dart';
 
 /// Set the tempo, press play, put the phone down.
@@ -48,13 +49,12 @@ class MetronomeScreen extends StatelessWidget {
                 const SizedBox(height: 20),
                 if (metronome.error != null) ...[
                   Text(
-                    "The metronome couldn't start. Close the app fully and try "
-                    'again.',
+                    "The metronome couldn't start\nClose the app fully and try "
+                    'again',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: AppColors.gap),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: AppColors.gap),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -62,19 +62,20 @@ class MetronomeScreen extends StatelessWidget {
                   onPressed: metronome.toggle,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(60),
+                    backgroundColor: metronome.playing ? AppColors.coral : null,
                   ),
                   child: Text(metronome.playing ? 'Stop' : 'Start'),
                 ),
                 const SizedBox(height: 12),
                 Text(
                   'Plays through the speaker, and keeps playing with your phone '
-                  'on silent. Bluetooth headphones add a delay of their own — '
-                  'that is the headphones, not the app.',
+                  'on silent\nBluetooth headphones add a delay of their own, '
+                  'that is the headphones and not the app',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: Colors.white60, height: 1.3),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textDim,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
@@ -96,21 +97,35 @@ class _Tempo extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        FittedBox(
-          child: Text(
-            '${metronome.bpm}',
-            style: theme.textTheme.displayLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-              fontSize: 96,
-              height: 1,
-            ),
+        // The arc shows where the tempo sits on the slider's 40 to 240 range.
+        ArcProgress(
+          progress: (metronome.bpm - 40) / 200,
+          height: 220,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FittedBox(
+                child: Text(
+                  '${metronome.bpm}',
+                  style: const TextStyle(
+                    fontFamily: fontFamily,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    fontSize: 92,
+                    height: 1,
+                    letterSpacing: -4,
+                  ),
+                ),
+              ),
+              Text(
+                'BPM',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: AppColors.violet,
+                  letterSpacing: 4,
+                ),
+              ),
+            ],
           ),
-        ),
-        Text(
-          'BPM',
-          style: theme.textTheme.labelLarge
-              ?.copyWith(color: AppColors.violet, letterSpacing: 4),
         ),
         const SizedBox(height: 20),
         Row(
@@ -154,7 +169,8 @@ class _Nudge extends StatelessWidget {
           minimumSize: const Size(60, 48),
           padding: EdgeInsets.zero,
           foregroundColor: Colors.white,
-          side: BorderSide(color: AppColors.violet.withValues(alpha: 0.5)),
+          backgroundColor: Colors.white.withValues(alpha: 0.07),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
           shape: const StadiumBorder(),
         ),
         child: Text(label),
@@ -175,10 +191,13 @@ class _BeatsPerBar extends StatelessWidget {
       children: [
         Text(
           'BEATS PER BAR',
-          style: theme.textTheme.labelSmall
-              ?.copyWith(color: AppColors.violet, letterSpacing: 2),
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: AppColors.textDim,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 2,
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Wrap(
           spacing: 8,
           alignment: WrapAlignment.center,

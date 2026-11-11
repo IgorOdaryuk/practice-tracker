@@ -14,6 +14,7 @@ import '../history/history_screen.dart';
 import '../widgets/trial_notice.dart';
 import '../widgets/beats_pill.dart';
 import '../widgets/weekly_report.dart';
+import '../widgets/design_kit.dart';
 import 'month_calendar.dart';
 import 'streak_card.dart';
 
@@ -31,8 +32,12 @@ class ReportScreen extends StatelessWidget {
     final report = context.watch<ReportViewModel>();
     final streak = context.read<StreakViewModel>();
     final exercises = exercisesFor(filter);
-    final practiced =
-        exercises.where((e) => report.secondsFor(e.id) > 0).length;
+    final practiced = exercises
+        .where((e) => report.secondsFor(e.id) > 0)
+        .length;
+
+    final streakData = context.watch<StreakViewModel>();
+    final gaps = exercises.length - practiced;
 
     return Scaffold(
       appBar: AppBar(
@@ -45,52 +50,122 @@ class ReportScreen extends StatelessWidget {
         onRefresh: () => Future.wait([report.load(), streak.load()]),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
           children: [
             const TrialNotice(),
             const StreakCard(),
+            const SizedBox(height: 12),
+            // This week in four numbers, two by two.
+            Row(
+              children: [
+                Expanded(
+                  child: KpiTile(
+                    label: 'Practiced',
+                    value: report.total.compact,
+                    color: AppColors.violetDeep,
+                    icon: Icons.timer_outlined,
+                    pill: const Pill(label: 'this week', dense: true),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: KpiTile(
+                    label: 'Sessions',
+                    value: '${report.sessionCount}',
+                    color: AppColors.sky,
+                    icon: Icons.play_arrow_rounded,
+                    pill: const Pill(
+                      label: 'this week',
+                      color: AppColors.sky,
+                      dense: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: KpiTile(
+                    label: 'Exercises',
+                    value: '$practiced/${exercises.length}',
+                    color: AppColors.lime,
+                    icon: Icons.grid_view_rounded,
+                    pill: Pill(
+                      label: gaps == 0
+                          ? 'no gaps'
+                          : '$gaps ${gaps == 1 ? 'gap' : 'gaps'}',
+                      color: gaps == 0 ? AppColors.lime : AppColors.gap,
+                      dense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: KpiTile(
+                    label: 'Best streak',
+                    value: '${streakData.longestStreak}',
+                    unit: streakData.longestStreak == 1 ? 'day' : 'days',
+                    color: AppColors.coral,
+                    icon: Icons.local_fire_department_outlined,
+                    pill: const Pill(
+                      label: 'all time',
+                      color: AppColors.coral,
+                      dense: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const _TrendCard(),
             const SizedBox(height: 28),
             Text(
               'CALENDAR',
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: AppColors.violet,
-                letterSpacing: 2,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.5,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              'Filled: goal met. Outlined: played, but short of it.',
-              style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
+              'Filled means the goal was met\n'
+              'Outlined means you played, short of it',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textDim,
+                height: 1.35,
+              ),
             ),
-            const SizedBox(height: 16),
-            const MonthCalendar(),
+            const SizedBox(height: 14),
+            const GlassCard(
+              padding: EdgeInsets.fromLTRB(14, 16, 14, 14),
+              child: MonthCalendar(),
+            ),
             const SizedBox(height: 28),
-            _SummaryCard(
-              total: report.total,
-              sessions: report.sessionCount,
-              practiced: practiced,
-              totalExercises: exercises.length,
-            ),
-            const SizedBox(height: 24),
             Text(
               'COVERAGE',
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: AppColors.violet,
-                letterSpacing: 2,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.5,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              'What you played vs. the gaps you skipped.',
-              style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
+              'What you played this week vs the gaps you skipped',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textDim,
+              ),
             ),
-            const SizedBox(height: 16),
-            WeeklyReport(filter: filter),
+            const SizedBox(height: 14),
+            GlassCard(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+              child: WeeklyReport(filter: filter),
+            ),
             const SizedBox(height: 28),
             _HistoryEntryCard(filter: filter),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             const _BackupEntryCard(),
-            const SizedBox(height: 28),
           ],
         ),
       ),
@@ -98,62 +173,59 @@ class ReportScreen extends StatelessWidget {
   }
 }
 
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.total,
-    required this.sessions,
-    required this.practiced,
-    required this.totalExercises,
-  });
+/// The last two weeks as minutes per day, against the daily goal.
+class _TrendCard extends StatelessWidget {
+  const _TrendCard();
 
-  final Duration total;
-  final int sessions;
-  final int practiced;
-  final int totalExercises;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: Row(
-          children: [
-            _Stat(value: total.compact, label: 'practiced'),
-            _divider(),
-            _Stat(value: '$sessions', label: 'sessions'),
-            _divider(),
-            _Stat(value: '$practiced/$totalExercises', label: 'exercises'),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _divider() =>
-      Container(width: 1, height: 36, color: AppColors.cardBorder);
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
-
-  final String value;
-  final String label;
+  static const _days = 14;
+  static const _weekday = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Expanded(
+    final streak = context.watch<StreakViewModel>();
+    final today = streak.today;
+    final days = [
+      for (var i = _days - 1; i >= 0; i--)
+        DateTime(today.year, today.month, today.day - i),
+    ];
+    final minutes = [for (final d in days) streak.secondsOn(d) / 60];
+    final todayMin = minutes.last.floor();
+    return GlassCard(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            value,
-            style: theme.textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w700, color: Colors.white),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Minutes a day',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Pill(label: '14 days', dense: true),
+              const SizedBox(width: 6),
+              Pill(
+                label: 'goal ${streak.goalMinutes}',
+                color: AppColors.lime,
+                dense: true,
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
+          const SizedBox(height: 14),
+          HatchedAreaChart(
+            values: minutes,
+            labels: [
+              for (var i = 0; i < days.length; i++)
+                i.isEven ? _weekday[days[i].weekday - 1] : '',
+            ],
+            highlight: days.length - 1,
+            highlightLabel: 'Today $todayMin min',
+            goal: streak.goalMinutes.toDouble(),
+            height: 170,
           ),
         ],
       ),
@@ -174,6 +246,7 @@ class _HistoryEntryCard extends StatelessWidget {
 
     return _EntryCard(
       icon: Icons.history,
+      color: AppColors.lime,
       title: 'All sessions',
       subtitle: count == 0
           ? 'Log one you did off-app'
@@ -201,68 +274,77 @@ class _BackupEntryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return _EntryCard(
       icon: Icons.backup_outlined,
+      color: AppColors.sky,
       title: 'Backup',
       subtitle: 'Save a copy, or bring one over from another phone',
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
-      ),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const BackupScreen())),
     );
   }
 }
 
-/// Shared look for the tappable rows at the foot of the report.
+/// Shared look for the tappable rows at the foot of the report: flat colour
+/// blocks stacked like cards.
 class _EntryCard extends StatelessWidget {
   const _EntryCard({
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
+    required this.color,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
+    final ink = AppColors.inkOn(color);
+    return ColorBlock(
+      color: color,
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.cardBorder),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: AppColors.violet),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+      padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontFamily: fontFamily,
+                    fontSize: 24,
+                    height: 1.1,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.8,
+                    color: ink,
                   ),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: Colors.white60),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontFamily: fontFamily,
+                    fontSize: 13,
+                    color: ink.withValues(alpha: 0.75),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const Icon(Icons.chevron_right, color: Colors.white38),
-          ],
-        ),
+          ),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
+            child: Icon(icon, color: color, size: 22),
+          ),
+        ],
       ),
     );
   }
 }
-

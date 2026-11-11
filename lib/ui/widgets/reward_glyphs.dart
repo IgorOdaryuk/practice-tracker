@@ -64,7 +64,11 @@ class _NotePainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(
-            0.50 * s.width, 0.10 * s.height, 0.58 * s.width, 0.76 * s.height),
+          0.50 * s.width,
+          0.10 * s.height,
+          0.58 * s.width,
+          0.76 * s.height,
+        ),
         Radius.circular(0.03 * s.width),
       ),
       paint,
@@ -73,10 +77,22 @@ class _NotePainter extends CustomPainter {
     // Flag: a single curl falling from the top of the stem.
     final flag = Path()
       ..moveTo(0.52 * s.width, 0.10 * s.height)
-      ..cubicTo(0.74 * s.width, 0.18 * s.height, 0.88 * s.width,
-          0.34 * s.height, 0.78 * s.width, 0.56 * s.height)
-      ..cubicTo(0.80 * s.width, 0.38 * s.height, 0.70 * s.width,
-          0.30 * s.height, 0.52 * s.width, 0.30 * s.height)
+      ..cubicTo(
+        0.74 * s.width,
+        0.18 * s.height,
+        0.88 * s.width,
+        0.34 * s.height,
+        0.78 * s.width,
+        0.56 * s.height,
+      )
+      ..cubicTo(
+        0.80 * s.width,
+        0.38 * s.height,
+        0.70 * s.width,
+        0.30 * s.height,
+        0.52 * s.width,
+        0.30 * s.height,
+      )
       ..close();
     canvas.drawPath(flag, paint);
   }
@@ -110,7 +126,9 @@ class TierGlyph extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: _TierPainter(glyph: glyph, lit: lit)),
+      child: CustomPaint(
+        painter: _TierPainter(glyph: glyph, lit: lit),
+      ),
     );
   }
 }
@@ -161,23 +179,35 @@ class _TierPainter extends CustomPainter {
     switch (glyph) {
       case RewardGlyph.crown:
         // The band across the base.
-        canvas.drawLine(Offset(0.18 * s.width, 0.74 * s.height),
-            Offset(0.82 * s.width, 0.74 * s.height), detail);
+        canvas.drawLine(
+          Offset(0.18 * s.width, 0.74 * s.height),
+          Offset(0.82 * s.width, 0.74 * s.height),
+          detail,
+        );
       case RewardGlyph.pick:
         // A small highlight near the shoulder.
-        canvas.drawCircle(Offset(0.50 * s.width, 0.34 * s.height),
-            0.06 * s.width, detail..style = PaintingStyle.fill);
+        canvas.drawCircle(
+          Offset(0.50 * s.width, 0.34 * s.height),
+          0.06 * s.width,
+          detail..style = PaintingStyle.fill,
+        );
       case RewardGlyph.mic:
         // Grille lines on the head, then the cradle and stand.
         for (final y in [0.22, 0.32, 0.42]) {
-          canvas.drawLine(Offset(0.36 * s.width, y * s.height),
-              Offset(0.64 * s.width, y * s.height), detail);
+          canvas.drawLine(
+            Offset(0.36 * s.width, y * s.height),
+            Offset(0.64 * s.width, y * s.height),
+            detail,
+          );
         }
         _micStand(canvas, s, stroke..color = AppColors.violet);
       case RewardGlyph.star:
         // A short inner stroke that gives the star a facet.
-        canvas.drawLine(Offset(0.50 * s.width, 0.30 * s.height),
-            Offset(0.50 * s.width, 0.52 * s.height), detail);
+        canvas.drawLine(
+          Offset(0.50 * s.width, 0.30 * s.height),
+          Offset(0.50 * s.width, 0.52 * s.height),
+          detail,
+        );
       case RewardGlyph.flame:
         break;
     }
@@ -195,38 +225,75 @@ class _TierPainter extends CustomPainter {
 
   Path _pick(Size s) => Path()
     ..moveTo(0.50 * s.width, 0.94 * s.height)
-    ..cubicTo(0.30 * s.width, 0.78 * s.height, 0.10 * s.width,
-        0.52 * s.height, 0.12 * s.width, 0.30 * s.height)
-    ..cubicTo(0.14 * s.width, 0.10 * s.height, 0.32 * s.width,
-        0.06 * s.height, 0.50 * s.width, 0.10 * s.height)
-    ..cubicTo(0.68 * s.width, 0.06 * s.height, 0.86 * s.width,
-        0.10 * s.height, 0.88 * s.width, 0.30 * s.height)
-    ..cubicTo(0.90 * s.width, 0.52 * s.height, 0.70 * s.width,
-        0.78 * s.height, 0.50 * s.width, 0.94 * s.height)
+    ..cubicTo(
+      0.30 * s.width,
+      0.78 * s.height,
+      0.10 * s.width,
+      0.52 * s.height,
+      0.12 * s.width,
+      0.30 * s.height,
+    )
+    ..cubicTo(
+      0.14 * s.width,
+      0.10 * s.height,
+      0.32 * s.width,
+      0.06 * s.height,
+      0.50 * s.width,
+      0.10 * s.height,
+    )
+    ..cubicTo(
+      0.68 * s.width,
+      0.06 * s.height,
+      0.86 * s.width,
+      0.10 * s.height,
+      0.88 * s.width,
+      0.30 * s.height,
+    )
+    ..cubicTo(
+      0.90 * s.width,
+      0.52 * s.height,
+      0.70 * s.width,
+      0.78 * s.height,
+      0.50 * s.width,
+      0.94 * s.height,
+    )
     ..close();
 
   Path _micHead(Size s) => Path()
-    ..addRRect(RRect.fromRectAndRadius(
-      Rect.fromLTRB(
-          0.32 * s.width, 0.06 * s.height, 0.68 * s.width, 0.58 * s.height),
-      Radius.circular(0.18 * s.width),
-    ));
+    ..addRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(
+          0.32 * s.width,
+          0.06 * s.height,
+          0.68 * s.width,
+          0.58 * s.height,
+        ),
+        Radius.circular(0.18 * s.width),
+      ),
+    );
 
   void _micStand(Canvas canvas, Size s, Paint p) {
     // Cradle around the head, stem, foot.
     canvas.drawArc(
       Rect.fromCircle(
-          center: Offset(0.50 * s.width, 0.42 * s.height),
-          radius: 0.30 * s.width),
+        center: Offset(0.50 * s.width, 0.42 * s.height),
+        radius: 0.30 * s.width,
+      ),
       0,
       math.pi,
       false,
       p,
     );
-    canvas.drawLine(Offset(0.50 * s.width, 0.72 * s.height),
-        Offset(0.50 * s.width, 0.90 * s.height), p);
-    canvas.drawLine(Offset(0.34 * s.width, 0.90 * s.height),
-        Offset(0.66 * s.width, 0.90 * s.height), p);
+    canvas.drawLine(
+      Offset(0.50 * s.width, 0.72 * s.height),
+      Offset(0.50 * s.width, 0.90 * s.height),
+      p,
+    );
+    canvas.drawLine(
+      Offset(0.34 * s.width, 0.90 * s.height),
+      Offset(0.66 * s.width, 0.90 * s.height),
+      p,
+    );
   }
 
   Path _star(Size s) {
@@ -249,6 +316,69 @@ class _TierPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TierPainter old) =>
-      old.glyph != glyph || old.lit != lit;
+  bool shouldRepaint(_TierPainter old) => old.glyph != glyph || old.lit != lit;
+}
+
+/// The Beats total's own mark: a coin with four equaliser bars, the app
+/// icon's wave caught mid-beat.
+class BeatsCoin extends StatelessWidget {
+  const BeatsCoin({super.key, this.size = 48});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _CoinPainter()),
+    );
+  }
+}
+
+class _CoinPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final c = s.center(Offset.zero);
+    final r = s.shortestSide / 2;
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFD86B), AppColors.sun, Color(0xFFFF9F2E)],
+        ).createShader(Offset.zero & s),
+    );
+    // Inner rim, like a struck coin.
+    canvas.drawCircle(
+      c,
+      r * 0.84,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * 0.06
+        ..color = AppColors.navyDeep.withValues(alpha: 0.18),
+    );
+    final bar = Paint()..color = AppColors.navyDeep;
+    const heights = [0.42, 0.78, 0.56, 0.30];
+    final w = r * 0.16;
+    final gap = r * 0.12;
+    final total = heights.length * w + (heights.length - 1) * gap;
+    var x = c.dx - total / 2;
+    for (final h in heights) {
+      final bh = r * 1.1 * h;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x, c.dy - bh / 2, w, bh),
+          Radius.circular(w / 2),
+        ),
+        bar,
+      );
+      x += w + gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CoinPainter old) => false;
 }

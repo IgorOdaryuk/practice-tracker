@@ -65,8 +65,8 @@ class FileBackupTransport implements BackupTransport {
 
     if (await picked.length() > _maxReadableBytes) {
       throw const BackupFormatException(
-        "That file is far too large to be a backup — check you've picked the "
-        'right one.',
+        "That file is far too large to be a backup\nCheck you've picked the "
+        'right one',
       );
     }
 
@@ -76,7 +76,7 @@ class FileBackupTransport implements BackupTransport {
     } on FormatException {
       // Not text at all: a photo, a video, an archive.
       throw const BackupFormatException(
-        "That file isn't a Practice Journal backup.",
+        "That file isn't a Practice Journal backup",
       );
     }
   }

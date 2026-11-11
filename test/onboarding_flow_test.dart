@@ -34,7 +34,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('20 min'));
+    await tester.tap(find.text('20'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
@@ -68,7 +68,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Daily time: 20 min.
-    await tester.tap(find.text('20 min'));
+    await tester.tap(find.text('20'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
@@ -115,7 +115,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(settings.attempts, 1);
-    expect(find.text("Couldn't save your answers — tap to try again."),
+    expect(find.text("Couldn't save your answers, tap to try again"),
         findsOneWidget);
     // Still in the funnel, with the answers intact rather than thrown away.
     expect(find.text('Build my path'), findsOneWidget);
@@ -173,7 +173,7 @@ void main() {
     expect(find.text('How much time can you dedicate to practice each day?'),
         findsOneWidget);
 
-    await tester.tap(find.text('20 min'));
+    await tester.tap(find.text('20'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();

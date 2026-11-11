@@ -14,10 +14,10 @@ void main() {
   // animateBackground:false keeps the always-on aurora ticker from preventing
   // the tree from ever settling.
   Widget app() => PracticeTrackerApp(
-        repository: FakePracticeRepository(),
-        settings: SettingsService(),
-        animateBackground: false,
-      );
+    repository: FakePracticeRepository(),
+    settings: SettingsService(),
+    animateBackground: false,
+  );
 
   testWidgets('boots into the onboarding welcome screen', (tester) async {
     await tester.pumpWidget(app());
@@ -27,8 +27,9 @@ void main() {
     expect(find.text('Get started'), findsOneWidget);
   });
 
-  testWidgets('a completed onboarding boots straight into the home shell',
-      (tester) async {
+  testWidgets('a completed onboarding boots straight into the home shell', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({
       'onboarding_complete': true,
       'instrument_filter': 'bass',
@@ -42,8 +43,9 @@ void main() {
     expect(find.text('Get started'), findsNothing);
   });
 
-  testWidgets('the Report tab renders the streak card and calendar',
-      (tester) async {
+  testWidgets('the Report tab renders the streak card and calendar', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({
       'onboarding_complete': true,
       'instrument_filter': 'bass',
@@ -57,12 +59,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('day streak'), findsOneWidget);
-    expect(find.text('CALENDAR'), findsOneWidget);
     expect(find.text('TODAY'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('CALENDAR'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('CALENDAR'), findsOneWidget);
   });
 
-  testWidgets('history opens from the report and reaches the add form',
-      (tester) async {
+  testWidgets('history opens from the report and reaches the add form', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({
       'onboarding_complete': true,
       'instrument_filter': 'bass',

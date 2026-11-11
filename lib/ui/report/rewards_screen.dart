@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/duration_format.dart';
 import '../../utils/number_format.dart';
 import '../../viewmodels/rewards_view_model.dart';
+import '../widgets/design_kit.dart';
 import '../widgets/reward_glyphs.dart';
 
 /// Rewards tab: Beats balance, progress to the next tier, and the reward ladder.
@@ -23,18 +24,24 @@ class RewardsScreen extends StatelessWidget {
         onRefresh: rewards.load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
           children: [
             _BeatsHeader(rewards: rewards),
             const SizedBox(height: 28),
             Text(
               'REWARD LADDER',
-              style: theme.textTheme.labelLarge
-                  ?.copyWith(color: AppColors.violet, letterSpacing: 2),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.5,
+              ),
             ),
             const SizedBox(height: 12),
-            for (final tier in kRewardTiers)
-              _TierRow(tier: tier, unlocked: rewards.isUnlocked(tier)),
+            for (var i = 0; i < kRewardTiers.length; i++)
+              _TierRow(
+                tier: kRewardTiers[i],
+                unlocked: rewards.isUnlocked(kRewardTiers[i]),
+                color: AppColors.blocks[(i + 1) % AppColors.blocks.length],
+              ),
           ],
         ),
       ),
@@ -52,34 +59,31 @@ class _BeatsHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final next = rewards.nextTier;
 
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.violetDeep.withValues(alpha: 0.55),
-            AppColors.magenta.withValues(alpha: 0.3),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(22),
-      ),
+    return ColorBlock(
+      color: AppColors.violetDeep,
+      radius: 32,
+      padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const BeatsNote(size: 40),
+              const BeatsCoin(size: 50),
               const SizedBox(width: 10),
-              Text(
-                groupThousands(rewards.beats),
-                style: theme.textTheme.displaySmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Headline(groupThousands(rewards.beats), size: 58),
+                ),
               ),
               const SizedBox(width: 8),
-              Text('Beats',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(color: Colors.white70)),
+              Text(
+                'Beats',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: Colors.white70,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -93,10 +97,9 @@ class _BeatsHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
                 value: rewards.progressToNext,
-                minHeight: 8,
+                minHeight: 12,
                 backgroundColor: Colors.white24,
-                valueColor:
-                    const AlwaysStoppedAnimation<Color>(Colors.white),
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
               ),
             ),
             const SizedBox(height: 8),
@@ -108,14 +111,18 @@ class _BeatsHeader extends StatelessWidget {
                 Text(
                   '${groupThousands(next.beats - rewards.beats)} Beats to ',
                   style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.white, fontWeight: FontWeight.w600),
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 TierGlyph(glyph: next.glyph, lit: true, size: 16),
                 const SizedBox(width: 4),
                 Text(
                   next.name,
                   style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.white, fontWeight: FontWeight.w600),
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
@@ -127,61 +134,95 @@ class _BeatsHeader extends StatelessWidget {
 }
 
 class _TierRow extends StatelessWidget {
-  const _TierRow({required this.tier, required this.unlocked});
+  const _TierRow({
+    required this.tier,
+    required this.unlocked,
+    required this.color,
+  });
 
   final RewardTier tier;
   final bool unlocked;
 
+  /// The tier's own block colour, shown once it is unlocked.
+  final Color color;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: unlocked ? AppColors.violet : AppColors.cardBorder,
+    final content = Row(
+      children: [
+        Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            color: unlocked
+                ? AppColors.navyDeep
+                : Colors.white.withValues(alpha: 0.06),
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: TierGlyph(glyph: tier.glyph, lit: unlocked, size: 30),
           ),
         ),
-        child: Row(
-          children: [
-            TierGlyph(glyph: tier.glyph, lit: unlocked, size: 32),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tier.name,
+                style: TextStyle(
+                  fontFamily: fontFamily,
+                  fontSize: 22,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.6,
+                  color: unlocked ? AppColors.inkOn(color) : Colors.white,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Row(
                 children: [
-                  Text(
-                    tier.name,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: unlocked ? Colors.white : Colors.white70,
-                    ),
+                  BeatsNote(
+                    size: 13,
+                    color: unlocked
+                        ? AppColors.inkOn(color).withValues(alpha: 0.7)
+                        : AppColors.textDim,
                   ),
-                  Row(
-                    children: [
-                      const BeatsNote(size: 13, color: Colors.white60),
-                      const SizedBox(width: 4),
-                      Text(
-                        groupThousands(tier.beats),
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: Colors.white60),
-                      ),
-                    ],
+                  const SizedBox(width: 4),
+                  Text(
+                    groupThousands(tier.beats),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: unlocked
+                          ? AppColors.inkOn(color).withValues(alpha: 0.75)
+                          : AppColors.textDim,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
-            ),
-            Icon(
-              unlocked ? Icons.check_circle : Icons.lock_outline,
-              color: unlocked ? AppColors.violet : Colors.white38,
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+        Icon(
+          unlocked ? Icons.check_circle : Icons.lock_outline,
+          color: unlocked ? AppColors.inkOn(color) : Colors.white38,
+        ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: unlocked
+          ? ColorBlock(
+              color: color,
+              padding: const EdgeInsets.all(14),
+              child: content,
+            )
+          : GlassCard(
+              radius: 28,
+              padding: const EdgeInsets.all(14),
+              child: content,
+            ),
     );
   }
 }

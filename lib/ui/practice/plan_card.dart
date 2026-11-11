@@ -7,6 +7,8 @@ import '../../theme/app_theme.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/timer_view_model.dart';
+import '../widgets/design_kit.dart';
+import '../widgets/exercise_visuals.dart';
 
 /// Today's plan, sitting above the timer.
 ///
@@ -23,75 +25,73 @@ class PlanCard extends StatelessWidget {
     final theme = Theme.of(context);
     final plan = context.watch<PlanViewModel>();
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.checklist, color: AppColors.violet, size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    "Today's plan",
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+    return GlassCard(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
+      radius: 24,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.checklist, color: AppColors.lime, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  "Today's plan",
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                Text(
-                  plan.isEmpty
-                      ? '${plan.budgetMinutes} min free'
-                      : '${plan.plannedMinutes}/${plan.budgetMinutes} min',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: Colors.white60),
-                ),
-              ],
-            ),
-            if (plan.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  'Optional. Line up what you mean to play, and it will not let '
-                  'you write down more than your day holds.',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: Colors.white60, height: 1.3),
-                ),
-              )
-            else
-              for (var i = 0; i < plan.plan.items.length; i++)
-                _PlanRow(item: plan.plan.items[i], index: i),
-            const SizedBox(height: 6),
-            Align(
-              alignment: Alignment.centerLeft,
-              // Zero padding so the plus sits on the same left edge as the
-              // icon and text above it.
-              child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 40),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                onPressed: plan.remainingMinutes <= 0
-                    ? null
-                    : () => _addSheet(context),
-                icon: const Icon(Icons.add, size: 20),
-                label: Text(
-                  plan.remainingMinutes <= 0
-                      ? 'Your day is full'
-                      : 'Add (${plan.remainingMinutes} min left)',
+              ),
+              Text(
+                plan.isEmpty
+                    ? '${plan.budgetMinutes} min free'
+                    : '${plan.plannedMinutes}/${plan.budgetMinutes} min',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: AppColors.lime,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
+            ],
+          ),
+          if (plan.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'Optional: line up what you mean to play\n'
+                'It will not let you write down more than your day holds',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.textDim,
+                  height: 1.35,
+                ),
+              ),
+            )
+          else
+            for (var i = 0; i < plan.plan.items.length; i++)
+              _PlanRow(item: plan.plan.items[i], index: i),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            // Zero padding so the plus sits on the same left edge as the
+            // icon and text above it.
+            child: TextButton.icon(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 40),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: plan.remainingMinutes <= 0
+                  ? null
+                  : () => _addSheet(context),
+              icon: const Icon(Icons.add, size: 20),
+              label: Text(
+                plan.remainingMinutes <= 0
+                    ? 'Your day is full'
+                    : 'Add (${plan.remainingMinutes} min left)',
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -220,60 +220,59 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Add to today',
-              style: theme.textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
+            const Headline('Add to today', size: 30),
+            const SizedBox(height: 4),
             Text(
               '$left min left of your ${plan.budgetMinutes}',
-              style:
-                  theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textDim,
+              ),
             ),
-            const SizedBox(height: 12),
-            // Plain rows with a radio glyph rather than RadioListTile, whose
-            // built-in radio padding pushed the list in from the title's edge.
+            const SizedBox(height: 14),
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 260),
+              constraints: const BoxConstraints(maxHeight: 300),
               child: ListView(
                 shrinkWrap: true,
                 children: [
                   for (final exercise in widget.exercises)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      minLeadingWidth: 0,
-                      horizontalTitleGap: 12,
-                      leading: Icon(
-                        exercise.id == selected
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_unchecked,
-                        size: 22,
-                        color: exercise.id == selected
-                            ? AppColors.violet
-                            : Colors.white38,
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Semantics(
+                        selected: exercise.id == selected,
+                        child: ChoiceCard(
+                          color: AppColors.violetDeep,
+                          selected: exercise.id == selected,
+                          padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+                          leading: Icon(iconForExercise(exercise.id)),
+                          onTap: () =>
+                              setState(() => _exerciseId = exercise.id),
+                          child: Text(
+                            exercise.name,
+                            style: const TextStyle(
+                              fontFamily: fontFamily,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
                       ),
-                      title: Text(exercise.name),
-                      // Keeps "selected" in the accessibility tree that the
-                      // RadioListTile used to provide.
-                      selected: exercise.id == selected,
-                      selectedColor: Colors.white,
-                      onTap: () => setState(() => _exerciseId = exercise.id),
                     ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            const SizedBox(height: 10),
+            Row(
               children: [
-                for (final minutes in choices)
-                  ChoiceChip(
-                    label: Text('$minutes min'),
-                    selected: _minutes == minutes,
-                    onSelected: (_) => setState(() => _minutes = minutes),
+                for (final (i, minutes) in choices.indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: _MinuteChip(
+                      minutes: minutes,
+                      selected: _minutes == minutes,
+                      onTap: () => setState(() => _minutes = minutes),
+                    ),
                   ),
+                ],
               ],
             ),
             const SizedBox(height: 16),
@@ -282,18 +281,69 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
                   ? null
                   : () async {
                       final navigator = Navigator.of(context);
-                      await context
-                          .read<PlanViewModel>()
-                          .add(selected, _minutes);
+                      await context.read<PlanViewModel>().add(
+                        selected,
+                        _minutes,
+                      );
                       navigator.pop();
                     },
-              style:
-                  FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
+              ),
               child: const Text('Add to plan'),
             ),
           ],
         ),
       ),
     );
+  }
+}
+
+class _MinuteChip extends StatelessWidget {
+  const _MinuteChip({
+    required this.minutes,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final int minutes;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = Column(
+      children: [
+        Text(
+          '$minutes',
+          style: const TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 22,
+            height: 1,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'min',
+          style: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 11,
+            color: selected ? Colors.white70 : AppColors.textDim,
+          ),
+        ),
+      ],
+    );
+    const pad = EdgeInsets.symmetric(vertical: 10);
+    return selected
+        ? ColorBlock(
+            color: AppColors.violetDeep,
+            radius: 18,
+            padding: pad,
+            onTap: onTap,
+            child: label,
+          )
+        : GlassCard(radius: 18, padding: pad, onTap: onTap, child: label);
   }
 }

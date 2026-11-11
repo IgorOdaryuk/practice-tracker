@@ -19,6 +19,7 @@ import '../report/session_report_screen.dart';
 import '../settings/settings_screen.dart';
 import '../widgets/beats_pill.dart';
 import '../widgets/exercise_visuals.dart';
+import '../widgets/design_kit.dart';
 import 'plan_card.dart';
 
 /// Practice tab: pick an exercise, run the timer, save → session report.
@@ -81,24 +82,55 @@ class _PracticeScreenState extends State<PracticeScreen>
     final list = exercisesFor(context.read<AppViewModel>().filter);
     final picked = await showModalBottomSheet<Exercise>(
       context: context,
-      backgroundColor: const Color(0xFF1B0F38),
-      showDragHandle: true,
+      isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final exercise in list)
-              ListTile(
-                leading: Icon(iconForExercise(exercise.id),
-                    color: AppColors.violet),
-                title: Text(exercise.name),
-                subtitle: Text(exercise.blurb),
-                trailing: exercise.id == timer.exercise?.id
-                    ? const Icon(Icons.check, color: AppColors.violet)
-                    : null,
-                onTap: () => Navigator.pop(context, exercise),
-              ),
-          ],
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            children: [
+              const Headline('Pick an exercise', size: 30),
+              const SizedBox(height: 16),
+              for (final exercise in list)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: ChoiceCard(
+                    color: AppColors.violetDeep,
+                    selected: exercise.id == timer.exercise?.id,
+                    onTap: () => Navigator.pop(context, exercise),
+                    leading: Icon(iconForExercise(exercise.id)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          exercise.name,
+                          style: const TextStyle(
+                            fontFamily: fontFamily,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Opacity(
+                          opacity: 0.72,
+                          child: Text(
+                            exercise.blurb,
+                            style: const TextStyle(
+                              fontFamily: fontFamily,
+                              fontSize: 13,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -125,8 +157,8 @@ class _PracticeScreenState extends State<PracticeScreen>
     if (!mounted) return;
     // The "push a little longer" nudge is for stopping short. Once today's
     // goal is covered, or the plan set this run's length, it would only nag.
-    final reachesGoal = streak.todaySeconds + timer.elapsed.inSeconds >=
-        streak.goalSeconds;
+    final reachesGoal =
+        streak.todaySeconds + timer.elapsed.inSeconds >= streak.goalSeconds;
     if (timer.target == null && !reachesGoal) {
       final confirmedStop = await _showStopNudge(context);
       if (confirmedStop != true) return;
@@ -175,7 +207,7 @@ class _PracticeScreenState extends State<PracticeScreen>
       if (timer.error != null) {
         messenger.showSnackBar(
           const SnackBar(
-            content: Text("Couldn't save this session — tap Save to retry."),
+            content: Text("Couldn't save this session\nTap Save to retry"),
           ),
         );
       }
@@ -256,9 +288,11 @@ class _PracticeScreenState extends State<PracticeScreen>
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - 16,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -274,57 +308,29 @@ class _PracticeScreenState extends State<PracticeScreen>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (timer.status == TimerStatus.idle) ...[
-                          const PlanCard(),
-                          const SizedBox(height: 16),
-                        ],
-                        if (exercise != null)
-                          _ExerciseCard(
-                            exercise: exercise,
-                            canChange: timer.status == TimerStatus.idle,
-                            onChange: _changeExercise,
-                          ),
-                        // The clock belongs to this group rather than floating
-                        // in the middle: with spaceBetween across three blocks a
-                        // 6.9" screen opened two ~460px voids, one above the
-                        // clock and one below it. Grouped, the page reads as
-                        // content at the top and the button anchored at the
-                        // bottom — one gap instead of two.
-                        const SizedBox(height: 40),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            timer.elapsed.clock,
+                        // The day reads first, as one big centred dial: how far
+                        // today is toward the goal, with the clock in its bowl.
+                        _DayArc(
+                          timer: timer,
+                          status: Text(
+                            switch (timer.status) {
+                              TimerStatus.idle => 'Ready when you are',
+                              TimerStatus.running => 'Keep going',
+                              // A planned run that ran its course is not the
+                              // same as giving up early, and must never be
+                              // teased for it: the app set that length itself.
+                              TimerStatus.review when timer.hitTarget =>
+                                "That's your time",
+                              TimerStatus.review =>
+                                timer.elapsed.inSeconds <= teaseUpToSeconds
+                                    ? 'Are you serious?'
+                                    : 'Nice, log it below',
+                            },
                             textAlign: TextAlign.center,
-                            style: theme.textTheme.displayLarge?.copyWith(
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
-                              fontWeight: FontWeight.w700,
-                              fontSize: 72,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: AppColors.textDim,
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          switch (timer.status) {
-                            TimerStatus.idle => 'Ready when you are',
-                            TimerStatus.running => 'Keep going',
-                            // A planned run that ran its course is not the same
-                            // as giving up early, and must never be teased for
-                            // it — the app set that length itself.
-                            TimerStatus.review when timer.hitTarget =>
-                              "That's your time",
-                            TimerStatus.review =>
-                              timer.elapsed.inSeconds <= teaseUpToSeconds
-                                ? 'Are you serious?'
-                                : 'Nice — log it below',
-                          },
-                          textAlign: TextAlign.center,
-                          // white60 on the violet gradient sat around 3:1 —
-                          // legible indoors, gone in sunlight.
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(color: Colors.white70),
                         ),
                         // A plan row arms the timer to stop by itself. Said
                         // out loud, or the stop comes as a surprise.
@@ -335,15 +341,30 @@ class _PracticeScreenState extends State<PracticeScreen>
                             canClear: timer.status == TimerStatus.idle,
                             onClear: () => timer.setTarget(null),
                           ),
+                        const SizedBox(height: 20),
+                        // The plan is hidden once the timer is running:
+                        // mid-session the only thing worth seeing is the
+                        // clock, and a checklist over it is the fiddling this
+                        // feature is meant to remove.
+                        if (timer.status == TimerStatus.idle) ...[
+                          const PlanCard(),
+                          const SizedBox(height: 12),
+                        ],
+                        if (exercise != null)
+                          _ExerciseCard(
+                            exercise: exercise,
+                            canChange: timer.status == TimerStatus.idle,
+                            onChange: _changeExercise,
+                          ),
                         // The click lives on the timer screen itself: it is
-                        // wanted at the moment you start playing, and a click
-                        // behind a push-route is a click that does not get
-                        // turned on. Hidden in review — that state is about
-                        // logging, and the keyboard needs the room.
+                        // wanted at the moment you start playing. Hidden in
+                        // review, which is about logging, and the keyboard
+                        // needs the room.
                         if (timer.status != TimerStatus.review) ...[
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 12),
                           const _MetronomeBar(),
                         ],
+                        const SizedBox(height: 20),
                       ],
                     ),
                     _Controls(
@@ -382,50 +403,134 @@ class _MetronomeBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final metronome = context.watch<MetronomeViewModel>();
     final theme = Theme.of(context);
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const MetronomeScreen()),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-          child: Row(
+    return GlassCard(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      radius: 24,
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const MetronomeScreen())),
+      child: Row(
+        children: [
+          Icon(
+            Icons.graphic_eq,
+            color: metronome.playing ? AppColors.magenta : AppColors.violet,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    '${metronome.bpm}',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.violet,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    'BPM',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: AppColors.textDim,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Slower',
+            icon: const Icon(Icons.remove),
+            onPressed: () => metronome.nudge(-5),
+          ),
+          IconButton(
+            tooltip: 'Faster',
+            icon: const Icon(Icons.add),
+            onPressed: () => metronome.nudge(5),
+          ),
+          const SizedBox(width: 2),
+          IconButton.filled(
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.violetDeep,
+              foregroundColor: Colors.white,
+              fixedSize: const Size(48, 48),
+            ),
+            tooltip: metronome.playing ? 'Stop the click' : 'Start the click',
+            icon: Icon(metronome.playing ? Icons.stop : Icons.play_arrow),
+            onPressed: metronome.toggle,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Today toward the daily goal, drawn as a gradient arc with the clock in its
+/// bowl and a strip of minute ticks under it. Counts the run on screen too, so
+/// the knob moves while you play.
+class _DayArc extends StatelessWidget {
+  const _DayArc({required this.timer, required this.status});
+
+  final TimerViewModel timer;
+  final Widget status;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final streak = context.watch<StreakViewModel>();
+    final live = timer.status == TimerStatus.idle ? 0 : timer.elapsed.inSeconds;
+    final seconds = streak.todaySeconds + live;
+    final goal = streak.goalSeconds;
+    final progress = goal <= 0 ? 1.0 : (seconds / goal).clamp(0.0, 1.0);
+    final ticks = streak.goalMinutes.clamp(12, 60);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ArcProgress(
+          progress: progress,
+          height: 196,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.graphic_eq,
-                color: metronome.playing ? AppColors.magenta : AppColors.violet,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
+              FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Text(
-                  '${metronome.bpm} BPM',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  timer.elapsed.clock,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: fontFamily,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                    fontWeight: FontWeight.w700,
+                    fontSize: 68,
+                    height: 1,
+                    letterSpacing: -2.5,
+                    color: Colors.white,
+                  ),
                 ),
               ),
-              IconButton(
-                tooltip: 'Slower',
-                icon: const Icon(Icons.remove),
-                onPressed: () => metronome.nudge(-5),
-              ),
-              IconButton(
-                tooltip: 'Faster',
-                icon: const Icon(Icons.add),
-                onPressed: () => metronome.nudge(5),
-              ),
-              const SizedBox(width: 4),
-              IconButton.filled(
-                tooltip: metronome.playing ? 'Stop the click' : 'Start the click',
-                icon: Icon(
-                  metronome.playing ? Icons.stop : Icons.play_arrow,
-                ),
-                onPressed: metronome.toggle,
-              ),
+              const SizedBox(height: 6),
+              status,
             ],
           ),
         ),
-      ),
+        const SizedBox(height: 4),
+        TickStrip(total: ticks, lit: (progress * ticks).round()),
+        const SizedBox(height: 8),
+        Text(
+          '${seconds ~/ 60} of ${streak.goalMinutes} min today',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: AppColors.textDim,
+            letterSpacing: 0.4,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -445,10 +550,9 @@ class _TargetLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context)
-        .textTheme
-        .bodyMedium
-        ?.copyWith(color: AppColors.violet);
+    final style = Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(color: AppColors.violet);
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Row(
@@ -478,11 +582,10 @@ Future<bool?> _showStopNudge(BuildContext context) {
   return showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: const Color(0xFF1B0F38),
       title: const Text('Stopping already?'),
       content: Text(
-        'Practice 10 more minutes and bank +$bonus Beats.\n'
-        'The gaps close faster when you push a little longer.',
+        'Practice 10 more minutes and bank +$bonus Beats\n'
+        'The gaps close faster when you push a little longer',
       ),
       actions: [
         FilledButton(
@@ -512,44 +615,54 @@ class _ExerciseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Row(
-          children: [
-            Icon(iconForExercise(exercise.id),
-                color: AppColors.violet, size: 30),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    exercise.name,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    exercise.blurb.isEmpty
-                        ? 'Your own exercise'
-                        : exercise.blurb,
-                    // Capped at two lines so a long blurb cannot grow the card
-                    // and crowd the Change button, and lifted off white60,
-                    // which on this gradient is about 3:1.
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: Colors.white70, height: 1.35),
-                  ),
-                  _BestTempo(exerciseId: exercise.id),
-                ],
-              ),
+    return GlassCard(
+      padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
+      radius: 24,
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: AppColors.violetDeep,
+              borderRadius: BorderRadius.circular(16),
             ),
-            if (canChange)
-              TextButton(onPressed: onChange, child: const Text('Change')),
-          ],
-        ),
+            child: Icon(
+              iconForExercise(exercise.id),
+              color: Colors.white,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  exercise.name,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  exercise.blurb.isEmpty ? 'Your own exercise' : exercise.blurb,
+                  // Capped at two lines so a long blurb cannot grow the card
+                  // and crowd the Change button.
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textDim,
+                    height: 1.35,
+                  ),
+                ),
+                _BestTempo(exerciseId: exercise.id),
+              ],
+            ),
+          ),
+          if (canChange)
+            TextButton(onPressed: onChange, child: const Text('Change')),
+        ],
       ),
     );
   }
@@ -607,10 +720,9 @@ class _BestTempoState extends State<_BestTempo> {
           const SizedBox(width: 6),
           Text(
             'Best $best BPM',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: AppColors.violet),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppColors.violet),
           ),
         ],
       ),
@@ -654,71 +766,86 @@ class _Controls extends StatelessWidget {
           label: const Text('Stop'),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(56),
-            backgroundColor: AppColors.gap,
+            backgroundColor: AppColors.coral,
             foregroundColor: Colors.white,
           ),
         );
       case TimerStatus.review:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: noteController,
-              enabled: !submitting,
-              maxLines: 2,
-              textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(
-                labelText: 'Note (optional)',
-                hintText: 'What did you work on?',
-              ),
-            ),
-            const SizedBox(height: 12),
-            // Optional, and empty by default. Most practice has no single
-            // number attached; where it does, that number is the one that
-            // shows the thing you could not play getting closer to playable.
-            TextField(
-              controller: tempoController,
-              enabled: !submitting,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
-              onChanged: (value) => timer.setTempo(int.tryParse(value.trim())),
-              decoration: const InputDecoration(
-                labelText: 'Tempo (optional)',
-                hintText: 'BPM you played it at',
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: submitting ? null : onDiscard,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                    ),
-                    child: const Text('Discard'),
-                  ),
+        return GlassCard(
+          radius: 28,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'LOG THIS SESSION',
+                style: TextStyle(
+                  fontFamily: fontFamily,
+                  fontSize: 12,
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.violet,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: submitting ? null : onSave,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                    ),
-                    child: submitting
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child:
-                                CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Save session'),
-                  ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: noteController,
+                enabled: !submitting,
+                maxLines: 2,
+                textInputAction: TextInputAction.done,
+                decoration: const InputDecoration(
+                  labelText: 'Note (optional)',
+                  hintText: 'What did you work on?',
                 ),
-              ],
-            ),
-          ],
+              ),
+              const SizedBox(height: 12),
+              // Optional, and empty by default. Most practice has no single
+              // number attached; where it does, that number is the one that
+              // shows the thing you could not play getting closer to playable.
+              TextField(
+                controller: tempoController,
+                enabled: !submitting,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                onChanged: (value) =>
+                    timer.setTempo(int.tryParse(value.trim())),
+                decoration: const InputDecoration(
+                  labelText: 'Tempo (optional)',
+                  hintText: 'BPM you played it at',
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: submitting ? null : onDiscard,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                      child: const Text('Discard'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: submitting ? null : onSave,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                      child: submitting
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Save session'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         );
     }
   }

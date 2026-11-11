@@ -73,7 +73,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     } catch (_) {
       messenger.showSnackBar(
         const SnackBar(
-          content: Text("Couldn't save your answers — tap to try again."),
+          content: Text("Couldn't save your answers, tap to try again"),
         ),
       );
     } finally {
@@ -113,10 +113,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                 FocusStep(onReady: _next),
                 YearsStep(
                   lead: _filter == InstrumentFilter.bass
-                      ? "Be precise — it's the diagnosis your roadmap is "
-                          'built from.'
-                      : "Roughly is fine — it tells us where you're starting "
-                          'from.',
+                      ? "Be precise, it's the diagnosis your roadmap is "
+                            'built from'
+                      : "Roughly is fine, it tells us where you're starting "
+                            'from',
                   // The goals are bass goals: the roadmap exists for bass
                   // only, so other instruments finish here.
                   buttonLabel: _filter == InstrumentFilter.bass

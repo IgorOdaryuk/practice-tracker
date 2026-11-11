@@ -34,7 +34,7 @@ class BackupViewModel extends ChangeNotifier {
         // up" here would be the one lie in this feature that costs the user
         // their history.
         return shared
-            ? 'Backup saved. Keep it somewhere that outlives this phone.'
+            ? 'Backup saved\nKeep it somewhere that outlives this phone'
             : null;
       });
 
@@ -54,10 +54,10 @@ class BackupViewModel extends ChangeNotifier {
 
   String _describe(BackupImportResult result) {
     if (result.imported == 0 && result.duplicates > 0) {
-      return 'Everything in that backup was already here — nothing to add.';
+      return 'Everything in that backup was already here, nothing to add';
     }
     if (result.imported == 0 && result.rejected == 0) {
-      return 'That backup had no sessions in it.';
+      return 'That backup had no sessions in it';
     }
     final parts = <String>[
       '${result.imported} '
@@ -65,7 +65,7 @@ class BackupViewModel extends ChangeNotifier {
       if (result.duplicates > 0) '${result.duplicates} already here',
       if (result.rejected > 0) '${result.rejected} unreadable and skipped',
     ];
-    return '${parts.join(', ')}.';
+    return parts.join(', ');
   }
 
   /// Runs [action], keeping the buttons inert meanwhile. A null return means
@@ -85,7 +85,7 @@ class BackupViewModel extends ChangeNotifier {
     } catch (error) {
       // Anything else is the file system or a native dialog refusing. The user
       // can't act on the detail, but they must not be left thinking it worked.
-      _message = "That didn't go through. Try again.";
+      _message = "That didn't go through\nTry again";
       _failed = true;
     } finally {
       _busy = false;
