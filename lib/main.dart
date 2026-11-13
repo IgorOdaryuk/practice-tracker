@@ -13,6 +13,7 @@ import 'data/database_service.dart';
 import 'data/metronome_engine.dart';
 import 'data/practice_repository.dart';
 import 'data/reminder_service.dart';
+import 'data/review_prompt.dart';
 import 'data/purchase_service.dart';
 import 'data/settings_service.dart';
 import 'theme/app_theme.dart';
@@ -134,6 +135,7 @@ class PracticeTrackerApp extends StatelessWidget {
             repository,
             settings: settings,
             signal: audio,
+            reviewPrompt: ReviewPrompt(),
           ),
         ),
         ChangeNotifierProvider(create: (_) => ReportViewModel(repository)),

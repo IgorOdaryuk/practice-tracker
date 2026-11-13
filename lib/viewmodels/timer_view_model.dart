@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../data/practice_repository.dart';
 import '../data/click_track.dart';
 import '../data/practice_signal.dart';
+import '../data/review_prompt.dart';
 import '../data/settings_service.dart';
 import '../models/exercise.dart';
 import '../models/practice_session.dart';
@@ -26,6 +27,7 @@ class TimerViewModel extends ChangeNotifier {
     this._repository, {
     this._settings,
     PracticeSignal? signal,
+    this._reviewPrompt,
     DateTime Function()? now,
   })  : _signalPlayer = signal,
         _now = now ?? DateTime.now {
@@ -35,6 +37,7 @@ class TimerViewModel extends ChangeNotifier {
   final PracticeRepository _repository;
   final SettingsService? _settings;
   final PracticeSignal? _signalPlayer;
+  final ReviewPrompt? _reviewPrompt;
   final DateTime Function() _now;
 
   Timer? _ticker;
@@ -202,6 +205,9 @@ class TimerViewModel extends ChangeNotifier {
         ),
       );
       await _clearDraft();
+      // Fire and forget: the rating sheet never holds up the report screen.
+      final reviewPrompt = _reviewPrompt;
+      if (reviewPrompt != null) unawaited(reviewPrompt.sessionSaved());
       // Intentionally NOT resetting here — the screen keeps the review state
       // until the post-session report is shown, then calls reset(). This avoids
       // the timer visibly snapping to 0:00 before the report appears.
