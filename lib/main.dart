@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'data/analytics.dart';
 import 'data/backup_service.dart';
 import 'data/backup_transport.dart';
 import 'data/database_service.dart';
@@ -69,6 +70,9 @@ void main() {
       ? StorePurchaseBackend()
       : UnsupportedPurchaseBackend();
 
+  Analytics.track('app_opened', {'cold': true});
+  WidgetsBinding.instance.addObserver(_ResumeTracker());
+
   runApp(
     PracticeTrackerApp(
       repository: repository,
@@ -76,6 +80,16 @@ void main() {
       purchases: purchases,
     ),
   );
+}
+
+/// Counts each return to the foreground as an app open.
+class _ResumeTracker with WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      Analytics.track('app_opened', {'cold': false});
+    }
+  }
 }
 
 class PracticeTrackerApp extends StatelessWidget {
@@ -230,7 +244,11 @@ class _Root extends StatelessWidget {
       if (access.loading) {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
-      return PaywallView(onTrialStarted: () {}, onNotNow: access.dismissOffer);
+      return TrackOnShow(
+        event: 'paywall_shown',
+        props: const {'reason': 'after_onboarding'},
+        child: PaywallView(onTrialStarted: () {}, onNotNow: access.dismissOffer),
+      );
     }
     return const HomeScreen();
   }

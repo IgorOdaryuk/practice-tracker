@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../data/analytics.dart';
 import '../data/purchase_service.dart';
 import '../data/settings_service.dart';
 
@@ -160,7 +161,7 @@ class AccessViewModel extends ChangeNotifier {
   /// is attached — the period is started locally instead. Without this the
   /// paywall is a dead end during development. Release builds always have real
   /// products, so this branch cannot let a shipped app give itself access.
-  Future<void> startTrial() => _run(() async {
+  Future<void> startTrial() => _run('trial', () async {
         if (kDebugMode && _products.isEmpty) {
           await _settings.rememberTrialStart(_now());
           _trialStartedAt = await _settings.trialStartedAt();
@@ -169,19 +170,22 @@ class AccessViewModel extends ChangeNotifier {
         await _backend.buy(Products.trial);
       });
 
-  Future<void> unlock() => _run(() => _backend.buy(Products.unlock));
+  Future<void> unlock() => _run('unlock', () => _backend.buy(Products.unlock));
 
-  Future<void> restore() => _run(_backend.restorePurchases);
+  Future<void> restore() => _run('restore', _backend.restorePurchases);
 
-  Future<void> _run(Future<void> Function() action) async {
+  Future<void> _run(String what, Future<void> Function() action) async {
     if (_busy) return;
     _busy = true;
     _error = null;
     notifyListeners();
+    Analytics.track(what == 'restore' ? 'purchase_restore_tapped' : 'purchase_started',
+        {'product': what, 'price': unlockPrice});
     try {
       await action();
     } catch (error) {
       _error = error;
+      Analytics.track('purchase_failed', {'product': what});
     } finally {
       _busy = false;
       notifyListeners();
@@ -200,6 +204,16 @@ class AccessViewModel extends ChangeNotifier {
 
   Future<void> _apply(List<PurchaseRecord> records) async {
     _restoreSeen?.addAll(records.map((r) => r.productId));
+    // Only purchases the user just made: the silent restore on every launch
+    // runs with _restoreSeen set and must not count as a sale.
+    if (_busy && _restoreSeen == null) {
+      for (final r in records) {
+        Analytics.track(
+          r.productId == Products.unlock ? 'purchase_completed' : 'trial_started',
+          {'product': r.productId, 'price': unlockPrice},
+        );
+      }
+    }
     for (final record in records) {
       if (record.productId == Products.unlock) {
         _unlocked = true;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../data/analytics.dart';
 import '../viewmodels/history_view_model.dart';
 import '../viewmodels/report_view_model.dart';
 import '../viewmodels/rewards_view_model.dart';
@@ -40,7 +41,20 @@ class _HomeScreenState extends State<HomeScreen> {
     const RewardsScreen(),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    Analytics.screen(_items[_index].$3);
+  }
+
   void _onSelect(int index) {
+    if (index != _index) {
+      Analytics.screen(_items[index].$3);
+      if ((index == 0 || index == 2) &&
+          !context.read<AccessViewModel>().hasAccess) {
+        Analytics.track('paywall_shown', {'reason': _items[index].$3.toLowerCase()});
+      }
+    }
     setState(() => _index = index);
     // Refresh the data a tab shows when it becomes visible.
     if (index == 2) {

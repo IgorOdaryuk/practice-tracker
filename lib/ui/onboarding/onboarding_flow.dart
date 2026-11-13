@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/analytics.dart';
 import '../../models/bass_roadmap.dart';
 import '../../models/instrument.dart';
 import '../../viewmodels/app_view_model.dart';
@@ -70,6 +71,12 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         goalId: goalId,
         dailyGoalSeconds: _dailyMinutes * 60,
       );
+      Analytics.track('onboarding_completed', {
+        'instrument': _filter.name,
+        'daily_minutes': _dailyMinutes,
+        'years': _years,
+        'goal': goalId,
+      });
     } catch (_) {
       messenger.showSnackBar(
         const SnackBar(
