@@ -61,12 +61,19 @@ class _InstrumentCard extends StatelessWidget {
     InstrumentFilter.bass => 'Dexterity, plucking, scales, arpeggios, groove',
     InstrumentFilter.drums =>
       'Singles, doubles, paradiddles, groove, independence',
+    InstrumentFilter.piano =>
+      'Scales, arpeggios, finger technique, pieces, sight-reading',
+    InstrumentFilter.vocals => 'Vocal warm-ups, breathing, scales, songs',
+    InstrumentFilter.other => 'Violin, sax, cello, flute or anything else',
   };
 
   Color get _color => switch (filter) {
     InstrumentFilter.guitar => AppColors.sun,
     InstrumentFilter.bass => AppColors.violetDeep,
     InstrumentFilter.drums => AppColors.sky,
+    InstrumentFilter.piano => AppColors.mint,
+    InstrumentFilter.vocals => AppColors.pink,
+    InstrumentFilter.other => AppColors.coral,
   };
 
   @override

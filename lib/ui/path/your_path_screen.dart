@@ -21,13 +21,16 @@ class YourPathScreen extends StatelessWidget {
     final app = context.watch<AppViewModel>();
     final goal = app.goalId == null ? null : goalById(app.goalId!);
 
-    // The roadmap is written for bass only. Guitar and drums get an honest
-    // placeholder instead of a bass syllabus they would be paying for.
+    // The roadmap is written for bass only. Every other instrument gets an
+    // honest placeholder instead of a bass syllabus it would be paying for.
     final body = switch (app.filter) {
       InstrumentFilter.bass =>
         goal == null ? const _NoGoal() : _Roadmap(goal: goal, years: app.years),
       InstrumentFilter.guitar => const _ComingSoon(noun: 'guitar'),
       InstrumentFilter.drums => const _ComingSoon(noun: 'drum'),
+      InstrumentFilter.piano => const _ComingSoon(noun: 'piano'),
+      InstrumentFilter.vocals => const _ComingSoon(noun: 'vocals'),
+      InstrumentFilter.other => const _ComingSoon(noun: 'your instrument'),
     };
     return Scaffold(
       appBar: AppBar(title: const Text('Your path')),
@@ -272,7 +275,7 @@ class WatchButton extends StatelessWidget {
 class _ComingSoon extends StatelessWidget {
   const _ComingSoon({required this.noun});
 
-  /// "guitar" / "drum", as in "a drum roadmap".
+  /// "guitar" / "drum" / "your instrument", as in "For drum, the timer...".
   final String noun;
 
   @override

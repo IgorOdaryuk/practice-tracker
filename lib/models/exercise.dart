@@ -118,6 +118,96 @@ const List<Exercise> kExercises = [
     instrument: Instrument.drums,
     blurb: 'Hands keep the pattern while feet do their own',
   ),
+
+  // --- Piano ---
+  Exercise(
+    id: 'piano_scales',
+    name: 'Scales',
+    instrument: Instrument.piano,
+    blurb: 'Major and minor, hands separate then together',
+  ),
+  Exercise(
+    id: 'piano_arps',
+    name: 'Arpeggios',
+    instrument: Instrument.piano,
+    blurb: 'Broken chords for a smooth, even thumb crossing',
+  ),
+  Exercise(
+    id: 'piano_fingers',
+    name: 'Finger Technique',
+    instrument: Instrument.piano,
+    blurb: 'Five-finger patterns for strength and independence',
+  ),
+  Exercise(
+    id: 'piano_pieces',
+    name: 'Pieces',
+    instrument: Instrument.piano,
+    blurb: 'Your repertoire, slow sections first',
+  ),
+  Exercise(
+    id: 'piano_reading',
+    name: 'Sight-reading',
+    instrument: Instrument.piano,
+    blurb: 'Something new each day, keep going through mistakes',
+  ),
+
+  // --- Vocals ---
+  Exercise(
+    id: 'vocals_warmup',
+    name: 'Vocal warm-up',
+    instrument: Instrument.vocals,
+    blurb: 'Lip trills and hums to wake up gently',
+  ),
+  Exercise(
+    id: 'vocals_breathing',
+    name: 'Breathing',
+    instrument: Instrument.vocals,
+    blurb: 'Low, steady breath and long even exhales',
+  ),
+  Exercise(
+    id: 'vocals_scales',
+    name: 'Scales',
+    instrument: Instrument.vocals,
+    blurb: 'Up and down the range, in tune and relaxed',
+  ),
+  Exercise(
+    id: 'vocals_songs',
+    name: 'Songs',
+    instrument: Instrument.vocals,
+    blurb: 'Your repertoire, phrase by phrase',
+  ),
+
+  // --- Other instrument ---
+  Exercise(
+    id: 'other_warmup',
+    name: 'Warm-up',
+    instrument: Instrument.other,
+    blurb: 'Long tones or open strings to settle in',
+  ),
+  Exercise(
+    id: 'other_scales',
+    name: 'Scales',
+    instrument: Instrument.other,
+    blurb: 'Major and minor, the building blocks',
+  ),
+  Exercise(
+    id: 'other_technique',
+    name: 'Technique',
+    instrument: Instrument.other,
+    blurb: 'The hard part of your instrument, slowly and cleanly',
+  ),
+  Exercise(
+    id: 'other_pieces',
+    name: 'Pieces',
+    instrument: Instrument.other,
+    blurb: 'Your repertoire, slow sections first',
+  ),
+  Exercise(
+    id: 'other_reading',
+    name: 'Sight-reading',
+    instrument: Instrument.other,
+    blurb: 'Something new each day, keep going through mistakes',
+  ),
 ];
 
 /// Marks an exercise the user wrote themselves.

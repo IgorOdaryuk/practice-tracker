@@ -19,6 +19,20 @@ IconData iconForExercise(String exerciseId) => switch (exerciseId) {
   'drums_paradiddle' => Icons.shuffle,
   'drums_groove' => Icons.av_timer,
   'drums_independence' => Icons.call_split,
+  'piano_scales' => Icons.stairs,
+  'piano_arps' => Icons.auto_awesome,
+  'piano_fingers' => Icons.back_hand,
+  'piano_pieces' => Icons.queue_music,
+  'piano_reading' => Icons.menu_book,
+  'vocals_warmup' => Icons.graphic_eq,
+  'vocals_breathing' => Icons.air,
+  'vocals_scales' => Icons.stairs,
+  'vocals_songs' => Icons.queue_music,
+  'other_warmup' => Icons.av_timer,
+  'other_scales' => Icons.stairs,
+  'other_technique' => Icons.touch_app,
+  'other_pieces' => Icons.queue_music,
+  'other_reading' => Icons.menu_book,
   _ => Icons.music_note,
 };
 
@@ -26,10 +40,10 @@ IconData iconForInstrument(Instrument instrument) => switch (instrument) {
   Instrument.guitar => Icons.music_note,
   Instrument.bass => Icons.audiotrack,
   Instrument.drums => Icons.album,
+  Instrument.piano => Icons.piano,
+  Instrument.vocals => Icons.mic,
+  Instrument.other => Icons.library_music,
 };
 
-IconData iconForFilter(InstrumentFilter filter) => switch (filter) {
-  InstrumentFilter.guitar => Icons.music_note,
-  InstrumentFilter.bass => Icons.audiotrack,
-  InstrumentFilter.drums => Icons.album,
-};
+IconData iconForFilter(InstrumentFilter filter) =>
+    iconForInstrument(filter.instrument);

@@ -193,4 +193,63 @@ void main() {
     expect(find.text('The roadmap is written for bass'), findsOneWidget);
     expect(find.text('Fretting-hand basics'), findsNothing);
   });
+
+  testWidgets('the instrument picker offers six instruments', (tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await passSplash(tester);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+
+    for (final label in [
+      'Guitar',
+      'Bass',
+      'Drums',
+      'Piano',
+      'Vocals',
+      'Other instrument',
+    ]) {
+      expect(find.text(label, skipOffstage: false), findsOneWidget,
+          reason: label);
+    }
+    expect(
+      find.text('Violin, sax, cello, flute or anything else',
+          skipOffstage: false),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('other instrument finishes onboarding with no bass roadmap',
+      (tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await passSplash(tester);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Other instrument'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Other instrument'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('20'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("I'm in a quiet place and ready to begin"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("I'm ready"));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Start practicing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Improve timing / groove'), findsNothing);
+    expect(find.text('Ready when you are'), findsOneWidget);
+
+    await tester.tap(find.text('Path'));
+    await tester.pumpAndSettle();
+    expect(find.text('The roadmap is written for bass'), findsOneWidget);
+  });
 }

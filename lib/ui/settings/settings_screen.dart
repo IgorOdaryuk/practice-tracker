@@ -177,11 +177,7 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
   /// Defaults to whatever the user said they play, so the common case is one
   /// field and one button.
   Instrument _defaultInstrument(BuildContext context) {
-    return switch (context.read<AppViewModel>().filter) {
-      InstrumentFilter.guitar => Instrument.guitar,
-      InstrumentFilter.bass => Instrument.bass,
-      InstrumentFilter.drums => Instrument.drums,
-    };
+    return context.read<AppViewModel>().filter.instrument;
   }
 
   Future<void> _add() async {
@@ -253,23 +249,27 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
           ),
         ),
         const SizedBox(height: 8),
-        Row(
+        // Six instruments do not fit one row on a phone, so the chips wrap
+        // and the button sits on its own line underneath.
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
           children: [
             for (final option in Instrument.values)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text(option.label),
-                  selected: instrument == option,
-                  onSelected: (_) => setState(() => _instrument = option),
-                ),
+              ChoiceChip(
+                label: Text(option.label),
+                selected: instrument == option,
+                onSelected: (_) => setState(() => _instrument = option),
               ),
-            const Spacer(),
-            FilledButton(
-              onPressed: _saving ? null : _add,
-              child: const Text('Add'),
-            ),
           ],
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton(
+            onPressed: _saving ? null : _add,
+            child: const Text('Add'),
+          ),
         ),
         if (_problem != null)
           Padding(
