@@ -56,9 +56,9 @@ class PaywallView extends StatelessWidget {
                   Text(
                     isIntro
                         ? 'Everything is open for ${Products.trialLength.inDays} '
-                              'days\nNothing to pay today and nothing is added '
-                              'to your Apple ID\nAfter that, a one-time unlock '
-                              'keeps the reports'
+                              'days, free\nNot a subscription, so it never shows '
+                              'under Subscriptions\nAfter that, a one-time '
+                              'unlock keeps the reports'
                         : 'The free period is over\nEverything you logged is '
                               'still here\nUnlock to see it again',
                     style: theme.textTheme.bodyLarge?.copyWith(
