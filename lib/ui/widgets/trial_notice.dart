@@ -27,8 +27,8 @@ class TrialNotice extends StatelessWidget {
           Expanded(
             child: Text(
               lastDay
-                  ? 'Last day of full access'
-                  : '$days days of full access left',
+                  ? 'Last day of full access, nothing charged'
+                  : '$days days of full access left, nothing charged',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: color,
                 fontWeight: FontWeight.w600,

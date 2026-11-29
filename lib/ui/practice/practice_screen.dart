@@ -11,6 +11,7 @@ import '../../viewmodels/reminder_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
 import '../../viewmodels/rewards_view_model.dart';
+import '../widgets/trial_notice.dart';
 import '../../viewmodels/metronome_view_model.dart';
 import '../../viewmodels/timer_view_model.dart';
 import '../../viewmodels/plan_view_model.dart';
@@ -308,6 +309,10 @@ class _PracticeScreenState extends State<PracticeScreen>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // The free period, on the first screen: after "Start my
+                        // 7 days" a tester went looking for it in her Apple
+                        // subscriptions and found nothing.
+                        const TrialNotice(),
                         // The day reads first, as one big centred dial: how far
                         // today is toward the goal, with the clock in its bowl.
                         _DayArc(
