@@ -15,8 +15,9 @@ class TrialNotice extends StatelessWidget {
     // Without a store (desktop, dev builds) nothing ever locks, so there is
     // nothing to count down to.
     if (!access.hasStore || !access.trialActive) return const SizedBox.shrink();
-    final days = access.trialDaysLeft;
-    final lastDay = days <= 1;
+    final left = access.trialTimeLeft;
+    final lastDay = left < const Duration(days: 1);
+    final text = '${_short(left)} of free access left. Nothing is charged unless you tap Unlock.';
     final color = lastDay ? AppColors.gap : AppColors.violet;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -26,9 +27,7 @@ class TrialNotice extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              lastDay
-                  ? 'Last day of full access, nothing charged'
-                  : '$days days of full access left, nothing charged',
+              text,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: color,
                 fontWeight: FontWeight.w600,
@@ -39,4 +38,17 @@ class TrialNotice extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "6 days 14 h" while a day or more is left, "9 h 20 min" in the last day.
+String _short(Duration d) {
+  final days = d.inDays;
+  final hours = d.inHours % 24;
+  final minutes = d.inMinutes % 60;
+  if (days >= 1) {
+    final dayText = days == 1 ? '1 day' : '$days days';
+    return hours == 0 ? dayText : '$dayText $hours h';
+  }
+  if (d.inHours >= 1) return '${d.inHours} h $minutes min';
+  return '${d.inMinutes < 1 ? 1 : d.inMinutes} min';
 }

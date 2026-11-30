@@ -86,6 +86,16 @@ class AccessViewModel extends ChangeNotifier {
     return left.inDays + (left.inHours % 24 > 0 ? 1 : 0);
   }
 
+  /// Exact time left in the free period, for the notice that shows hours.
+  Duration get trialTimeLeft {
+    final startedAt = _trialStartedAt;
+    if (startedAt == null) return Duration.zero;
+    var left = Products.trialLength - _clock().difference(startedAt);
+    if (left.isNegative) return Duration.zero;
+    if (left > Products.trialLength) left = Products.trialLength;
+    return left;
+  }
+
   bool get trialActive => !_unlocked && trialStarted && trialDaysLeft > 0;
 
   /// False on platforms with nothing to sell — the desktop dev build.
