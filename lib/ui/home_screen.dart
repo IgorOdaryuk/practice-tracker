@@ -52,7 +52,9 @@ class _HomeScreenState extends State<HomeScreen> {
       Analytics.screen(_items[index].$3);
       if ((index == 0 || index == 2) &&
           !context.read<AccessViewModel>().hasAccess) {
-        Analytics.track('paywall_shown', {'reason': _items[index].$3.toLowerCase()});
+        Analytics.track('paywall_shown', {
+          'reason': _items[index].$3.toLowerCase(),
+        });
       }
     }
     setState(() => _index = index);

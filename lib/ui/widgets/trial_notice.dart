@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../theme/app_theme.dart';
 import '../../viewmodels/access_view_model.dart';
+import '../paywall/pro_sheet.dart';
 
 /// "5 days of full access left" on the screens the trial unlocks, so the
 /// paywall never arrives unannounced. Renders nothing outside the trial.
@@ -17,24 +18,37 @@ class TrialNotice extends StatelessWidget {
     if (!access.hasStore || !access.trialActive) return const SizedBox.shrink();
     final left = access.trialTimeLeft;
     final lastDay = left < const Duration(days: 1);
-    final text = '${_short(left)} of free access left. Nothing is charged unless you tap Unlock.';
+    final text =
+        '${_short(left)} of free access left. Nothing is charged unless you tap Unlock.';
     final color = lastDay ? AppColors.gap : AppColors.violet;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
-        children: [
-          Icon(Icons.lock_clock_outlined, size: 16, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w600,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => showProSheet(context),
+        child: Row(
+          children: [
+            Icon(Icons.lock_clock_outlined, size: 16, color: color),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            Text(
+              'Pro ›',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

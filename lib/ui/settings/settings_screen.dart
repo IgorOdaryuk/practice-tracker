@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import '../../data/settings_service.dart';
 import '../../theme/app_theme.dart';
 import '../../models/instrument.dart';
+import '../../viewmodels/access_view_model.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../../viewmodels/exercises_view_model.dart';
 import '../../viewmodels/reminder_view_model.dart';
 import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
 import '../backup/backup_screen.dart';
+import '../paywall/pro_sheet.dart';
 import '../widgets/gradient_background.dart';
 import '../widgets/design_kit.dart';
 import '../widgets/legal_links.dart';
@@ -32,6 +34,8 @@ class SettingsScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
             children: const [
+              _ProCard(),
+              SizedBox(height: 12),
               _ReminderCard(),
               SizedBox(height: 12),
               _DailyGoalCard(),
@@ -288,6 +292,36 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
             ),
           ),
+      ],
+    );
+  }
+}
+
+class _ProCard extends StatelessWidget {
+  const _ProCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final access = context.watch<AccessViewModel>();
+    if (!access.hasStore) return const SizedBox.shrink();
+    final price = access.unlockPrice;
+    return _Card(
+      icon: Icons.workspace_premium_outlined,
+      color: AppColors.lime,
+      title: access.unlocked ? 'Pro' : 'Unlock Pro',
+      body: access.unlocked
+          ? 'Unlocked, yours for good\nWeekly report, month calendar, streak, full history'
+          : 'Weekly report, month calendar, streak and the full session history\n'
+                'One payment${price == null ? '' : ' of $price'}, no subscription, '
+                'you can buy it any time, also during the free days',
+      children: [
+        OutlinedButton(
+          onPressed: () => showProSheet(context),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+          ),
+          child: Text(access.unlocked ? 'What Pro includes' : 'See Pro'),
+        ),
       ],
     );
   }
