@@ -158,55 +158,60 @@ class _GoalProgress extends StatelessWidget {
     );
   }
 
-  Future<void> _editGoal(BuildContext context, StreakViewModel streak) async {
-    const presets = SettingsService.dailyGoalChoicesMinutes;
-    final plan = context.read<PlanViewModel>();
-    final chosen = await showModalBottomSheet<int>(
-      context: context,
-      builder: (context) {
-        return SizedBox(
-          width: double.infinity,
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Daily goal',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'How long you aim to practice each day',
-                    style: TextStyle(color: Colors.white60),
-                  ),
-                  const SizedBox(height: 20),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      for (final min in presets)
-                        ChoiceChip(
-                          label: Text('$min min'),
-                          selected: streak.goalMinutes == min,
-                          onSelected: (_) => Navigator.pop(context, min),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+  Future<void> _editGoal(BuildContext context, StreakViewModel streak) =>
+      editDailyGoal(context, streak);
+}
+
+/// The daily-goal sheet, shared by the Report card and the Practice screen so
+/// the goal can be set where you practice.
+Future<void> editDailyGoal(BuildContext context, StreakViewModel streak) async {
+  const presets = SettingsService.dailyGoalChoicesMinutes;
+  final plan = context.read<PlanViewModel>();
+  final chosen = await showModalBottomSheet<int>(
+    context: context,
+    builder: (context) {
+      return SizedBox(
+        width: double.infinity,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Daily goal',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'How long you aim to practice each day',
+                  style: TextStyle(color: Colors.white60),
+                ),
+                const SizedBox(height: 20),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (final min in presets)
+                      ChoiceChip(
+                        label: Text('$min min'),
+                        selected: streak.goalMinutes == min,
+                        onSelected: (_) => Navigator.pop(context, min),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
-        );
-      },
-    );
-    if (chosen == null) return;
-    await streak.setGoalMinutes(chosen);
-    // Today's plan is budgeted against the same number.
-    await plan.refresh();
-  }
+        ),
+      );
+    },
+  );
+  if (chosen == null) return;
+  await streak.setGoalMinutes(chosen);
+  // Today's plan is budgeted against the same number.
+  await plan.refresh();
 }

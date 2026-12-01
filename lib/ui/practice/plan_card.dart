@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'practice_screen.dart' show BestTempo;
+
 import '../../models/day_plan.dart';
 import '../../models/exercise.dart';
 import '../../theme/app_theme.dart';
@@ -18,7 +20,10 @@ import '../widgets/exercise_visuals.dart';
 /// not got time for — which is the one thing a guitarist said would have kept
 /// him from giving up on his own lists.
 class PlanCard extends StatelessWidget {
-  const PlanCard({super.key});
+  const PlanCard({super.key, this.onChange});
+
+  /// Opens the exercise picker; shown as Change inside the open plan line.
+  final VoidCallback? onChange;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +73,7 @@ class PlanCard extends StatelessWidget {
             )
           else
             for (var i = 0; i < plan.plan.items.length; i++)
-              _PlanRow(item: plan.plan.items[i], index: i),
+              _PlanRow(item: plan.plan.items[i], index: i, onChange: onChange),
           const SizedBox(height: 6),
           Align(
             alignment: Alignment.centerLeft,
@@ -115,69 +120,129 @@ class PlanCard extends StatelessWidget {
 }
 
 class _PlanRow extends StatelessWidget {
-  const _PlanRow({required this.item, required this.index});
+  const _PlanRow({required this.item, required this.index, this.onChange});
 
   final PlanItem item;
   final int index;
+  final VoidCallback? onChange;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final plan = context.watch<PlanViewModel>();
     final done = plan.isDone(item);
-    final name = exerciseById(item.exerciseId)?.name ?? item.exerciseId;
+    final exercise = exerciseById(item.exerciseId);
+    final name = exercise?.name ?? item.exerciseId;
+    // The picked line is the one on the timer: outlined and opened so it is
+    // plain which exercise Start will run.
+    final picked =
+        context.watch<TimerViewModel>().exercise?.id == item.exerciseId;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      // Selects the exercise on the timer below; starting is still a deliberate
-      // press, never something the plan does on your behalf.
-      onTap: () {
-        final exercise = exerciseById(item.exerciseId);
-        if (exercise == null) return;
-        final timer = context.read<TimerViewModel>();
-        timer.selectExercise(exercise);
-        // Arm the run for what is left of this line, so it ends itself and
-        // says so. Starting is still a deliberate press.
-        final left = item.minutes - plan.doneMinutesFor(item);
-        timer.setTarget(left > 0 ? Duration(minutes: left) : null);
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            Icon(
-              done ? Icons.check_circle : Icons.radio_button_unchecked,
-              size: 18,
-              color: done ? AppColors.violet : Colors.white24,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: done ? Colors.white54 : Colors.white,
-                  decoration: done ? TextDecoration.lineThrough : null,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      margin: const EdgeInsets.symmetric(vertical: 2),
+      decoration: BoxDecoration(
+        color: picked ? AppColors.violet.withValues(alpha: 0.12) : null,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: picked ? AppColors.violet : Colors.transparent,
+          width: 1.4,
+        ),
+      ),
+      padding: picked
+          ? const EdgeInsets.symmetric(horizontal: 8)
+          : EdgeInsets.zero,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        // Selects the exercise on the timer below; starting is still a deliberate
+        // press, never something the plan does on your behalf.
+        onTap: () {
+          final exercise = exerciseById(item.exerciseId);
+          if (exercise == null) return;
+          final timer = context.read<TimerViewModel>();
+          timer.selectExercise(exercise);
+          // Arm the run for what is left of this line, so it ends itself and
+          // says so. Starting is still a deliberate press.
+          final left = item.minutes - plan.doneMinutesFor(item);
+          timer.setTarget(left > 0 ? Duration(minutes: left) : null);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    done ? Icons.check_circle : Icons.radio_button_unchecked,
+                    size: 18,
+                    color: done ? AppColors.violet : Colors.white24,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: done ? Colors.white54 : Colors.white,
+                        decoration: done ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${plan.doneMinutesFor(item)}/${item.minutes} min',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: done ? AppColors.violet : Colors.white60,
+                    ),
+                  ),
+                  // Trailing edge flush with the "N min free" label above it.
+                  IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 36,
+                    ),
+                    alignment: Alignment.centerRight,
+                    icon: const Icon(Icons.close, size: 16),
+                    tooltip: 'Remove from plan',
+                    onPressed: () =>
+                        context.read<PlanViewModel>().removeAt(index),
+                  ),
+                ],
+              ),
+              if (picked && exercise != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 0, 0, 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (exercise.blurb.isNotEmpty)
+                              Text(
+                                exercise.blurb,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.textDim,
+                                  height: 1.35,
+                                ),
+                              ),
+                            BestTempo(exerciseId: exercise.id),
+                          ],
+                        ),
+                      ),
+                      if (onChange != null)
+                        TextButton(
+                          onPressed: onChange,
+                          child: const Text('Change'),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-            Text(
-              '${plan.doneMinutesFor(item)}/${item.minutes} min',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: done ? AppColors.violet : Colors.white60,
-              ),
-            ),
-            // Trailing edge flush with the "N min free" label above it.
-            IconButton(
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              alignment: Alignment.centerRight,
-              icon: const Icon(Icons.close, size: 16),
-              tooltip: 'Remove from plan',
-              onPressed: () => context.read<PlanViewModel>().removeAt(index),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

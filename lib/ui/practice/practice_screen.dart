@@ -17,6 +17,7 @@ import '../../viewmodels/timer_view_model.dart';
 import '../../viewmodels/plan_view_model.dart';
 import '../metronome/metronome_screen.dart';
 import '../report/session_report_screen.dart';
+import '../report/streak_card.dart';
 import '../settings/settings_screen.dart';
 import '../widgets/beats_pill.dart';
 import '../widgets/exercise_visuals.dart';
@@ -352,10 +353,18 @@ class _PracticeScreenState extends State<PracticeScreen>
                         // clock, and a checklist over it is the fiddling this
                         // feature is meant to remove.
                         if (timer.status == TimerStatus.idle) ...[
-                          const PlanCard(),
+                          PlanCard(onChange: _changeExercise),
                           const SizedBox(height: 12),
                         ],
-                        if (exercise != null)
+                        // A plan line that is picked opens its own details
+                        // (what it trains, best tempo, Change) inside the
+                        // plan, so the separate card only shows for an
+                        // exercise that is not in today's plan.
+                        if (exercise != null &&
+                            !(timer.status == TimerStatus.idle &&
+                                context.watch<PlanViewModel>().plan.items.any(
+                                  (i) => i.exerciseId == exercise.id,
+                                )))
                           _ExerciseCard(
                             exercise: exercise,
                             canChange: timer.status == TimerStatus.idle,
@@ -527,12 +536,27 @@ class _DayArc extends StatelessWidget {
         const SizedBox(height: 4),
         TickStrip(total: ticks, lit: (progress * ticks).round()),
         const SizedBox(height: 8),
-        Text(
-          '${seconds ~/ 60} of ${streak.goalMinutes} min today',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: AppColors.textDim,
-            letterSpacing: 0.4,
+        // Tap to set the daily goal here: it used to live only in Report.
+        InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => editDailyGoal(context, streak),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '${seconds ~/ 60} of ${streak.goalMinutes} min today',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textDim,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Icon(Icons.tune, size: 14, color: AppColors.violet),
+              ],
+            ),
           ),
         ),
       ],
@@ -661,7 +685,7 @@ class _ExerciseCard extends StatelessWidget {
                     height: 1.35,
                   ),
                 ),
-                _BestTempo(exerciseId: exercise.id),
+                BestTempo(exerciseId: exercise.id),
               ],
             ),
           ),
@@ -677,16 +701,16 @@ class _ExerciseCard extends StatelessWidget {
 ///
 /// Shown only once there is one: an empty "best: —" on every card would be
 /// noise for the majority of practice, which has no tempo attached at all.
-class _BestTempo extends StatefulWidget {
-  const _BestTempo({required this.exerciseId});
+class BestTempo extends StatefulWidget {
+  const BestTempo({super.key, required this.exerciseId});
 
   final String exerciseId;
 
   @override
-  State<_BestTempo> createState() => _BestTempoState();
+  State<BestTempo> createState() => _BestTempoState();
 }
 
-class _BestTempoState extends State<_BestTempo> {
+class _BestTempoState extends State<BestTempo> {
   int? _best;
 
   @override
@@ -696,7 +720,7 @@ class _BestTempoState extends State<_BestTempo> {
   }
 
   @override
-  void didUpdateWidget(_BestTempo old) {
+  void didUpdateWidget(BestTempo old) {
     super.didUpdateWidget(old);
     // The card is reused when the exercise changes, so the number has to
     // follow it rather than sticking to whatever loaded first.
@@ -761,7 +785,13 @@ class _Controls extends StatelessWidget {
         return FilledButton.icon(
           onPressed: timer.exercise == null ? null : timer.start,
           icon: const Icon(Icons.play_arrow),
-          label: const Text('Start'),
+          label: Text(
+            timer.exercise == null
+                ? 'Start'
+                : 'Start · ${timer.exercise!.name}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
         );
       case TimerStatus.running:
