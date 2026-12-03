@@ -254,8 +254,8 @@ class _AddToPlanSheet extends StatefulWidget {
 
   final List<Exercise> exercises;
 
-  /// The exercise already on the timer: the likeliest pick, so the sheet opens
-  /// ready to add rather than with a disabled button.
+  /// The exercise already on the timer. Not ticked in advance: several can be
+  /// picked at once, and a tick nobody made would be added along with them.
   final String? initialExerciseId;
 
   @override
@@ -263,8 +263,25 @@ class _AddToPlanSheet extends StatefulWidget {
 }
 
 class _AddToPlanSheetState extends State<_AddToPlanSheet> {
-  late String? _exerciseId = widget.initialExerciseId;
+  /// In the order they were tapped, which is the order they join the plan.
+  final List<String> _picked = [];
   int _minutes = 5;
+
+  static const _lengths = [5, 10, 15, 20, 30, 45];
+
+  /// Ticks or unticks one. Every picked exercise gets the same length, so the
+  /// length shrinks to what still fits, and a pick that fits at no length is
+  /// not taken.
+  void _toggle(String id, int left) {
+    setState(() {
+      if (_picked.remove(id)) return;
+      final count = _picked.length + 1;
+      final fits = _lengths.where((m) => m * count <= left).toList();
+      if (fits.isEmpty) return;
+      _picked.add(id);
+      if (!fits.contains(_minutes)) _minutes = fits.last;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -273,10 +290,12 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
     final left = plan.remainingMinutes;
     // Only offer lengths that actually fit; a choice that is refused when you
     // press it should not have been offered.
-    final choices = [5, 10, 15, 20, 30, 45].where((m) => m <= left).toList();
-    final selected = widget.exercises.any((e) => e.id == _exerciseId)
-        ? _exerciseId
-        : null;
+    final picked = [
+      for (final id in _picked)
+        if (widget.exercises.any((e) => e.id == id)) id,
+    ];
+    final count = picked.isEmpty ? 1 : picked.length;
+    final choices = _lengths.where((m) => m * count <= left).toList();
 
     return SafeArea(
       child: Padding(
@@ -288,7 +307,9 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
             const Headline('Add to today', size: 30),
             const SizedBox(height: 4),
             Text(
-              '$left min left of your ${plan.budgetMinutes}',
+              picked.length > 1
+                  ? '${picked.length} picked, ${picked.length * _minutes} of $left min left'
+                  : '$left min left of your ${plan.budgetMinutes}\nPick one or several',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: AppColors.textDim,
               ),
@@ -303,14 +324,13 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Semantics(
-                        selected: exercise.id == selected,
+                        selected: picked.contains(exercise.id),
                         child: ChoiceCard(
                           color: AppColors.violetDeep,
-                          selected: exercise.id == selected,
+                          selected: picked.contains(exercise.id),
                           padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
                           leading: Icon(iconForExercise(exercise.id)),
-                          onTap: () =>
-                              setState(() => _exerciseId = exercise.id),
+                          onTap: () => _toggle(exercise.id, left),
                           child: Text(
                             exercise.name,
                             style: const TextStyle(
@@ -342,20 +362,24 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
             ),
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: selected == null || !choices.contains(_minutes)
+              onPressed: picked.isEmpty || !choices.contains(_minutes)
                   ? null
                   : () async {
                       final navigator = Navigator.of(context);
-                      await context.read<PlanViewModel>().add(
-                        selected,
-                        _minutes,
-                      );
+                      final model = context.read<PlanViewModel>();
+                      for (final id in picked) {
+                        await model.add(id, _minutes);
+                      }
                       navigator.pop();
                     },
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(50),
               ),
-              child: const Text('Add to plan'),
+              child: Text(
+                picked.length > 1
+                    ? 'Add ${picked.length} to plan'
+                    : 'Add to plan',
+              ),
             ),
           ],
         ),
