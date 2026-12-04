@@ -218,10 +218,10 @@ bool isCustomExercise(String id) => id.startsWith(kCustomExercisePrefix);
 /// The stored shape of a user's exercise, shared by preferences and backups so
 /// the two can never drift apart.
 Map<String, Object?> writeCustomExercise(Exercise exercise) => {
-      'id': exercise.id,
-      'name': exercise.name,
-      'instrument': exercise.instrument.name,
-    };
+  'id': exercise.id,
+  'name': exercise.name,
+  'instrument': exercise.instrument.name,
+};
 
 /// Reads one back, or null if it is not a usable exercise.
 ///

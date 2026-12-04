@@ -57,11 +57,17 @@ class SqflitePracticeRepository implements PracticeRepository {
   Future<PracticeSession> addSession(PracticeSession session) async {
     if (session.exerciseId.isEmpty) {
       throw ArgumentError.value(
-          session.exerciseId, 'exerciseId', 'must not be empty');
+        session.exerciseId,
+        'exerciseId',
+        'must not be empty',
+      );
     }
     if (session.durationSeconds < 0) {
       throw ArgumentError.value(
-          session.durationSeconds, 'durationSeconds', 'must not be negative');
+        session.durationSeconds,
+        'durationSeconds',
+        'must not be negative',
+      );
     }
     final db = await _db.database;
     final id = await db.insert(DatabaseService.sessionsTable, session.toMap());
@@ -75,11 +81,17 @@ class SqflitePracticeRepository implements PracticeRepository {
     }
     if (session.exerciseId.isEmpty) {
       throw ArgumentError.value(
-          session.exerciseId, 'exerciseId', 'must not be empty');
+        session.exerciseId,
+        'exerciseId',
+        'must not be empty',
+      );
     }
     if (session.durationSeconds < 0) {
       throw ArgumentError.value(
-          session.durationSeconds, 'durationSeconds', 'must not be negative');
+        session.durationSeconds,
+        'durationSeconds',
+        'must not be negative',
+      );
     }
     final db = await _db.database;
     await db.update(

@@ -37,17 +37,17 @@ class Analytics {
       !Platform.environment.containsKey('FLUTTER_TEST');
 
   static Future<String> _installId() => _id ??= () async {
-        try {
-          final prefs = await SharedPreferences.getInstance();
-          final existing = prefs.getString(_idKey);
-          if (existing != null) return existing;
-          final fresh = _uuid();
-          await prefs.setString(_idKey, fresh);
-          return fresh;
-        } catch (_) {
-          return _uuid();
-        }
-      }();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final existing = prefs.getString(_idKey);
+      if (existing != null) return existing;
+      final fresh = _uuid();
+      await prefs.setString(_idKey, fresh);
+      return fresh;
+    } catch (_) {
+      return _uuid();
+    }
+  }();
 
   static String _uuid() {
     final r = Random.secure();
@@ -84,7 +84,8 @@ class Analytics {
         r'$process_person_profile': false,
       },
     });
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10);
     try {
       final req = await client.postUrl(Uri.https(_host, '/i/v0/e/'));
       req.headers.contentType = ContentType.json;

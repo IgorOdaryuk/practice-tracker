@@ -385,7 +385,7 @@ List<RoadmapStage> buildRoadmap(BassGoal goal, ExperienceLevel level) {
   if (level == ExperienceLevel.advanced) {
     final target =
         clusterById(goal.targetClusterId)?.stages.where(visible).toList() ??
-            const <RoadmapStage>[];
+        const <RoadmapStage>[];
     return target.length > 2 ? target.sublist(2) : target;
   }
 

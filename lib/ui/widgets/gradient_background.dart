@@ -3,7 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-/// App-wide *living* background: several large coloured glows drift, pulse and
+/// App-wide background. Painted still since 1.0.8: a tester kept the app in
+/// her recents and saw a different backdrop each time she came back, which
+/// read as a bug. The motion code stays behind [animate] (off by default).
+///
+/// Originally a *living* background: several large coloured glows drift, pulse and
 /// overlap (additive blending) over a dark base, so the backdrop visibly flows
 /// like an aurora / lava lamp — always in motion.
 ///
@@ -13,7 +17,7 @@ class GradientBackground extends StatefulWidget {
   const GradientBackground({
     super.key,
     required this.child,
-    this.animate = true,
+    this.animate = false,
   });
 
   final Widget child;

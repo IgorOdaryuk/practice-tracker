@@ -101,12 +101,27 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     return m * 60 + s;
   }
 
+  /// How far back a session can be added by hand: the last 7 days, enough
+  /// for one forgotten off-app session. A tester added one years back, which
+  /// would let anyone fill a calendar and a streak with days never played.
+  /// An existing session keeps its own date as the floor so it can be edited.
+  static const int backfillDays = 7;
+
+  DateTime _earliest(DateTime now) {
+    final floor = DateTime(now.year, now.month, now.day - backfillDays);
+    final existing = widget.existing?.startedAt;
+    if (existing != null && existing.isBefore(floor)) {
+      return DateTime(existing.year, existing.month, existing.day);
+    }
+    return floor;
+  }
+
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
       initialDate: _when.isAfter(now) ? now : _when,
-      firstDate: DateTime(now.year - 5),
+      firstDate: _earliest(now),
       lastDate: now, // no future-dated sessions
     );
     if (picked == null) return;
@@ -247,6 +262,13 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
               ),
           ],
         ),
+        // A bar with Done right above the keyboard: the iOS number pad has no
+        // return key, and a tester looked for a way to confirm the minutes.
+        bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
+            ? _KeyboardDoneBar(
+                onDone: () => FocusManager.instance.primaryFocus?.unfocus(),
+              )
+            : null,
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
@@ -293,7 +315,9 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                                         fontSize: 64,
                                         height: 1,
                                         fontWeight: FontWeight.w700,
-                                        letterSpacing: -3,
+                                        // Was -3: at 64 pt the digits of
+                                        // "77" ran into each other
+                                        letterSpacing: -0.5,
                                         color: Colors.white,
                                       ),
                                     ),
@@ -511,6 +535,36 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
               child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Sits on top of the keyboard while it is open, with one Done button.
+class _KeyboardDoneBar extends StatelessWidget {
+  const _KeyboardDoneBar({required this.onDone});
+
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: const BoxDecoration(
+          color: AppColors.card,
+          border: Border(top: BorderSide(color: AppColors.cardBorder)),
+        ),
+        alignment: Alignment.centerRight,
+        child: TextButton(
+          onPressed: onDone,
+          child: const Text(
+            'Done',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
         ),
       ),
     );

@@ -141,9 +141,7 @@ class SettingsService {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return const [];
-      return [
-        for (final entry in decoded) ?readCustomExercise(entry),
-      ];
+      return [for (final entry in decoded) ?readCustomExercise(entry)];
     } on FormatException {
       // Corrupt beats crashing on every launch: the built-in exercises still
       // work, and the user can add theirs again.
@@ -172,7 +170,10 @@ class SettingsService {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return const {};
-      return {for (final id in decoded) if (id is String) id};
+      return {
+        for (final id in decoded)
+          if (id is String) id,
+      };
     } on FormatException {
       return const {};
     }

@@ -136,7 +136,12 @@ class _PracticeScreenState extends State<PracticeScreen>
         ),
       ),
     );
-    if (picked != null) timer.selectExercise(picked);
+    if (picked == null || !mounted) return;
+    if (picked.id != timer.exercise?.id) {
+      final metronome = context.read<MetronomeViewModel>();
+      if (metronome.playing) metronome.stop();
+    }
+    timer.selectExercise(picked);
   }
 
   Future<void> _handleStop() async {

@@ -37,7 +37,9 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Widget> _tabs(bool hasAccess) => [
     hasAccess ? const YourPathScreen() : const PaywallView(),
     const PracticeScreen(),
-    hasAccess ? const ReportScreen() : const PaywallView(),
+    // Open after the free period too: this week stays free, the screen itself
+    // offers Pro for the calendar and the full history.
+    const ReportScreen(),
     const RewardsScreen(),
   ];
 
@@ -50,8 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _onSelect(int index) {
     if (index != _index) {
       Analytics.screen(_items[index].$3);
-      if ((index == 0 || index == 2) &&
-          !context.read<AccessViewModel>().hasAccess) {
+      if (index == 0 && !context.read<AccessViewModel>().hasAccess) {
         Analytics.track('paywall_shown', {
           'reason': _items[index].$3.toLowerCase(),
         });

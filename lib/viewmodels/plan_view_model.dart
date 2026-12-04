@@ -10,11 +10,8 @@ import '../models/day_plan.dart';
 /// number as the ceiling is the whole idea: you cannot plan a day you have not
 /// got time for, so the plan can never be the thing that makes you feel behind.
 class PlanViewModel extends ChangeNotifier {
-  PlanViewModel(
-    this._repository,
-    this._settings, {
-    DateTime Function()? now,
-  }) : _now = now ?? DateTime.now {
+  PlanViewModel(this._repository, this._settings, {DateTime Function()? now})
+    : _now = now ?? DateTime.now {
     _ready = load();
   }
 

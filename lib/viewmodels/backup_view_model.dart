@@ -25,18 +25,18 @@ class BackupViewModel extends ChangeNotifier {
   bool get failed => _failed;
 
   Future<void> export() => _run(() async {
-        final contents = await _service.export();
-        final shared = await _transport.send(
-          fileName: _service.fileName(),
-          contents: contents,
-        );
-        // A dismissed share sheet leaves nothing saved anywhere. Saying "backed
-        // up" here would be the one lie in this feature that costs the user
-        // their history.
-        return shared
-            ? 'Backup saved\nKeep it somewhere that outlives this phone'
-            : null;
-      });
+    final contents = await _service.export();
+    final shared = await _transport.send(
+      fileName: _service.fileName(),
+      contents: contents,
+    );
+    // A dismissed share sheet leaves nothing saved anywhere. Saying "backed
+    // up" here would be the one lie in this feature that costs the user
+    // their history.
+    return shared
+        ? 'Backup saved\nKeep it somewhere that outlives this phone'
+        : null;
+  });
 
   /// Returns true when sessions or settings actually changed, so the caller can
   /// reload the screens that show them.

@@ -6,9 +6,9 @@ class PlanItem {
   final int minutes;
 
   Map<String, Object?> toMap() => {
-        'exerciseId': exerciseId,
-        'minutes': minutes,
-      };
+    'exerciseId': exerciseId,
+    'minutes': minutes,
+  };
 
   static PlanItem? fromMap(Object? entry) {
     if (entry is! Map) return null;
@@ -94,9 +94,9 @@ class DayPlan {
   bool isStale(DateTime now) => _midnight(now) != date;
 
   Map<String, Object?> toMap() => {
-        'date': date.millisecondsSinceEpoch,
-        'items': [for (final item in items) item.toMap()],
-      };
+    'date': date.millisecondsSinceEpoch,
+    'items': [for (final item in items) item.toMap()],
+  };
 
   static DayPlan? fromMap(Object? raw) {
     if (raw is! Map) return null;

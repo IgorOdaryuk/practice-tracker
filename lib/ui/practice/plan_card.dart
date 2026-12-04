@@ -7,6 +7,7 @@ import '../../models/day_plan.dart';
 import '../../models/exercise.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/app_view_model.dart';
+import '../../viewmodels/metronome_view_model.dart';
 import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/timer_view_model.dart';
 import '../widgets/design_kit.dart';
@@ -160,6 +161,12 @@ class _PlanRow extends StatelessWidget {
           final exercise = exerciseById(item.exerciseId);
           if (exercise == null) return;
           final timer = context.read<TimerViewModel>();
+          // A click left running from the last line would carry on over the
+          // new one: a tester picked another line and it kept ticking.
+          if (timer.exercise?.id != exercise.id) {
+            final metronome = context.read<MetronomeViewModel>();
+            if (metronome.playing) metronome.stop();
+          }
           timer.selectExercise(exercise);
           // Arm the run for what is left of this line, so it ends itself and
           // says so. Starting is still a deliberate press.
@@ -197,17 +204,22 @@ class _PlanRow extends StatelessWidget {
                     ),
                   ),
                   // Trailing edge flush with the "N min free" label above it.
-                  IconButton(
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 36,
-                      minHeight: 36,
+                  // The icon stays centred in its button and the whole button
+                  // is nudged right instead: with the icon pushed to the edge,
+                  // the press circle was drawn off to the left of the cross.
+                  Transform.translate(
+                    offset: const Offset(10, 0),
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
+                      icon: const Icon(Icons.close, size: 16),
+                      tooltip: 'Remove from plan',
+                      onPressed: () =>
+                          context.read<PlanViewModel>().removeAt(index),
                     ),
-                    alignment: Alignment.centerRight,
-                    icon: const Icon(Icons.close, size: 16),
-                    tooltip: 'Remove from plan',
-                    onPressed: () =>
-                        context.read<PlanViewModel>().removeAt(index),
                   ),
                 ],
               ),

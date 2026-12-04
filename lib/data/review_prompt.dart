@@ -11,8 +11,8 @@ class ReviewPrompt {
   ReviewPrompt({
     Future<bool> Function()? isAvailable,
     Future<void> Function()? request,
-  })  : _isAvailable = isAvailable ?? InAppReview.instance.isAvailable,
-        _request = request ?? InAppReview.instance.requestReview;
+  }) : _isAvailable = isAvailable ?? InAppReview.instance.isAvailable,
+       _request = request ?? InAppReview.instance.requestReview;
 
   /// The saved session that triggers the request.
   static const int sessionsBeforeAsking = 3;

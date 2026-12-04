@@ -82,10 +82,10 @@ class PaywallView extends StatelessWidget {
                     // The roadmap exists for bass only; nobody is sold a
                     // path their instrument does not have yet.
                     body: isBass
-                        ? 'The weekly report, the month calendar, your streak, '
-                              'the full session history and the roadmap'
-                        : 'The weekly report, the month calendar, your streak '
-                              'and the full session history',
+                        ? 'The month calendar, the full session history and '
+                              'the roadmap\nThis week\'s report stays free'
+                        : 'The month calendar and the full session history\n'
+                              'This week\'s report stays free',
                   ),
                   _Line(
                     color: AppColors.sun,

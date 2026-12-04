@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../models/exercise.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/duration_format.dart';
+import '../../viewmodels/access_view_model.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../../models/instrument.dart';
 import '../../viewmodels/history_view_model.dart';
@@ -11,6 +12,7 @@ import '../../viewmodels/report_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
 import '../backup/backup_screen.dart';
 import '../history/history_screen.dart';
+import '../paywall/pro_sheet.dart';
 import '../widgets/trial_notice.dart';
 import '../widgets/beats_pill.dart';
 import '../widgets/weekly_report.dart';
@@ -19,9 +21,11 @@ import 'month_calendar.dart';
 import 'streak_card.dart';
 
 /// Report tab: the streak, the month calendar, this week's coverage graph, and
-/// the ways into the full session history and into backup. This whole tab is
-/// what the purchase buys, so the shell swaps it for the paywall once the free
-/// period ends — nothing here needs to tease a lock of its own.
+/// the ways into the full session history and into backup.
+///
+/// Since 1.0.8 the tab stays open after the free period: this week is free
+/// (the numbers, the last 7 days, coverage). What reaches further back, the
+/// calendar month by month and the full session list, is what Pro buys.
 class ReportScreen extends StatelessWidget {
   const ReportScreen({super.key});
 
@@ -37,6 +41,7 @@ class ReportScreen extends StatelessWidget {
         .length;
 
     final streakData = context.watch<StreakViewModel>();
+    final full = context.watch<AccessViewModel>().hasAccess;
     final gaps = exercises.length - practiced;
 
     return Scaffold(
@@ -109,8 +114,11 @@ class ReportScreen extends StatelessWidget {
                     unit: streakData.longestStreak == 1 ? 'day' : 'days',
                     color: AppColors.coral,
                     icon: Icons.local_fire_department_outlined,
-                    pill: const Pill(
-                      label: 'all time',
+                    // Counts days that met the daily goal, not days played: a
+                    // tester with one short day saw 0 and asked how it is
+                    // measured. The pill says it.
+                    pill: Pill(
+                      label: 'days at ${streakData.goalMinutes} min',
                       color: AppColors.coral,
                       dense: true,
                     ),
@@ -120,28 +128,30 @@ class ReportScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             const _TrendCard(),
-            const SizedBox(height: 28),
-            Text(
-              'CALENDAR',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.5,
+            if (full) ...[
+              const SizedBox(height: 28),
+              Text(
+                'CALENDAR',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.5,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Filled means the goal was met\n'
-              'Outlined means you played, short of it',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppColors.textDim,
-                height: 1.35,
+              const SizedBox(height: 4),
+              Text(
+                'Filled means the goal was met\n'
+                'Outlined means you played, short of it',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.textDim,
+                  height: 1.35,
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
-            const GlassCard(
-              padding: EdgeInsets.fromLTRB(14, 16, 14, 14),
-              child: MonthCalendar(),
-            ),
+              const SizedBox(height: 14),
+              const GlassCard(
+                padding: EdgeInsets.fromLTRB(14, 16, 14, 14),
+                child: MonthCalendar(),
+              ),
+            ],
             const SizedBox(height: 28),
             Text(
               'COVERAGE',
@@ -163,7 +173,10 @@ class ReportScreen extends StatelessWidget {
               child: WeeklyReport(filter: filter),
             ),
             const SizedBox(height: 28),
-            _HistoryEntryCard(filter: filter),
+            if (full)
+              _HistoryEntryCard(filter: filter)
+            else
+              const _ProEntryCard(),
             const SizedBox(height: 10),
             const _BackupEntryCard(),
           ],
@@ -173,12 +186,15 @@ class ReportScreen extends StatelessWidget {
   }
 }
 
-/// The last two weeks as minutes per day, against the daily goal.
+/// The last 7 days as minutes per day, against the daily goal.
+///
+/// Was 14 days labelled every other day ("S M W F S T T"), which a tester
+/// could not read. Seven points, each with its own day under it.
 class _TrendCard extends StatelessWidget {
   const _TrendCard();
 
-  static const _days = 14;
-  static const _weekday = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  static const _days = 7;
+  static const _weekday = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
   @override
   Widget build(BuildContext context) {
@@ -206,7 +222,7 @@ class _TrendCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const Pill(label: '14 days', dense: true),
+              const Pill(label: '7 days', dense: true),
               const SizedBox(width: 6),
               Pill(
                 label: 'goal ${streak.goalMinutes}',
@@ -220,7 +236,7 @@ class _TrendCard extends StatelessWidget {
             values: minutes,
             labels: [
               for (var i = 0; i < days.length; i++)
-                i.isEven ? _weekday[days[i].weekday - 1] : '',
+                _weekday[days[i].weekday - 1],
             ],
             highlight: days.length - 1,
             highlightLabel: 'Today $todayMin min',
@@ -261,6 +277,24 @@ class _HistoryEntryCard extends StatelessWidget {
         );
         await Future.wait([report.load(), streak.load()]);
       },
+    );
+  }
+}
+
+/// In place of the calendar and the session list after the free period: what
+/// is further back than this week, and the way to Pro.
+class _ProEntryCard extends StatelessWidget {
+  const _ProEntryCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return _EntryCard(
+      icon: Icons.lock_open_rounded,
+      color: AppColors.violetDeep,
+      title: 'Every month and every session',
+      subtitle:
+          'This week is free\nThe calendar and all past sessions come with Pro',
+      onTap: () => showProSheet(context),
     );
   }
 }

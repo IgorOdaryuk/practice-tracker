@@ -13,11 +13,8 @@ import '../data/settings_service.dart';
 /// steps through the `DateTime(y, m, d + n)` constructor rather than adding
 /// `Duration`s, so it stays anchored to local midnight across DST shifts.
 class StreakViewModel extends ChangeNotifier {
-  StreakViewModel(
-    this._repository,
-    this._settings, {
-    DateTime Function()? now,
-  }) : _now = now ?? DateTime.now {
+  StreakViewModel(this._repository, this._settings, {DateTime Function()? now})
+    : _now = now ?? DateTime.now {
     unawaited(load());
   }
 
@@ -42,6 +39,13 @@ class StreakViewModel extends ChangeNotifier {
 
   /// Seconds practiced today (local calendar day).
   int get todaySeconds => _byDay[_today] ?? 0;
+
+  /// The first day with any practice logged, or null before the first session.
+  DateTime? get firstPracticeDay {
+    final played = _byDay.entries.where((e) => e.value > 0).map((e) => e.key);
+    if (played.isEmpty) return null;
+    return played.reduce((a, b) => a.isBefore(b) ? a : b);
+  }
 
   /// Today's progress toward the goal, clamped to [0, 1].
   double get todayProgress {

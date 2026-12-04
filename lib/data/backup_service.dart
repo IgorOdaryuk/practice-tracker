@@ -54,7 +54,7 @@ class BackupImportResult {
 /// and a curious user can read it.
 class BackupService {
   BackupService(this._repository, this._settings, {DateTime Function()? now})
-      : _now = now ?? DateTime.now;
+    : _now = now ?? DateTime.now;
 
   final PracticeRepository _repository;
   final SettingsService _settings;
@@ -67,8 +67,7 @@ class BackupService {
   /// Version of the *file format*, unrelated to the database schema.
   static const int formatVersion = 1;
 
-  static const String _notABackup =
-      "That file isn't a Practice Journal backup";
+  static const String _notABackup = "That file isn't a Practice Journal backup";
 
   /// A sane ceiling for the daily goal, so a corrupt file can't set a target
   /// that no day can satisfy and silently kill every future streak.
@@ -214,9 +213,7 @@ class BackupService {
 
   List<Exercise> _parseExercises(Object? raw) {
     if (raw is! List) return const [];
-    return [
-      for (final entry in raw) ?readCustomExercise(entry),
-    ];
+    return [for (final entry in raw) ?readCustomExercise(entry)];
   }
 
   String _key(PracticeSession session) =>
@@ -250,9 +247,8 @@ class BackupService {
     // A tempo outside what a metronome can play is a corrupt field, not a
     // reason to drop an otherwise good session — the practice still happened.
     final tempo = entry['tempoBpm'];
-    final usableTempo = tempo is int &&
-            tempo >= ClickTrack.minBpm &&
-            tempo <= ClickTrack.maxBpm
+    final usableTempo =
+        tempo is int && tempo >= ClickTrack.minBpm && tempo <= ClickTrack.maxBpm
         ? tempo
         : null;
     return PracticeSession(
@@ -277,14 +273,16 @@ class BackupService {
     final goalId = raw['goalId'];
 
     return _RestorableSettings(
-      filter: filterName is String ? InstrumentFilter.fromName(filterName) : null,
-      dailyGoalSeconds: dailyGoal is int &&
-              dailyGoal > 0 &&
-              dailyGoal <= _maxDailyGoalSeconds
+      filter: filterName is String
+          ? InstrumentFilter.fromName(filterName)
+          : null,
+      dailyGoalSeconds:
+          dailyGoal is int && dailyGoal > 0 && dailyGoal <= _maxDailyGoalSeconds
           ? dailyGoal
           : null,
-      experienceYears:
-          years is int && years >= 0 && years <= 100 ? years : null,
+      experienceYears: years is int && years >= 0 && years <= 100
+          ? years
+          : null,
       goalId: goalId is String && goalId.isNotEmpty ? goalId : null,
     );
   }

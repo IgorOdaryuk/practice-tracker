@@ -15,11 +15,8 @@ import '../data/settings_service.dart';
 /// time the wall appears there are already two weeks of the user's own work
 /// behind it.
 class AccessViewModel extends ChangeNotifier {
-  AccessViewModel(
-    this._backend,
-    this._settings, {
-    DateTime Function()? now,
-  }) : _now = now ?? DateTime.now {
+  AccessViewModel(this._backend, this._settings, {DateTime Function()? now})
+    : _now = now ?? DateTime.now {
     unawaited(load());
   }
 
@@ -128,10 +125,13 @@ class AccessViewModel extends ChangeNotifier {
       // never blinks past a locked screen on a slow network.
       notifyListeners();
 
-      _purchases ??= _backend.purchases.listen(_apply, onError: (Object e) {
-        _error = e;
-        notifyListeners();
-      });
+      _purchases ??= _backend.purchases.listen(
+        _apply,
+        onError: (Object e) {
+          _error = e;
+          notifyListeners();
+        },
+      );
 
       if (await _backend.isAvailable()) {
         _products = await _backend.loadProducts(Products.all);
@@ -172,13 +172,13 @@ class AccessViewModel extends ChangeNotifier {
   /// paywall is a dead end during development. Release builds always have real
   /// products, so this branch cannot let a shipped app give itself access.
   Future<void> startTrial() => _run('trial', () async {
-        if (kDebugMode && _products.isEmpty) {
-          await _settings.rememberTrialStart(_now());
-          _trialStartedAt = await _settings.trialStartedAt();
-          return;
-        }
-        await _backend.buy(Products.trial);
-      });
+    if (kDebugMode && _products.isEmpty) {
+      await _settings.rememberTrialStart(_now());
+      _trialStartedAt = await _settings.trialStartedAt();
+      return;
+    }
+    await _backend.buy(Products.trial);
+  });
 
   Future<void> unlock() => _run('unlock', () => _backend.buy(Products.unlock));
 
@@ -189,8 +189,10 @@ class AccessViewModel extends ChangeNotifier {
     _busy = true;
     _error = null;
     notifyListeners();
-    Analytics.track(what == 'restore' ? 'purchase_restore_tapped' : 'purchase_started',
-        {'product': what, 'price': unlockPrice});
+    Analytics.track(
+      what == 'restore' ? 'purchase_restore_tapped' : 'purchase_started',
+      {'product': what, 'price': unlockPrice},
+    );
     try {
       await action();
     } catch (error) {
@@ -219,7 +221,9 @@ class AccessViewModel extends ChangeNotifier {
     if (_busy && _restoreSeen == null) {
       for (final r in records) {
         Analytics.track(
-          r.productId == Products.unlock ? 'purchase_completed' : 'trial_started',
+          r.productId == Products.unlock
+              ? 'purchase_completed'
+              : 'trial_started',
           {'product': r.productId, 'price': unlockPrice},
         );
       }

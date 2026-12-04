@@ -14,12 +14,8 @@ import '../../viewmodels/streak_view_model.dart';
 ///
 /// Days open. A shade answers "how did I do"; only a number and the sessions
 /// behind it answer "what happened, and why did I not get there".
-class MonthCalendar extends StatelessWidget {
+class MonthCalendar extends StatefulWidget {
   const MonthCalendar({super.key});
-
-  static const List<String> _weekdayLabels = [
-    'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su', //
-  ];
 
   /// Exposed so the day sheet can title itself without a second copy.
   static String monthName(int month) => _monthNames[month - 1];
@@ -30,12 +26,40 @@ class MonthCalendar extends StatelessWidget {
   ];
 
   @override
+  State<MonthCalendar> createState() => _MonthCalendarState();
+}
+
+class _MonthCalendarState extends State<MonthCalendar> {
+  static const List<String> _weekdayLabels = [
+    'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su', //
+  ];
+
+  /// How many months back from the current one is on screen. A tester found
+  /// only the current month and no way to see what came before.
+  int _back = 0;
+
+  /// Earliest month worth paging to: the first one with any practice, or a
+  /// year back on a fresh install, so the arrow never leads into nothing.
+  int _maxBack(StreakViewModel streak) {
+    final first = streak.firstPracticeDay;
+    final today = streak.today;
+    if (first == null) return 0;
+    return (today.year - first.year) * 12 + today.month - first.month;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final streak = context.watch<StreakViewModel>();
     final today = streak.today;
-    final firstOfMonth = DateTime(today.year, today.month, 1);
-    final daysInMonth = DateTime(today.year, today.month + 1, 0).day;
+    final maxBack = _maxBack(streak);
+    final back = _back.clamp(0, maxBack);
+    final firstOfMonth = DateTime(today.year, today.month - back, 1);
+    final daysInMonth = DateTime(
+      firstOfMonth.year,
+      firstOfMonth.month + 1,
+      0,
+    ).day;
     // weekday: Mon=1..Sun=7 → leading blanks so the 1st lands under its column.
     final leadingBlanks = firstOfMonth.weekday - 1;
 
@@ -43,7 +67,7 @@ class MonthCalendar extends StatelessWidget {
       for (var i = 0; i < leadingBlanks; i++) const _EmptyCell(),
       for (var day = 1; day <= daysInMonth; day++)
         _DayCell(
-          date: DateTime(today.year, today.month, day),
+          date: DateTime(firstOfMonth.year, firstOfMonth.month, day),
           today: today,
           streak: streak,
         ),
@@ -52,11 +76,34 @@ class MonthCalendar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '${monthName(today.month)} ${today.year}',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${MonthCalendar.monthName(firstOfMonth.month)} '
+                '${firstOfMonth.year}',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Previous month',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.chevron_left),
+              onPressed: back < maxBack
+                  ? () => setState(() => _back = back + 1)
+                  : null,
+            ),
+            IconButton(
+              tooltip: 'Next month',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.chevron_right),
+              onPressed: back > 0
+                  ? () => setState(() => _back = back - 1)
+                  : null,
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         Row(

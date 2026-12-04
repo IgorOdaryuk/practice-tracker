@@ -10,7 +10,7 @@ import '../data/practice_repository.dart';
 /// the chosen instrument's catalogue.
 class ReportViewModel extends ChangeNotifier {
   ReportViewModel(this._repository, {DateTime Function()? now})
-      : _now = now ?? DateTime.now {
+    : _now = now ?? DateTime.now {
     unawaited(load());
   }
 
@@ -37,15 +37,12 @@ class ReportViewModel extends ChangeNotifier {
 
   int secondsFor(String exerciseId) => _secondsByExercise[exerciseId] ?? 0;
 
-  Duration get total => Duration(
-        seconds: _secondsByExercise.values.fold(0, (sum, s) => sum + s),
-      );
+  Duration get total =>
+      Duration(seconds: _secondsByExercise.values.fold(0, (sum, s) => sum + s));
 
   /// Highest single-exercise total this week (for scaling bars); 0 if empty.
-  int get maxSeconds => _secondsByExercise.values.fold(
-        0,
-        (best, s) => s > best ? s : best,
-      );
+  int get maxSeconds =>
+      _secondsByExercise.values.fold(0, (best, s) => s > best ? s : best);
 
   Future<void> load() async {
     _loading = true;

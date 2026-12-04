@@ -173,9 +173,11 @@ class SoLoudMetronomeEngine implements MetronomeEngine, PracticeSignal {
     // Not looping, and freed once it has had time to sound: a signal that
     // repeats is an alarm, and nobody thanks an app for an alarm.
     SoLoud.instance.play(source, volume: _volume);
-    unawaited(Future<void>.delayed(const Duration(seconds: 2), () async {
-      await SoLoud.instance.disposeSource(source);
-    }));
+    unawaited(
+      Future<void>.delayed(const Duration(seconds: 2), () async {
+        await SoLoud.instance.disposeSource(source);
+      }),
+    );
   });
 
   @override

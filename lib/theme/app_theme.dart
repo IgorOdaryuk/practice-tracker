@@ -25,7 +25,15 @@ abstract final class AppColors {
 
   /// Rotation used for stacked colourful cards. Violet leads, so the brand
   /// colour is always the first block on a screen.
-  static const List<Color> blocks = [violetDeep, lime, coral, sky, sun, mint, pink];
+  static const List<Color> blocks = [
+    violetDeep,
+    lime,
+    coral,
+    sky,
+    sun,
+    mint,
+    pink,
+  ];
 
   /// Dark ink on the light blocks, white on the saturated dark ones.
   static Color inkOn(Color color) =>
@@ -50,16 +58,17 @@ abstract final class AppColors {
 const String fontFamily = 'Space Grotesk';
 
 ThemeData buildAppTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.violetDeep,
-    brightness: Brightness.dark,
-  ).copyWith(
-    primary: AppColors.violet,
-    onPrimary: AppColors.navyDeep,
-    secondary: AppColors.magenta,
-    surface: AppColors.navy,
-    surfaceContainerHighest: const Color(0xFF1A2350),
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: AppColors.violetDeep,
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: AppColors.violet,
+        onPrimary: AppColors.navyDeep,
+        secondary: AppColors.magenta,
+        surface: AppColors.navy,
+        surfaceContainerHighest: const Color(0xFF1A2350),
+      );
 
   final base = ThemeData(colorScheme: scheme, brightness: Brightness.dark);
   final text = base.textTheme.apply(fontFamily: fontFamily);

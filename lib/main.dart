@@ -51,10 +51,9 @@ void main() {
   // licence to travel with the font. Registering it here puts it in the
   // "Legal" screen Flutter builds from the licence registry.
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(
-      const ['Space Grotesk'],
-      await rootBundle.loadString('assets/fonts/OFL.txt'),
-    );
+    yield LicenseEntryWithLineBreaks(const [
+      'Space Grotesk',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
 
   final databaseService = DatabaseService();
@@ -90,6 +89,49 @@ class _ResumeTracker with WidgetsBindingObserver {
       Analytics.track('app_opened', {'cold': false});
     }
   }
+}
+
+/// Stops the click when the app leaves the screen, unless a session is running.
+///
+/// A tester left the app with the click on and it kept ticking from the
+/// background, which reads as a bug. A running session is the exception: then
+/// the click is part of the practice and has to survive the screen locking.
+class _MetronomeGuard extends StatefulWidget {
+  const _MetronomeGuard({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_MetronomeGuard> createState() => _MetronomeGuardState();
+}
+
+class _MetronomeGuardState extends State<_MetronomeGuard>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Only on paused: inactive also fires for Control Centre and the
+    // notification shade, where the player has not left.
+    if (state != AppLifecycleState.paused) return;
+    final metronome = context.read<MetronomeViewModel>();
+    if (!metronome.playing) return;
+    if (context.read<TimerViewModel>().isRunning) return;
+    metronome.stop();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class PracticeTrackerApp extends StatelessWidget {
@@ -185,9 +227,13 @@ class PracticeTrackerApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
         themeMode: ThemeMode.dark,
-        builder: (context, child) => GradientBackground(
-          animate: animateBackground,
-          child: child ?? const SizedBox.shrink(),
+        builder: (context, child) => _MetronomeGuard(
+          child: GradientBackground(
+            // Still on purpose: a drifting backdrop looked different every
+            // time the app came back from the background and read as a bug.
+            animate: false,
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
         home: const _Root(),
       ),
@@ -247,7 +293,10 @@ class _Root extends StatelessWidget {
       return TrackOnShow(
         event: 'paywall_shown',
         props: const {'reason': 'after_onboarding'},
-        child: PaywallView(onTrialStarted: () {}, onNotNow: access.dismissOffer),
+        child: PaywallView(
+          onTrialStarted: () {},
+          onNotNow: access.dismissOffer,
+        ),
       );
     }
     return const HomeScreen();

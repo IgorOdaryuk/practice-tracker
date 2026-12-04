@@ -28,9 +28,11 @@ class DatabaseService {
   /// fail twice. A stand-in opener makes a transient failure expressible.
   final Future<Database> Function(String path)? _openOverride;
 
-  DatabaseService({String? path, Future<Database> Function(String path)? opener})
-      : _pathOverride = path,
-        _openOverride = opener;
+  DatabaseService({
+    String? path,
+    Future<Database> Function(String path)? opener,
+  }) : _pathOverride = path,
+       _openOverride = opener;
 
   // Cache the *future*, not the resolved Database: two concurrent first calls
   // must share one `_open()`, otherwise each opens its own connection.
@@ -140,7 +142,9 @@ class DatabaseService {
         WHERE length(exercise_id) > 0 AND duration_seconds >= 0 AND started_at >= 0
       ''');
       await txn.execute('DROP TABLE $sessionsTable');
-      await txn.execute('ALTER TABLE ${sessionsTable}_v3 RENAME TO $sessionsTable');
+      await txn.execute(
+        'ALTER TABLE ${sessionsTable}_v3 RENAME TO $sessionsTable',
+      );
     });
   }
 

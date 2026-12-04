@@ -7,7 +7,7 @@ import '../models/instrument.dart';
 /// The user's own exercises: add, rename, remove.
 class ExercisesViewModel extends ChangeNotifier {
   ExercisesViewModel(this._settings, {DateTime Function()? now})
-      : _now = now ?? DateTime.now {
+    : _now = now ?? DateTime.now {
     _ready = load();
   }
 
@@ -79,7 +79,10 @@ class ExercisesViewModel extends ChangeNotifier {
   /// and the history screen shows it as stored.
   Future<void> remove(String id) async {
     await _ready;
-    await _replace([for (final e in _exercises) if (e.id != id) e]);
+    await _replace([
+      for (final e in _exercises)
+        if (e.id != id) e,
+    ]);
   }
 
   Future<void> _replace(List<Exercise> next) async {

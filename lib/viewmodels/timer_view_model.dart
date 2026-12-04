@@ -29,8 +29,8 @@ class TimerViewModel extends ChangeNotifier {
     PracticeSignal? signal,
     this._reviewPrompt,
     DateTime Function()? now,
-  })  : _signalPlayer = signal,
-        _now = now ?? DateTime.now {
+  }) : _signalPlayer = signal,
+       _now = now ?? DateTime.now {
     if (_settings != null) unawaited(_restoreDraft());
   }
 
@@ -81,8 +81,8 @@ class TimerViewModel extends ChangeNotifier {
   void setTempo(int? bpm) {
     _tempoBpm =
         (bpm != null && bpm >= ClickTrack.minBpm && bpm <= ClickTrack.maxBpm)
-            ? bpm
-            : null;
+        ? bpm
+        : null;
     notifyListeners();
   }
 

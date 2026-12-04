@@ -33,19 +33,9 @@ class _ProSheet extends StatelessWidget {
     final price = access.unlockPrice;
     final benefits = <(IconData, String, String)>[
       (
-        Icons.bar_chart_rounded,
-        'Weekly report',
-        'Minutes per day, sessions, exercises and your best tempo, week by week',
-      ),
-      (
         Icons.calendar_month_outlined,
         'Month calendar',
-        'Every day you practiced, at a glance',
-      ),
-      (
-        Icons.local_fire_department_outlined,
-        'Streak',
-        'Your daily-goal streak and your best one',
+        'Every day you practiced, month by month, as far back as you go',
       ),
       (
         Icons.history,
