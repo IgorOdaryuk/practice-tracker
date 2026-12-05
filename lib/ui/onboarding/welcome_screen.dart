@@ -54,7 +54,7 @@ class WelcomeScreen extends StatelessWidget {
                 ),
                 const _PitchPoint(
                   color: AppColors.coral,
-                  icon: BeatsNote(size: 26, color: Colors.white),
+                  icon: BeatsCoin(size: 28),
                   text:
                       'Earn Beats for every minute and unlock rewards as you grow',
                 ),

@@ -318,7 +318,10 @@ class _PracticeScreenState extends State<PracticeScreen>
                         // The free period, on the first screen: after "Start my
                         // 7 days" a tester went looking for it in her Apple
                         // subscriptions and found nothing.
-                        const TrialNotice(),
+                        // Idle only: mid-session it pushed the dial down and
+                        // the page scrolled under the top bar.
+                        if (timer.status == TimerStatus.idle)
+                          const TrialNotice(),
                         // The day reads first, as one big centred dial: how far
                         // today is toward the goal, with the clock in its bowl.
                         _DayArc(
@@ -544,7 +547,11 @@ class _DayArc extends StatelessWidget {
         // Tap to set the daily goal here: it used to live only in Report.
         InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () => editDailyGoal(context, streak),
+          // Locked while a session runs or waits to be logged: the tester
+          // changed the goal mid-session and the dial jumped under her.
+          onTap: timer.status == TimerStatus.idle
+              ? () => editDailyGoal(context, streak)
+              : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Row(
@@ -558,8 +565,10 @@ class _DayArc extends StatelessWidget {
                     letterSpacing: 0.4,
                   ),
                 ),
-                const SizedBox(width: 6),
-                const Icon(Icons.tune, size: 14, color: AppColors.violet),
+                if (timer.status == TimerStatus.idle) ...[
+                  const SizedBox(width: 6),
+                  const Icon(Icons.tune, size: 14, color: AppColors.violet),
+                ],
               ],
             ),
           ),

@@ -95,6 +95,12 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(metronome.playing, isFalse, reason: 'stays off until started by hand');
 
+    // Goal line is locked mid-session.
+    await tester.tap(find.textContaining('min today').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Daily goal'), findsNothing, reason: 'goal locked mid-session');
+    await binding.takeScreenshot('pj9-running');
+
     await tester.tap(find.text('Stop').first);
     await tester.pumpAndSettle();
     if (find.text('Stopping already?').evaluate().isNotEmpty) {
@@ -111,6 +117,18 @@ void main() {
     }
     await tester.pumpAndSettle();
     await binding.takeScreenshot('pj9-back');
+    await openTab(tester, 'Rewards');
+    await binding.takeScreenshot('pj9-rewards-top');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -260));
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('pj9-rewards-scrolled');
+    await openTab(tester, 'Report');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('pj9-report-mid');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('pj9-report-scrolled');
   });
 }
 

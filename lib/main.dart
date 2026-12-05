@@ -18,6 +18,7 @@ import 'data/review_prompt.dart';
 import 'data/purchase_service.dart';
 import 'data/settings_service.dart';
 import 'theme/app_theme.dart';
+import 'ui/widgets/top_fade_scroll_behavior.dart';
 import 'ui/home_screen.dart';
 import 'ui/onboarding/onboarding_flow.dart';
 import 'ui/paywall/paywall_view.dart';
@@ -226,6 +227,7 @@ class PracticeTrackerApp extends StatelessWidget {
         title: 'Practice Journal',
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
+        scrollBehavior: const TopFadeScrollBehavior(),
         themeMode: ThemeMode.dark,
         builder: (context, child) => _MetronomeGuard(
           child: GradientBackground(

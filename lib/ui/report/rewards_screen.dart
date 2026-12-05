@@ -183,15 +183,8 @@ class _TierRow extends StatelessWidget {
               const SizedBox(height: 2),
               Row(
                 children: [
-                  BeatsNote(
-                    size: 13,
-                    color: unlocked
-                        ? AppColors.inkOn(color).withValues(alpha: 0.7)
-                        : AppColors.textDim,
-                  ),
-                  const SizedBox(width: 4),
                   Text(
-                    groupThousands(tier.beats),
+                    '${groupThousands(tier.beats)} Beats',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: unlocked
                           ? AppColors.inkOn(color).withValues(alpha: 0.75)
