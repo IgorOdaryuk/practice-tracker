@@ -216,7 +216,7 @@ void main() {
       await tester.pump();
       final typed = tester.widget<TextField>(minutes).controller!.text;
       expect(
-        (int.tryParse(typed) ?? 0) <= 720,
+        (int.tryParse(typed) ?? 0) <= 180,
         isTrue,
         reason: 'minutes capped, got $typed',
       );

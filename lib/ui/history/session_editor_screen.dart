@@ -165,8 +165,11 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       _toast('Enter a duration greater than zero');
       return;
     }
-    if (seconds > PracticeSession.maxDurationSeconds) {
-      _toast('That is over 12 hours\nCheck the minutes');
+    // A longer run the timer recorded can still be edited (note, exercise, time)
+    // as long as its length is left alone.
+    if (seconds > PracticeSession.maxManualSeconds &&
+        seconds != widget.existing?.durationSeconds) {
+      _toast('A session goes up to 3 hours\nCheck the minutes');
       return;
     }
     if (_when.isAfter(DateTime.now())) {
@@ -408,14 +411,14 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                         Row(
                           children: [
                             Expanded(
-                              // Capped at 12 hours as it is typed: a tester could type 9999 and only
+                              // Capped at 3 hours as it is typed: a tester could type 9999 and only
                               // heard about the limit when saving.
                               child: _numberField(
                                 _minutes,
                                 'min',
                                 maxDigits: 3,
                                 maxValue:
-                                    PracticeSession.maxDurationSeconds ~/ 60,
+                                    PracticeSession.maxManualSeconds ~/ 60,
                               ),
                             ),
                             const SizedBox(width: 12),

@@ -17,6 +17,11 @@ class PracticeSession {
   /// editor so manual entry and a restored backup are held to the same limit.
   static const int maxDurationSeconds = 12 * 60 * 60;
 
+  /// The longest session that can be typed in by hand. Real practice does not
+  /// run past three hours (owner's call 05.12); [maxDurationSeconds] stays the
+  /// wider bound for data already stored and for backups.
+  static const int maxManualSeconds = 3 * 60 * 60;
+
   /// `null` until inserted; assigned by SQLite.
   final int? id;
   final String exerciseId;
