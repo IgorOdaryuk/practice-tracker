@@ -125,9 +125,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // Run the timer for real, then stop and discard.
-    expect(find.text('Start'), findsOneWidget);
-    await tester.tap(find.text('Start'));
+    expect(find.textContaining('Start'), findsOneWidget);
+    // With a plan above it the button sits below the fold on a phone.
+    await tester.ensureVisible(find.textContaining('Start'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Start'));
     await tester.pump(const Duration(seconds: 2));
+    await tester.ensureVisible(find.text('Stop'));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Stop'));
     await tester.pumpAndSettle();
 

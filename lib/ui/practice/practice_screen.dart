@@ -517,28 +517,33 @@ class _DayArc extends StatelessWidget {
         ArcProgress(
           progress: progress,
           height: 196,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  timer.elapsed.clock,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: fontFamily,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                    fontWeight: FontWeight.w700,
-                    fontSize: 68,
-                    height: 1,
-                    letterSpacing: -2.5,
-                    color: Colors.white,
+          // Scaled as one block: with the system text at 200% the clock and
+          // its status line ran 65 px out of the arc.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    timer.elapsed.clock,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: fontFamily,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                      fontWeight: FontWeight.w700,
+                      fontSize: 68,
+                      height: 1,
+                      letterSpacing: -2.5,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              status,
-            ],
+                const SizedBox(height: 6),
+                status,
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 4),

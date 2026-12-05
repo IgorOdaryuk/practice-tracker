@@ -149,13 +149,19 @@ class Pill extends StatelessWidget {
             Icon(icon, size: dense ? 12 : 14, color: fg),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: fontFamily,
-              color: fg,
-              fontSize: dense ? 11 : 12,
-              fontWeight: FontWeight.w700,
+          // Flexible so a pill in a tight row ends in an ellipsis instead of
+          // running past its edge at large system text.
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: fontFamily,
+                color: fg,
+                fontSize: dense ? 11 : 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
