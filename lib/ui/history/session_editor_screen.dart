@@ -248,210 +248,248 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
 
     // Own opaque backdrop so this pushed route covers the screen behind it during
     // the navigation transition (transparent scaffolds otherwise overlap).
-    return GradientBackground(
-      animate: false,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(_isEdit ? 'Edit session' : 'Add session'),
-          actions: [
-            if (_isEdit)
-              IconButton(
-                onPressed: _saving ? null : _delete,
-                icon: const Icon(Icons.delete_outline),
-                tooltip: 'Delete',
-              ),
-          ],
-        ),
-        // A bar with Done right above the keyboard: the iOS number pad has no
-        // return key, and a tester looked for a way to confirm the minutes.
-        bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
-            ? _KeyboardDoneBar(
-                onDone: () => FocusManager.instance.primaryFocus?.unfocus(),
-              )
-            : null,
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+    // Leaving with a field focused left the keyboard up over History.
+    return PopScope(
+      onPopInvokedWithResult: (_, _) =>
+          FocusManager.instance.primaryFocus?.unfocus(),
+      child: GradientBackground(
+        animate: false,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(_isEdit ? 'Edit session' : 'Add session'),
+            actions: [
+              if (_isEdit)
+                IconButton(
+                  onPressed: _saving ? null : _delete,
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: 'Delete',
+                ),
+            ],
+          ),
+          // A bar with Done right above the keyboard: the iOS number pad has no
+          // return key, and a tester looked for a way to confirm the minutes.
+          // It is the last row of the body, which already ends at the keyboard,
+          // so the form scrolls above it instead of sliding under it.
+          body: SafeArea(
+            bottom: MediaQuery.viewInsetsOf(context).bottom == 0,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // What is being logged, big: the KPI tile of this screen.
-                ListenableBuilder(
-                  listenable: Listenable.merge([_minutes, _seconds]),
-                  builder: (context, _) {
-                    final ex = exerciseById(_exerciseId);
-                    final m = int.tryParse(_minutes.text) ?? 0;
-                    final sec = int.tryParse(_seconds.text) ?? 0;
-                    return ColorBlock(
-                      color: AppColors.violetDeep,
-                      radius: 30,
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _isEdit ? 'LOGGED' : 'NEW SESSION',
-                                  style: const TextStyle(
-                                    fontFamily: fontFamily,
-                                    fontSize: 12,
-                                    letterSpacing: 2,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white70,
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // What is being logged, big: the KPI tile of this screen.
+                        ListenableBuilder(
+                          listenable: Listenable.merge([_minutes, _seconds]),
+                          builder: (context, _) {
+                            final ex = exerciseById(_exerciseId);
+                            final m = int.tryParse(_minutes.text) ?? 0;
+                            final sec = int.tryParse(_seconds.text) ?? 0;
+                            return ColorBlock(
+                              color: AppColors.violetDeep,
+                              radius: 30,
+                              padding: const EdgeInsets.fromLTRB(
+                                20,
+                                18,
+                                20,
+                                18,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          _isEdit ? 'LOGGED' : 'NEW SESSION',
+                                          style: const TextStyle(
+                                            fontFamily: fontFamily,
+                                            fontSize: 12,
+                                            letterSpacing: 2,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white70,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.baseline,
+                                          textBaseline: TextBaseline.alphabetic,
+                                          children: [
+                                            Text(
+                                              '$m',
+                                              style: const TextStyle(
+                                                fontFamily: fontFamily,
+                                                fontSize: 64,
+                                                height: 1,
+                                                fontWeight: FontWeight.w700,
+                                                // Was -3: at 64 pt the digits of
+                                                // "77" ran into each other
+                                                letterSpacing: -0.5,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              sec > 0 ? 'min ${sec}s' : 'min',
+                                              style: const TextStyle(
+                                                fontFamily: fontFamily,
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          ex?.name ?? 'Pick an exercise',
+                                          style: const TextStyle(
+                                            fontFamily: fontFamily,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.baseline,
-                                  textBaseline: TextBaseline.alphabetic,
-                                  children: [
-                                    Text(
-                                      '$m',
-                                      style: const TextStyle(
-                                        fontFamily: fontFamily,
-                                        fontSize: 64,
-                                        height: 1,
-                                        fontWeight: FontWeight.w700,
-                                        // Was -3: at 64 pt the digits of
-                                        // "77" ran into each other
-                                        letterSpacing: -0.5,
+                                  if (ex != null)
+                                    Container(
+                                      width: 56,
+                                      height: 56,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.16,
+                                        ),
+                                        borderRadius: BorderRadius.circular(18),
+                                      ),
+                                      child: Icon(
+                                        iconForExercise(ex.id),
                                         color: Colors.white,
+                                        size: 30,
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      sec > 0 ? 'min ${sec}s' : 'min',
-                                      style: const TextStyle(
-                                        fontFamily: fontFamily,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  ex?.name ?? 'Pick an exercise',
-                                  style: const TextStyle(
-                                    fontFamily: fontFamily,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 24),
+                        _label(theme, 'EXERCISE'),
+                        const SizedBox(height: 8),
+                        DropdownButtonFormField<String>(
+                          initialValue: _exerciseId,
+                          isExpanded: true,
+                          dropdownColor: AppColors.sheet,
+                          borderRadius: BorderRadius.circular(18),
+                          decoration: _fieldDecoration(),
+                          items: [
+                            for (final ex in options)
+                              DropdownMenuItem(
+                                value: ex.id,
+                                child: Text(ex.name),
+                              ),
+                          ],
+                          onChanged: _saving
+                              ? null
+                              : (value) {
+                                  if (value != null) {
+                                    setState(() => _exerciseId = value);
+                                  }
+                                },
+                        ),
+                        const SizedBox(height: 24),
+                        _label(theme, 'DURATION'),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              // Capped at 12 hours as it is typed: a tester could type 9999 and only
+                              // heard about the limit when saving.
+                              child: _numberField(
+                                _minutes,
+                                'min',
+                                maxDigits: 3,
+                                maxValue:
+                                    PracticeSession.maxDurationSeconds ~/ 60,
+                              ),
                             ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _numberField(
+                                _seconds,
+                                'sec',
+                                maxDigits: 2,
+                                maxValue: 59,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                        _label(theme, 'WHEN'),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _pickerTile(
+                                icon: Icons.calendar_today_outlined,
+                                label: friendlyDate(_when),
+                                onTap: _saving ? null : _pickDate,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _pickerTile(
+                                icon: Icons.schedule,
+                                label: hhmm(_when),
+                                onTap: _saving ? null : _pickTime,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                        _label(theme, 'NOTE (OPTIONAL)'),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _note,
+                          enabled: !_saving,
+                          minLines: 2,
+                          maxLines: 4,
+                          textCapitalization: TextCapitalization.sentences,
+                          onTapOutside: (_) =>
+                              FocusManager.instance.primaryFocus?.unfocus(),
+                          decoration: _fieldDecoration(
+                            hint: 'What did you work on?',
                           ),
-                          if (ex != null)
-                            Container(
-                              width: 56,
-                              height: 56,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(18),
-                              ),
-                              child: Icon(
-                                iconForExercise(ex.id),
-                                color: Colors.white,
-                                size: 30,
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
-                _label(theme, 'EXERCISE'),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: _exerciseId,
-                  isExpanded: true,
-                  dropdownColor: AppColors.sheet,
-                  borderRadius: BorderRadius.circular(18),
-                  decoration: _fieldDecoration(),
-                  items: [
-                    for (final ex in options)
-                      DropdownMenuItem(value: ex.id, child: Text(ex.name)),
-                  ],
-                  onChanged: _saving
-                      ? null
-                      : (value) {
-                          if (value != null) {
-                            setState(() => _exerciseId = value);
-                          }
-                        },
-                ),
-                const SizedBox(height: 24),
-                _label(theme, 'DURATION'),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _numberField(_minutes, 'min', maxDigits: 4),
+                        ),
+                        const SizedBox(height: 32),
+                        FilledButton(
+                          onPressed: _saving ? null : _save,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(52),
+                          ),
+                          child: _saving
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(_isEdit ? 'Save changes' : 'Add session'),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _numberField(
-                        _seconds,
-                        'sec',
-                        maxDigits: 2,
-                        maxValue: 59,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _label(theme, 'WHEN'),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _pickerTile(
-                        icon: Icons.calendar_today_outlined,
-                        label: friendlyDate(_when),
-                        onTap: _saving ? null : _pickDate,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _pickerTile(
-                        icon: Icons.schedule,
-                        label: hhmm(_when),
-                        onTap: _saving ? null : _pickTime,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _label(theme, 'NOTE (OPTIONAL)'),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _note,
-                  enabled: !_saving,
-                  minLines: 2,
-                  maxLines: 4,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: _fieldDecoration(hint: 'What did you work on?'),
-                ),
-                const SizedBox(height: 32),
-                FilledButton(
-                  onPressed: _saving ? null : _save,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
                   ),
-                  child: _saving
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(_isEdit ? 'Save changes' : 'Add session'),
                 ),
+                if (MediaQuery.viewInsetsOf(context).bottom > 0)
+                  _KeyboardDoneBar(
+                    onDone: () => FocusManager.instance.primaryFocus?.unfocus(),
+                  ),
               ],
             ),
           ),
@@ -493,6 +531,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       controller: controller,
       enabled: !_saving,
       keyboardType: TextInputType.number,
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       inputFormatters: [
         FilteringTextInputFormatter.digitsOnly,
         if (maxValue != null) _MaxValueFormatter(maxValue),
@@ -549,22 +588,20 @@ class _KeyboardDoneBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Container(
-        height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: const BoxDecoration(
-          color: AppColors.card,
-          border: Border(top: BorderSide(color: AppColors.cardBorder)),
-        ),
-        alignment: Alignment.centerRight,
-        child: TextButton(
-          onPressed: onDone,
-          child: const Text(
-            'Done',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      // Solid, so nothing scrolled under it shows through.
+      decoration: const BoxDecoration(
+        color: AppColors.sheet,
+        border: Border(top: BorderSide(color: AppColors.cardBorder)),
+      ),
+      alignment: Alignment.centerRight,
+      child: TextButton(
+        onPressed: onDone,
+        child: const Text(
+          'Done',
+          style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
     );

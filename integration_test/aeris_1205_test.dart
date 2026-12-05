@@ -186,6 +186,63 @@ void main() {
     await tester.pumpAndSettle();
     await binding.takeScreenshot('pj9-goal-floor');
   });
+
+  testWidgets(
+    'add session: minutes capped, done bar above keyboard, keyboard closes on back',
+    (tester) async {
+      final repository = await seed();
+      final settings = await settingsWith(trialDaysAgo: 1);
+      await tester.pumpWidget(
+        PracticeTrackerApp(
+          repository: repository,
+          settings: settings,
+          purchases: _Backend(store: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await binding.convertFlutterSurfaceToImage();
+      await openTab(tester, 'Report');
+      await tester.scrollUntilVisible(
+        find.text('All sessions'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('All sessions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Add session'));
+      await tester.pumpAndSettle();
+      final minutes = find.byType(TextField).first;
+      await tester.enterText(minutes, '9999');
+      await tester.pump();
+      final typed = tester.widget<TextField>(minutes).controller!.text;
+      expect(
+        (int.tryParse(typed) ?? 0) <= 720,
+        isTrue,
+        reason: 'minutes capped, got $typed',
+      );
+      // Software keyboard as on a phone: 336 pt like the iPhone number pad.
+      tester.view.viewInsets = FakeViewPadding(
+        bottom: 336 * tester.view.devicePixelRatio,
+      );
+      await tester.tap(find.byType(TextField).last);
+      await tester.pumpAndSettle();
+      await binding.takeScreenshot('pj9-keyboard-note');
+      await tester.tap(minutes);
+      await tester.pumpAndSettle();
+      await binding.takeScreenshot('pj9-keyboard-minutes');
+      expect(find.text('Done'), findsOneWidget);
+      // Back while a field is focused: no focus may stay behind on History.
+      await tester.pageBack();
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(
+        FocusManager.instance.primaryFocus?.context?.widget is EditableText,
+        isFalse,
+        reason: 'keyboard closes when leaving the editor',
+      );
+      await binding.takeScreenshot('pj9-history-after');
+    },
+  );
 }
 
 class _Backend implements PurchaseBackend {
