@@ -58,6 +58,7 @@ class SettingsService {
   static const String _kLastSeenAt = 'last_seen_at';
   static const String _kOfferDismissed = 'trial_offer_dismissed';
   static const String _kCustomExercises = 'custom_exercises';
+  static const String _kRetiredExercises = 'retired_exercises';
   static const String _kDayPlan = 'day_plan';
   static const String _kReminderOn = 'reminder_enabled';
   static const String _kReminderAt = 'reminder_minute_of_day';
@@ -134,9 +135,23 @@ class SettingsService {
   /// Stored as JSON rather than as separate keys: the list is small, it is only
   /// ever read and written whole, and one blob keeps a half-written edit from
   /// leaving an exercise with a name but no instrument.
-  Future<List<Exercise>> customExercises() async {
+  Future<List<Exercise>> customExercises() => _readExercises(_kCustomExercises);
+
+  /// Removed ones, kept for their names on old sessions.
+  Future<List<Exercise>> retiredExercises() =>
+      _readExercises(_kRetiredExercises);
+
+  Future<void> setRetiredExercises(List<Exercise> exercises) async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_kCustomExercises);
+    await prefs.setString(
+      _kRetiredExercises,
+      jsonEncode([for (final e in exercises) writeCustomExercise(e)]),
+    );
+  }
+
+  Future<List<Exercise>> _readExercises(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(key);
     if (raw == null || raw.isEmpty) return const [];
     try {
       final decoded = jsonDecode(raw);

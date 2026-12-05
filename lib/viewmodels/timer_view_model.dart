@@ -115,6 +115,13 @@ class TimerViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Lets go of an exercise the user just removed, unless it is being timed.
+  void forgetExercise(String id) {
+    if (_status != TimerStatus.idle || _exercise?.id != id) return;
+    _exercise = null;
+    notifyListeners();
+  }
+
   void start() {
     if (_exercise == null || _status == TimerStatus.running) return;
     _status = TimerStatus.running;

@@ -284,6 +284,27 @@ List<Exercise> get customExercises => _custom;
 List<Exercise> exercisesFor(InstrumentFilter filter) =>
     allExercises.where((e) => filter.includes(e.instrument)).toList();
 
+/// Exercises the user removed, kept only so their name can still be shown on
+/// the sessions logged against them. Never offered in a picker.
+List<Exercise> _retired = const [];
+
+void setRetiredExercises(List<Exercise> exercises) {
+  _retired = List.unmodifiable(exercises);
+}
+
+List<Exercise> get retiredExercises => _retired;
+
+/// The name to show for [id]: the live exercise, else the one it had before it
+/// was removed, never the raw stored id (a tester saw `custom_1796…` on screen).
+String exerciseName(String id) {
+  final live = exerciseById(id);
+  if (live != null) return live.name;
+  for (final e in _retired) {
+    if (e.id == id) return e.name;
+  }
+  return isCustomExercise(id) ? 'Removed exercise' : id;
+}
+
 /// Looks up an exercise by its stored [id], or `null` if unknown.
 ///
 /// Null is a real answer, not a failure: a session can outlive the exercise it

@@ -133,7 +133,7 @@ class _PlanRow extends StatelessWidget {
     final plan = context.watch<PlanViewModel>();
     final done = plan.isDone(item);
     final exercise = exerciseById(item.exerciseId);
-    final name = exercise?.name ?? item.exerciseId;
+    final name = exerciseName(item.exerciseId);
     // The picked line is the one on the timer: outlined and opened so it is
     // plain which exercise Start will run.
     final picked =

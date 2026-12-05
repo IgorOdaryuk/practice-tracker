@@ -80,9 +80,13 @@ void main() {
     final metronome = Provider.of<MetronomeViewModel>(ctx, listen: false);
     final timer = Provider.of<TimerViewModel>(ctx, listen: false);
 
+    await tester.ensureVisible(find.textContaining('Start').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Start').first);
     await tester.pump(const Duration(seconds: 2));
     expect(timer.isRunning, isTrue);
+    await tester.ensureVisible(find.byTooltip('Start the click'));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byTooltip('Start the click'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(metronome.playing, isTrue);

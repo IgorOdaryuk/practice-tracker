@@ -199,6 +199,8 @@ void main() {
     // Metronome, reached from the timer's app bar. Started and stopped for
     // real — the engine is silent here, but everything up to it runs.
     await openTab(tester, 'Practice');
+    await tester.ensureVisible(find.byIcon(Icons.graphic_eq));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.graphic_eq));
     await tester.pumpAndSettle();
     expect(find.text('BPM'), findsOneWidget);

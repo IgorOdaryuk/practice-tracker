@@ -123,7 +123,7 @@ class _SessionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final name = exerciseById(session.exerciseId)?.name ?? session.exerciseId;
+    final name = exerciseName(session.exerciseId);
     final when = session.startedAt;
 
     return Dismissible(

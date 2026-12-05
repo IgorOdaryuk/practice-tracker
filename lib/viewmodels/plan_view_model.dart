@@ -114,6 +114,20 @@ class PlanViewModel extends ChangeNotifier {
     await _settings.setDayPlan(next);
   }
 
+  /// Takes a removed exercise off today's plan: a line for something that no
+  /// longer exists can't be started, and showed up as a raw id (tester, 05.12).
+  Future<void> dropExercise(String exerciseId) async {
+    await _ready;
+    final kept = [
+      for (final item in _plan.items)
+        if (item.exerciseId != exerciseId) item,
+    ];
+    if (kept.length == _plan.items.length) return;
+    _plan = DayPlan(date: _plan.date, items: kept);
+    _notify();
+    await _settings.setDayPlan(_plan);
+  }
+
   Future<void> clear() async {
     await _ready;
     _plan = DayPlan.empty(_now());

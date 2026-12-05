@@ -10,6 +10,7 @@ import '../../viewmodels/exercises_view_model.dart';
 import '../../viewmodels/reminder_view_model.dart';
 import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
+import '../../viewmodels/timer_view_model.dart';
 import '../backup/backup_screen.dart';
 import '../paywall/pro_sheet.dart';
 import '../widgets/gradient_background.dart';
@@ -237,8 +238,11 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
             trailing: IconButton(
               icon: const Icon(Icons.close, size: 20),
               tooltip: 'Remove',
-              onPressed: () =>
-                  context.read<ExercisesViewModel>().remove(exercise.id),
+              onPressed: () {
+                context.read<PlanViewModel>().dropExercise(exercise.id);
+                context.read<TimerViewModel>().forgetExercise(exercise.id);
+                context.read<ExercisesViewModel>().remove(exercise.id);
+              },
             ),
           ),
         if (exercises.exercises.isNotEmpty) const SizedBox(height: 8),

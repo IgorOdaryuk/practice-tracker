@@ -277,7 +277,9 @@ class KpiTile extends StatelessWidget {
                     fontSize: 34,
                     height: 1.05,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: -1.2,
+                    // Tighter than this and the slash in "4/7" ran into the 7
+                    // (tester, 05.12).
+                    letterSpacing: -0.2,
                     color: Colors.white,
                   ),
                 ),

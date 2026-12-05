@@ -339,8 +339,7 @@ class _DayDetail extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            exerciseById(session.exerciseId)?.name ??
-                                session.exerciseId,
+                            exerciseName(session.exerciseId),
                             style: theme.textTheme.bodyMedium,
                           ),
                         ),

@@ -40,7 +40,9 @@ class ExercisesViewModel extends ChangeNotifier {
 
   Future<void> load() async {
     final stored = await _settings.customExercises();
+    final retired = await _settings.retiredExercises();
     if (_disposed) return;
+    setRetiredExercises(retired);
     _exercises = stored;
     // Publish to the catalogue the rest of the app reads.
     setCustomExercises(stored);
@@ -76,9 +78,19 @@ class ExercisesViewModel extends ChangeNotifier {
   /// Sessions already logged against it are deliberately left alone: they are
   /// time this person actually spent, and deleting them to tidy up a list would
   /// silently rewrite their history and their streak. The session keeps the id,
-  /// and the history screen shows it as stored.
+  /// and the history screen still shows its name.
   Future<void> remove(String id) async {
     await _ready;
+    final gone = _exercises.where((e) => e.id == id).toList();
+    if (gone.isNotEmpty) {
+      final retired = [
+        for (final e in retiredExercises)
+          if (e.id != id) e,
+        ...gone,
+      ];
+      setRetiredExercises(retired);
+      await _settings.setRetiredExercises(retired);
+    }
     await _replace([
       for (final e in _exercises)
         if (e.id != id) e,
