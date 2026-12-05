@@ -125,8 +125,8 @@ class _MetronomeGuardState extends State<_MetronomeGuard>
     // notification shade, where the player has not left.
     if (state != AppLifecycleState.paused) return;
     final metronome = context.read<MetronomeViewModel>();
+    // Leaving the app always silences the click, session or not.
     if (!metronome.playing) return;
-    if (context.read<TimerViewModel>().isRunning) return;
     metronome.stop();
   }
 
