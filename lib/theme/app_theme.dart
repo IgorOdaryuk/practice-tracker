@@ -78,6 +78,15 @@ ThemeData buildAppTheme() {
     // Transparent so the backdrop (painted once, app-wide) shows through.
     scaffoldBackgroundColor: Colors.transparent,
     canvasColor: Colors.transparent,
+    // A plain cross-fade between screens. The iOS slide dragged a second copy
+    // of the backdrop across the first with a dark edge shadow, which the tester
+    // saw as the background blinking on every push and pop.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.iOS: _FadePageTransitionsBuilder(),
+        TargetPlatform.android: _FadePageTransitionsBuilder(),
+      },
+    ),
     textTheme: text.copyWith(
       headlineMedium: text.headlineMedium?.copyWith(
         fontWeight: FontWeight.w700,
@@ -245,5 +254,21 @@ ThemeData buildAppTheme() {
         side: const BorderSide(color: AppColors.cardBorder),
       ),
     ),
+  );
+}
+
+class _FadePageTransitionsBuilder extends PageTransitionsBuilder {
+  const _FadePageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => FadeTransition(
+    opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+    child: child,
   );
 }

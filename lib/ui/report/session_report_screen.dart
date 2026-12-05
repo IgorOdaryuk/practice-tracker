@@ -8,7 +8,6 @@ import '../../utils/duration_format.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../widgets/exercise_visuals.dart';
 import '../widgets/gradient_background.dart';
-import '../widgets/reward_glyphs.dart';
 import '../widgets/design_kit.dart';
 import '../widgets/weekly_report.dart';
 
@@ -97,8 +96,6 @@ class SessionReportScreen extends StatelessWidget {
                     color: AppColors.sun,
                     child: Row(
                       children: [
-                        const BeatsNote(size: 40, color: AppColors.navyDeep),
-                        const SizedBox(width: 14),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
