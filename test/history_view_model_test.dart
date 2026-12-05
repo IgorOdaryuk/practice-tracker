@@ -5,30 +5,32 @@ import 'package:practice_tracker/viewmodels/history_view_model.dart';
 import 'fakes.dart';
 
 PracticeSession session(DateTime at, {int seconds = 600}) => PracticeSession(
-      exerciseId: 'bass_groove',
-      durationSeconds: seconds,
-      startedAt: at,
-    );
+  exerciseId: 'bass_groove',
+  durationSeconds: seconds,
+  startedAt: at,
+);
 
 void main() {
-  test('sessions are ordered newest-first regardless of insert order',
-      () async {
-    final repo = FakePracticeRepository();
-    final vm = HistoryViewModel(repo);
-    await vm.load();
+  test(
+    'sessions are ordered newest-first regardless of insert order',
+    () async {
+      final repo = FakePracticeRepository();
+      final vm = HistoryViewModel(repo);
+      await vm.load();
 
-    // Add out of chronological order (a back-dated entry after a recent one).
-    await vm.add(session(DateTime(2026, 7, 15)));
-    await vm.add(session(DateTime(2026, 7, 10))); // back-dated
-    await vm.add(session(DateTime(2026, 7, 20)));
+      // Add out of chronological order (a back-dated entry after a recent one).
+      await vm.add(session(DateTime(2026, 7, 15)));
+      await vm.add(session(DateTime(2026, 7, 10))); // back-dated
+      await vm.add(session(DateTime(2026, 7, 20)));
 
-    final dates = vm.sessions.map((s) => s.startedAt).toList();
-    expect(dates, [
-      DateTime(2026, 7, 20),
-      DateTime(2026, 7, 15),
-      DateTime(2026, 7, 10),
-    ]);
-  });
+      final dates = vm.sessions.map((s) => s.startedAt).toList();
+      expect(dates, [
+        DateTime(2026, 7, 20),
+        DateTime(2026, 7, 15),
+        DateTime(2026, 7, 10),
+      ]);
+    },
+  );
 
   test('add then delete removes exactly that session', () async {
     final repo = FakePracticeRepository();
@@ -40,7 +42,8 @@ void main() {
     expect(vm.sessions, hasLength(2));
 
     final target = vm.sessions.firstWhere(
-        (s) => s.startedAt == DateTime(2026, 7, 15));
+      (s) => s.startedAt == DateTime(2026, 7, 15),
+    );
     await vm.delete(target.id!);
 
     expect(vm.sessions, hasLength(1));
@@ -55,10 +58,9 @@ void main() {
     await vm.add(session(DateTime(2026, 7, 15), seconds: 600));
     final original = vm.sessions.single;
 
-    await vm.update(original.copyWith(
-      durationSeconds: 1800,
-      note: 'fixed the timing',
-    ));
+    await vm.update(
+      original.copyWith(durationSeconds: 1800, note: 'fixed the timing'),
+    );
 
     expect(vm.sessions, hasLength(1));
     expect(vm.sessions.single.id, original.id);

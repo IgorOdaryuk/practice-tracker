@@ -16,8 +16,9 @@ void main() {
     });
 
     test('planning spends the budget', () {
-      final plan = DayPlan.empty(today)
-          .add(exerciseId: 'scales', minutes: 8, budgetMinutes: 20)!;
+      final plan = DayPlan.empty(
+        today,
+      ).add(exerciseId: 'scales', minutes: 8, budgetMinutes: 20)!;
 
       expect(plan.plannedMinutes, 8);
       expect(plan.remaining(20), 12);
@@ -26,8 +27,9 @@ void main() {
     test('what does not fit is refused, not trimmed', () {
       // Quietly handing back eight minutes when fifteen were asked for is the
       // app lying about someone's own day.
-      final plan = DayPlan.empty(today)
-          .add(exerciseId: 'scales', minutes: 12, budgetMinutes: 20)!;
+      final plan = DayPlan.empty(
+        today,
+      ).add(exerciseId: 'scales', minutes: 12, budgetMinutes: 20)!;
 
       expect(
         plan.add(exerciseId: 'groove', minutes: 15, budgetMinutes: 20),
@@ -37,16 +39,18 @@ void main() {
     });
 
     test('filling the budget exactly is allowed', () {
-      final plan = DayPlan.empty(today)
-          .add(exerciseId: 'scales', minutes: 20, budgetMinutes: 20);
+      final plan = DayPlan.empty(
+        today,
+      ).add(exerciseId: 'scales', minutes: 20, budgetMinutes: 20);
 
       expect(plan, isNotNull);
       expect(plan!.remaining(20), 0);
     });
 
     test('one more minute past a full plan is refused', () {
-      final full = DayPlan.empty(today)
-          .add(exerciseId: 'scales', minutes: 20, budgetMinutes: 20)!;
+      final full = DayPlan.empty(
+        today,
+      ).add(exerciseId: 'scales', minutes: 20, budgetMinutes: 20)!;
 
       expect(
         full.add(exerciseId: 'groove', minutes: 1, budgetMinutes: 20),
@@ -57,18 +61,23 @@ void main() {
     test('remaining never goes negative, even if the budget shrinks', () {
       // Lowering the daily goal after planning must not produce a nonsense
       // number on screen.
-      final plan = DayPlan.empty(today)
-          .add(exerciseId: 'scales', minutes: 20, budgetMinutes: 20)!;
+      final plan = DayPlan.empty(
+        today,
+      ).add(exerciseId: 'scales', minutes: 20, budgetMinutes: 20)!;
 
       expect(plan.remaining(10), 0);
     });
 
     test('zero and negative minutes are not a plan', () {
       final plan = DayPlan.empty(today);
-      expect(plan.add(exerciseId: 'scales', minutes: 0, budgetMinutes: 20),
-          isNull);
-      expect(plan.add(exerciseId: 'scales', minutes: -5, budgetMinutes: 20),
-          isNull);
+      expect(
+        plan.add(exerciseId: 'scales', minutes: 0, budgetMinutes: 20),
+        isNull,
+      );
+      expect(
+        plan.add(exerciseId: 'scales', minutes: -5, budgetMinutes: 20),
+        isNull,
+      );
     });
   });
 
@@ -83,8 +92,9 @@ void main() {
     });
 
     test('and still respects the ceiling', () {
-      final plan = DayPlan.empty(today)
-          .add(exerciseId: 'scales', minutes: 15, budgetMinutes: 20)!;
+      final plan = DayPlan.empty(
+        today,
+      ).add(exerciseId: 'scales', minutes: 15, budgetMinutes: 20)!;
 
       expect(
         plan.add(exerciseId: 'scales', minutes: 10, budgetMinutes: 20),
@@ -95,17 +105,18 @@ void main() {
 
   group('removing', () {
     test('frees the budget again', () {
-      final plan = DayPlan.empty(today)
-          .add(exerciseId: 'scales', minutes: 12, budgetMinutes: 20)!
-          .removeAt(0);
+      final plan = DayPlan.empty(
+        today,
+      ).add(exerciseId: 'scales', minutes: 12, budgetMinutes: 20)!.removeAt(0);
 
       expect(plan.isEmpty, isTrue);
       expect(plan.remaining(20), 20);
     });
 
     test('an index that is not there changes nothing', () {
-      final plan = DayPlan.empty(today)
-          .add(exerciseId: 'scales', minutes: 12, budgetMinutes: 20)!;
+      final plan = DayPlan.empty(
+        today,
+      ).add(exerciseId: 'scales', minutes: 12, budgetMinutes: 20)!;
 
       expect(plan.removeAt(5).items, hasLength(1));
       expect(plan.removeAt(-1).items, hasLength(1));

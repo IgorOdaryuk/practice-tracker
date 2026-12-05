@@ -19,11 +19,13 @@ void main() {
     // moment for the rest of the session — the app would stay broken until it
     // was killed, and the Retry button in the UI would be a decoration.
     var attempts = 0;
-    final service = DatabaseService(opener: (path) async {
-      attempts++;
-      if (attempts == 1) throw StateError('database is locked');
-      return openInMemory(path);
-    });
+    final service = DatabaseService(
+      opener: (path) async {
+        attempts++;
+        if (attempts == 1) throw StateError('database is locked');
+        return openInMemory(path);
+      },
+    );
 
     await expectLater(service.database, throwsA(isA<StateError>()));
     final db = await service.database;
@@ -38,10 +40,12 @@ void main() {
     // one connection, not two. The future is cached, not the resolved database,
     // precisely so a concurrent second caller joins the first attempt.
     var attempts = 0;
-    final service = DatabaseService(opener: (path) async {
-      attempts++;
-      return openInMemory(path);
-    });
+    final service = DatabaseService(
+      opener: (path) async {
+        attempts++;
+        return openInMemory(path);
+      },
+    );
 
     final both = await Future.wait([service.database, service.database]);
 
@@ -52,10 +56,12 @@ void main() {
 
   test('close lets the next call open again', () async {
     var attempts = 0;
-    final service = DatabaseService(opener: (path) async {
-      attempts++;
-      return openInMemory(path);
-    });
+    final service = DatabaseService(
+      opener: (path) async {
+        attempts++;
+        return openInMemory(path);
+      },
+    );
 
     await service.database;
     await service.close();

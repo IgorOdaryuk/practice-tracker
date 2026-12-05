@@ -13,7 +13,9 @@ void main() {
   ) async {
     int? picked;
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: YearsStep(onDone: (y) => picked = y))),
+      MaterialApp(
+        home: Scaffold(body: YearsStep(onDone: (y) => picked = y)),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -27,7 +29,10 @@ void main() {
 
   testWidgets('dragging the wheel changes the answer', (tester) async {
     final picked = await pickWith(tester, (tester) async {
-      await tester.drag(find.byType(ListWheelScrollView), const Offset(0, -260));
+      await tester.drag(
+        find.byType(ListWheelScrollView),
+        const Offset(0, -260),
+      );
     });
 
     expect(picked, isNotNull);

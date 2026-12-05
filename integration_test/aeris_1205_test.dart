@@ -12,6 +12,7 @@ import 'package:practice_tracker/models/exercise.dart';
 import 'package:practice_tracker/models/instrument.dart';
 import 'package:practice_tracker/models/practice_session.dart';
 import 'package:practice_tracker/viewmodels/metronome_view_model.dart';
+import 'package:practice_tracker/viewmodels/plan_view_model.dart';
 import 'package:practice_tracker/viewmodels/timer_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,7 +61,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('session: click stops on leaving, report, fade back', (tester) async {
+  testWidgets('session: click stops on leaving, report, fade back', (
+    tester,
+  ) async {
     final repository = await seed();
     final settings = await settingsWith(trialDaysAgo: 1);
     await tester.pumpWidget(
@@ -87,18 +90,30 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(metronome.playing, isFalse, reason: 'click stops in background during a session');
+    expect(
+      metronome.playing,
+      isFalse,
+      reason: 'click stops in background during a session',
+    );
     expect(timer.isRunning, isTrue, reason: 'session keeps running');
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump(const Duration(seconds: 1));
-    expect(metronome.playing, isFalse, reason: 'stays off until started by hand');
+    expect(
+      metronome.playing,
+      isFalse,
+      reason: 'stays off until started by hand',
+    );
 
     // Goal line is locked mid-session.
     await tester.tap(find.textContaining('min today').first);
     await tester.pumpAndSettle();
-    expect(find.text('Daily goal'), findsNothing, reason: 'goal locked mid-session');
+    expect(
+      find.text('Daily goal'),
+      findsNothing,
+      reason: 'goal locked mid-session',
+    );
     await binding.takeScreenshot('pj9-running');
 
     await tester.tap(find.text('Stop').first);
@@ -113,7 +128,9 @@ void main() {
     await tester.tap(find.text('Done').last);
     for (final ms in [60, 60, 60, 60, 60]) {
       await tester.pump(Duration(milliseconds: ms));
-      await binding.takeScreenshot('pj9-pop-${DateTime.now().millisecondsSinceEpoch}');
+      await binding.takeScreenshot(
+        'pj9-pop-${DateTime.now().millisecondsSinceEpoch}',
+      );
     }
     await tester.pumpAndSettle();
     await binding.takeScreenshot('pj9-back');
@@ -129,6 +146,45 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
     await tester.pumpAndSettle();
     await binding.takeScreenshot('pj9-report-scrolled');
+  });
+
+  testWidgets('plan line change sheet and goal floor', (tester) async {
+    final repository = await seed();
+    final settings = await settingsWith(trialDaysAgo: 1);
+    await tester.pumpWidget(
+      PracticeTrackerApp(
+        repository: repository,
+        settings: settings,
+        purchases: _Backend(store: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await binding.convertFlutterSurfaceToImage();
+    await openTab(tester, 'Practice');
+    final ctx = tester.element(find.text('Practice').last);
+    final plan = Provider.of<PlanViewModel>(ctx, listen: false);
+    final list = exercisesFor(InstrumentFilter.bass);
+    await plan.add(list[0].id, 10);
+    await plan.add(list[1].id, 10);
+    await plan.add(list[2].id, 10);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(list[1].name).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Change').first);
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('pj9-change-sheet');
+    await tester.tap(find.text(list[3].name).last);
+    await tester.tap(find.text('5').last);
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('pj9-change-picked');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(plan.plan.items[1].exerciseId, list[3].id);
+    expect(plan.plan.items[1].minutes, 5);
+    await binding.takeScreenshot('pj9-change-saved');
+    await tester.tap(find.textContaining('min today').first);
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('pj9-goal-floor');
   });
 }
 

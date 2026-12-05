@@ -200,8 +200,10 @@ void main() {
         ],
       });
 
-      final result = await BackupService(repository, SettingsService())
-          .import(raw);
+      final result = await BackupService(
+        repository,
+        SettingsService(),
+      ).import(raw);
 
       expect(result.imported, 1);
       expect((await repository.getSessions()).single.tempoBpm, isNull);

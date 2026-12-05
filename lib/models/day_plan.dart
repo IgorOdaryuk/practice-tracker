@@ -84,6 +84,26 @@ class DayPlan {
     return DayPlan(date: date, items: next);
   }
 
+  /// Swaps one line for another exercise and length, in place. Null when the
+  /// new length does not fit, or the exercise is already on another line.
+  DayPlan? replaceAt(
+    int index, {
+    required String exerciseId,
+    required int minutes,
+    required int budgetMinutes,
+  }) {
+    if (index < 0 || index >= items.length) return null;
+    if (minutes < 1 || exerciseId.isEmpty) return null;
+    final others = plannedMinutes - items[index].minutes;
+    if (others + minutes > budgetMinutes) return null;
+    for (var i = 0; i < items.length; i++) {
+      if (i != index && items[i].exerciseId == exerciseId) return null;
+    }
+    final next = [...items];
+    next[index] = PlanItem(exerciseId: exerciseId, minutes: minutes);
+    return DayPlan(date: date, items: next);
+  }
+
   DayPlan removeAt(int index) {
     if (index < 0 || index >= items.length) return this;
     return DayPlan(date: date, items: [...items]..removeAt(index));

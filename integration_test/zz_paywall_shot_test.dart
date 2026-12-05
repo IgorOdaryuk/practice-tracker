@@ -15,14 +15,20 @@ void main() {
   testWidgets('paywall shot', (tester) async {
     (await SharedPreferences.getInstance()).clear();
     final settings = SettingsService();
-    await settings.completeOnboarding(InstrumentFilter.bass,
-        years: 3, goalId: 'groove', dailyGoalSeconds: 30 * 60);
-    await tester.pumpWidget(PracticeTrackerApp(
-      repository: SqflitePracticeRepository(DatabaseService()),
-      settings: settings,
-      purchases: _Backend(),
-      animateBackground: false,
-    ));
+    await settings.completeOnboarding(
+      InstrumentFilter.bass,
+      years: 3,
+      goalId: 'groove',
+      dailyGoalSeconds: 30 * 60,
+    );
+    await tester.pumpWidget(
+      PracticeTrackerApp(
+        repository: SqflitePracticeRepository(DatabaseService()),
+        settings: settings,
+        purchases: _Backend(),
+        animateBackground: false,
+      ),
+    );
     await tester.pumpAndSettle();
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
@@ -41,9 +47,13 @@ class _Backend implements PurchaseBackend {
   Future<bool> isAvailable() async => true;
   @override
   Future<List<StoreProduct>> loadProducts(Set<String> ids) async => const [
-        StoreProduct(id: Products.trial, title: '7-day Trial', price: 'Free'),
-        StoreProduct(id: Products.unlock, title: 'Unlock everything', price: r'$9.99'),
-      ];
+    StoreProduct(id: Products.trial, title: '7-day Trial', price: 'Free'),
+    StoreProduct(
+      id: Products.unlock,
+      title: 'Unlock everything',
+      price: r'$9.99',
+    ),
+  ];
   @override
   Future<void> buy(String productId) async {}
   @override

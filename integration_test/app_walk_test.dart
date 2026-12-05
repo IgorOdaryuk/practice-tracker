@@ -96,8 +96,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('every screen renders on this device without overflow',
-      (tester) async {
+  testWidgets('every screen renders on this device without overflow', (
+    tester,
+  ) async {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
@@ -256,15 +257,13 @@ class _WalkPurchaseBackend implements PurchaseBackend {
 
   @override
   Future<List<StoreProduct>> loadProducts(Set<String> ids) async => const [
-        StoreProduct(id: Products.trial, title: '7-day Trial', price: 'Free'),
-        StoreProduct(id: Products.unlock, title: 'Unlock', price: r'$9.99'),
-      ];
+    StoreProduct(id: Products.trial, title: '7-day Trial', price: 'Free'),
+    StoreProduct(id: Products.unlock, title: 'Unlock', price: r'$9.99'),
+  ];
 
   @override
   Future<void> buy(String productId) async {
-    _controller.add([
-      PurchaseRecord(productId: productId, purchasedAt: null),
-    ]);
+    _controller.add([PurchaseRecord(productId: productId, purchasedAt: null)]);
   }
 
   @override

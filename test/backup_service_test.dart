@@ -30,19 +30,19 @@ void main() {
     DateTime startedAt, {
     int seconds = 600,
     String note = '',
-  }) =>
-      PracticeSession(
-        exerciseId: exerciseId,
-        durationSeconds: seconds,
-        startedAt: startedAt,
-        note: note,
-      );
+  }) => PracticeSession(
+    exerciseId: exerciseId,
+    durationSeconds: seconds,
+    startedAt: startedAt,
+    note: note,
+  );
 
   group('export', () {
     test('carries every session and the onboarding answers', () async {
       await repository.addSession(session('scales', DateTime(2026, 8, 10, 9)));
-      await repository
-          .addSession(session('groove', DateTime(2026, 8, 11, 18), note: 'hi'));
+      await repository.addSession(
+        session('groove', DateTime(2026, 8, 11, 18), note: 'hi'),
+      );
       await settings.completeOnboarding(
         InstrumentFilter.bass,
         years: 7,
@@ -100,7 +100,12 @@ void main() {
     test('round-trips a full export onto an empty device', () async {
       await repository.addSession(session('scales', DateTime(2026, 8, 10, 9)));
       await repository.addSession(
-        session('groove', DateTime(2026, 8, 11, 18), seconds: 900, note: 'swing'),
+        session(
+          'groove',
+          DateTime(2026, 8, 11, 18),
+          seconds: 900,
+          note: 'swing',
+        ),
       );
       await settings.completeOnboarding(
         InstrumentFilter.bass,
@@ -114,8 +119,11 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final fresh = FakePracticeRepository();
       final freshSettings = SettingsService();
-      final result = await BackupService(fresh, freshSettings, now: () => now)
-          .import(file);
+      final result = await BackupService(
+        fresh,
+        freshSettings,
+        now: () => now,
+      ).import(file);
 
       expect(result.imported, 2);
       expect(result.duplicates, 0);
@@ -134,23 +142,28 @@ void main() {
       expect(await freshSettings.goalId(), 'slap');
     });
 
-    test('importing the same file twice adds nothing the second time', () async {
-      await repository.addSession(session('scales', DateTime(2026, 8, 10, 9)));
-      final file = await backup.export();
+    test(
+      'importing the same file twice adds nothing the second time',
+      () async {
+        await repository.addSession(
+          session('scales', DateTime(2026, 8, 10, 9)),
+        );
+        final file = await backup.export();
 
-      SharedPreferences.setMockInitialValues({});
-      final fresh = FakePracticeRepository();
-      final service = BackupService(fresh, SettingsService(), now: () => now);
+        SharedPreferences.setMockInitialValues({});
+        final fresh = FakePracticeRepository();
+        final service = BackupService(fresh, SettingsService(), now: () => now);
 
-      final first = await service.import(file);
-      final second = await service.import(file);
+        final first = await service.import(file);
+        final second = await service.import(file);
 
-      expect(first.imported, 1);
-      expect(second.imported, 0);
-      expect(second.duplicates, 1);
-      expect(await fresh.getSessions(), hasLength(1));
-      expect(await fresh.getTotalSeconds(), 600);
-    });
+        expect(first.imported, 1);
+        expect(second.imported, 0);
+        expect(second.duplicates, 1);
+        expect(await fresh.getSessions(), hasLength(1));
+        expect(await fresh.getTotalSeconds(), 600);
+      },
+    );
 
     test('keeps work done on the new phone before the restore', () async {
       await repository.addSession(session('scales', DateTime(2026, 8, 10, 9)));
@@ -160,8 +173,11 @@ void main() {
       final fresh = FakePracticeRepository();
       await fresh.addSession(session('groove', DateTime(2026, 8, 15, 20)));
 
-      final result = await BackupService(fresh, SettingsService(), now: () => now)
-          .import(file);
+      final result = await BackupService(
+        fresh,
+        SettingsService(),
+        now: () => now,
+      ).import(file);
 
       expect(result.imported, 1);
       final ids = (await fresh.getSessions()).map((s) => s.exerciseId);
@@ -197,11 +213,13 @@ void main() {
 
   group('a file that cannot be trusted', () {
     Future<BackupImportResult> importSessions(List<Object?> sessions) =>
-        backup.import(jsonEncode({
-          'app': 'practice_tracker',
-          'format': 1,
-          'sessions': sessions,
-        }));
+        backup.import(
+          jsonEncode({
+            'app': 'practice_tracker',
+            'format': 1,
+            'sessions': sessions,
+          }),
+        );
 
     test('rejects text that is not JSON', () {
       expect(
@@ -293,17 +311,19 @@ void main() {
         dailyGoalSeconds: 1800,
       );
 
-      await backup.import(jsonEncode({
-        'app': 'practice_tracker',
-        'format': 1,
-        'sessions': <Object?>[],
-        'settings': {
-          'instrumentFilter': 42,
-          'dailyGoalSeconds': 0,
-          'experienceYears': -3,
-          'goalId': '',
-        },
-      }));
+      await backup.import(
+        jsonEncode({
+          'app': 'practice_tracker',
+          'format': 1,
+          'sessions': <Object?>[],
+          'settings': {
+            'instrumentFilter': 42,
+            'dailyGoalSeconds': 0,
+            'experienceYears': -3,
+            'goalId': '',
+          },
+        }),
+      );
 
       // Everything stays as the device had it: a broken daily goal is invisible
       // and would quietly break streaks forever.

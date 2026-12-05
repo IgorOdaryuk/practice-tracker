@@ -50,8 +50,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a day opens with its share of the goal and what was played',
-      (tester) async {
+  testWidgets('a day opens with its share of the goal and what was played', (
+    tester,
+  ) async {
     await settings.setDailyGoalSeconds(20 * 60);
     await repository.addSession(
       PracticeSession(
@@ -94,8 +95,9 @@ void main() {
     expect(find.textContaining('100%'), findsOneWidget);
   });
 
-  testWidgets('an empty day says so instead of showing nothing',
-      (tester) async {
+  testWidgets('an empty day says so instead of showing nothing', (
+    tester,
+  ) async {
     await pump(tester);
     await tester.tap(find.text('12'));
     await tester.pumpAndSettle();

@@ -14,7 +14,9 @@ import 'package:practice_tracker/ui/path/your_path_screen.dart';
 void main() {
   Future<void> pumpStage(WidgetTester tester, String url) async {
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: WatchButton(url: url))),
+      MaterialApp(
+        home: Scaffold(body: WatchButton(url: url)),
+      ),
     );
     await tester.pumpAndSettle();
   }

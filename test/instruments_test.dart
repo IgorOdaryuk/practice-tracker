@@ -50,7 +50,9 @@ void main() {
         InstrumentFilter.vocals,
         InstrumentFilter.other,
       ]) {
-        SharedPreferences.setMockInitialValues({'instrument_filter': filter.name});
+        SharedPreferences.setMockInitialValues({
+          'instrument_filter': filter.name,
+        });
         expect(await SettingsService().instrumentFilter(), filter);
       }
     });
@@ -71,8 +73,12 @@ void main() {
     });
 
     test('vocals has its presets', () {
-      expect(names(InstrumentFilter.vocals),
-          ['Vocal warm-up', 'Breathing', 'Scales', 'Songs']);
+      expect(names(InstrumentFilter.vocals), [
+        'Vocal warm-up',
+        'Breathing',
+        'Scales',
+        'Songs',
+      ]);
     });
 
     test('other instrument has its presets', () {
@@ -95,8 +101,11 @@ void main() {
 
     test('preset copy has no em dashes', () {
       for (final e in kExercises) {
-        expect(e.name.contains('—') || e.blurb.contains('—'), isFalse,
-            reason: e.id);
+        expect(
+          e.name.contains('—') || e.blurb.contains('—'),
+          isFalse,
+          reason: e.id,
+        );
       }
     });
 

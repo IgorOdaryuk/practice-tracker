@@ -247,7 +247,7 @@ class _PlanRow extends StatelessWidget {
                       ),
                       if (onChange != null)
                         TextButton(
-                          onPressed: onChange,
+                          onPressed: () => _changeLine(context),
                           child: const Text('Change'),
                         ),
                     ],
@@ -255,6 +255,174 @@ class _PlanRow extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+extension on _PlanRow {
+  /// Change on a plan line edits that line: another exercise, another length,
+  /// or both. Lines already in the plan are shown dimmed rather than hidden,
+  /// so it is clear why they cannot be picked twice.
+  Future<void> _changeLine(BuildContext context) async {
+    final plan = context.read<PlanViewModel>();
+    final timer = context.read<TimerViewModel>();
+    final metronome = context.read<MetronomeViewModel>();
+    final exercises = exercisesFor(context.read<AppViewModel>().filter);
+    final saved = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => ChangeNotifierProvider.value(
+        value: plan,
+        child: _ChangeLineSheet(exercises: exercises, index: index, item: item),
+      ),
+    );
+    if (saved == null) return;
+    final exercise = exerciseById(saved);
+    if (exercise == null) return;
+    if (timer.exercise?.id != exercise.id && metronome.playing) {
+      metronome.stop();
+    }
+    timer.selectExercise(exercise);
+    final line = plan.plan.items[index];
+    final left = line.minutes - plan.doneMinutesFor(line);
+    timer.setTarget(left > 0 ? Duration(minutes: left) : null);
+  }
+}
+
+class _ChangeLineSheet extends StatefulWidget {
+  const _ChangeLineSheet({
+    required this.exercises,
+    required this.index,
+    required this.item,
+  });
+
+  final List<Exercise> exercises;
+  final int index;
+  final PlanItem item;
+
+  @override
+  State<_ChangeLineSheet> createState() => _ChangeLineSheetState();
+}
+
+class _ChangeLineSheetState extends State<_ChangeLineSheet> {
+  late String _id = widget.item.exerciseId;
+  late int _minutes = widget.item.minutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final plan = context.watch<PlanViewModel>();
+    final inPlan = {
+      for (final (i, line) in plan.plan.items.indexed)
+        if (i != widget.index) line.exerciseId,
+    };
+    // This line's own minutes are free to move.
+    final room = plan.remainingMinutes + widget.item.minutes;
+    final choices = {
+      for (final m in _AddToPlanSheetState._lengths)
+        if (m <= room) m,
+      if (widget.item.minutes <= room) widget.item.minutes,
+    }.toList()..sort();
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Headline('Change this line', size: 30),
+            const SizedBox(height: 4),
+            Text(
+              'Up to $room min for it today',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textDim,
+              ),
+            ),
+            const SizedBox(height: 14),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.45,
+              ),
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final exercise in widget.exercises)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Opacity(
+                        opacity: inPlan.contains(exercise.id) ? 0.38 : 1,
+                        child: ChoiceCard(
+                          color: AppColors.violetDeep,
+                          selected: _id == exercise.id,
+                          padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+                          leading: Icon(iconForExercise(exercise.id)),
+                          onTap: inPlan.contains(exercise.id)
+                              ? () {}
+                              : () => setState(() => _id = exercise.id),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  exercise.name,
+                                  style: const TextStyle(
+                                    fontFamily: fontFamily,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              if (inPlan.contains(exercise.id))
+                                Text(
+                                  'In plan',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: AppColors.textDim,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (final (i, minutes) in choices.indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: _MinuteChip(
+                      minutes: minutes,
+                      selected: _minutes == minutes,
+                      onTap: () => setState(() => _minutes = minutes),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: !choices.contains(_minutes)
+                  ? null
+                  : () async {
+                      final navigator = Navigator.of(context);
+                      final ok = await context.read<PlanViewModel>().replaceAt(
+                        widget.index,
+                        _id,
+                        _minutes,
+                      );
+                      navigator.pop(ok ? _id : null);
+                    },
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
+              ),
+              child: const Text('Save'),
+            ),
+          ],
         ),
       ),
     );

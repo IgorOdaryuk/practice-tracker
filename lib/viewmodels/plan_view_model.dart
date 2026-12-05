@@ -89,6 +89,22 @@ class PlanViewModel extends ChangeNotifier {
     return true;
   }
 
+  /// Changes one line's exercise and length. False when it does not fit.
+  Future<bool> replaceAt(int index, String exerciseId, int minutes) async {
+    await _ready;
+    final next = _plan.replaceAt(
+      index,
+      exerciseId: exerciseId,
+      minutes: minutes,
+      budgetMinutes: _budgetMinutes,
+    );
+    if (next == null) return false;
+    _plan = next;
+    _notify();
+    await _settings.setDayPlan(next);
+    return true;
+  }
+
   Future<void> removeAt(int index) async {
     await _ready;
     final next = _plan.removeAt(index);

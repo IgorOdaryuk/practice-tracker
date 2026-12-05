@@ -147,8 +147,7 @@ void main() {
     test('is a valid RIFF/WAVE header describing the samples', () {
       final wav = ClickTrack.render(bpm: 120, beatsPerBar: 4).toWav();
 
-      String tag(int at) =>
-          String.fromCharCodes(wav.sublist(at, at + 4));
+      String tag(int at) => String.fromCharCodes(wav.sublist(at, at + 4));
       int u32(int at) =>
           wav[at] | wav[at + 1] << 8 | wav[at + 2] << 16 | wav[at + 3] << 24;
       int u16(int at) => wav[at] | wav[at + 1] << 8;

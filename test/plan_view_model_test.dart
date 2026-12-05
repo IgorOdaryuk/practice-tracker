@@ -20,8 +20,7 @@ void main() {
     settings = SettingsService();
   });
 
-  PlanViewModel build() =>
-      PlanViewModel(repository, settings, now: () => now);
+  PlanViewModel build() => PlanViewModel(repository, settings, now: () => now);
 
   test('the budget is the daily goal, not a separate number', () async {
     await settings.setDailyGoalSeconds(45 * 60);
@@ -104,8 +103,9 @@ void main() {
     // Today starts empty rather than inheriting intentions that already went
     // unmet once.
     await settings.setDayPlan(
-      DayPlan.empty(DateTime(2026, 8, 15))
-          .add(exerciseId: 'bass_scales', minutes: 10, budgetMinutes: 20)!,
+      DayPlan.empty(
+        DateTime(2026, 8, 15),
+      ).add(exerciseId: 'bass_scales', minutes: 10, budgetMinutes: 20)!,
     );
 
     final plan = build();
@@ -127,20 +127,22 @@ void main() {
     expect(reopened.plannedMinutes, 10);
   });
 
-  test('lowering the goal below what is planned shows no negative time',
-      () async {
-    await settings.setDailyGoalSeconds(45 * 60);
-    final plan = build();
-    await plan.ready;
-    await plan.add('bass_scales', 40);
+  test(
+    'lowering the goal below what is planned shows no negative time',
+    () async {
+      await settings.setDailyGoalSeconds(45 * 60);
+      final plan = build();
+      await plan.ready;
+      await plan.add('bass_scales', 40);
 
-    await settings.setDailyGoalSeconds(20 * 60);
-    await plan.refresh();
+      await settings.setDailyGoalSeconds(20 * 60);
+      await plan.refresh();
 
-    expect(plan.remainingMinutes, 0);
-    // And nothing more can be added on top of an already-over plan.
-    expect(await plan.add('bass_groove', 5), isFalse);
-  });
+      expect(plan.remainingMinutes, 0);
+      // And nothing more can be added on top of an already-over plan.
+      expect(await plan.add('bass_groove', 5), isFalse);
+    },
+  );
 
   test('removing frees the time again', () async {
     await settings.setDailyGoalSeconds(20 * 60);

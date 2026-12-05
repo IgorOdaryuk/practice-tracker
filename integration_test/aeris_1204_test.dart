@@ -60,8 +60,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('full access: plan, metronome, calendar, add session',
-      (tester) async {
+  testWidgets('full access: plan, metronome, calendar, add session', (
+    tester,
+  ) async {
     final repository = await seed();
     final settings = await settingsWith(trialDaysAgo: 1);
     await tester.pumpWidget(
@@ -157,7 +158,9 @@ void main() {
     await binding.takeScreenshot('pj-7-free-report-top');
     expect(find.text('CALENDAR'), findsNothing);
     await tester.scrollUntilVisible(
-        find.text('Every month and every session'), 300);
+      find.text('Every month and every session'),
+      300,
+    );
     await tester.pumpAndSettle();
     await binding.takeScreenshot('pj-8-free-report-bottom');
   });

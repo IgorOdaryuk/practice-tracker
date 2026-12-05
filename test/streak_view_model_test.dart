@@ -25,11 +25,13 @@ void main() {
     DateTime day, {
     int seconds = goal,
   }) {
-    return repo.addSession(PracticeSession(
-      exerciseId: 'bass_groove',
-      durationSeconds: seconds,
-      startedAt: DateTime(day.year, day.month, day.day, 12),
-    ));
+    return repo.addSession(
+      PracticeSession(
+        exerciseId: 'bass_groove',
+        durationSeconds: seconds,
+        startedAt: DateTime(day.year, day.month, day.day, 12),
+      ),
+    );
   }
 
   test('current streak counts consecutive met days ending today', () async {

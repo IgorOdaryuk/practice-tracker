@@ -22,18 +22,22 @@ void main() {
     final repo = FakePracticeRepository();
 
     // This week (after Monday midnight).
-    await repo.addSession(PracticeSession(
-      exerciseId: 'bass_groove',
-      durationSeconds: 600,
-      startedAt: weekStart.add(const Duration(hours: 5)),
-    ));
+    await repo.addSession(
+      PracticeSession(
+        exerciseId: 'bass_groove',
+        durationSeconds: 600,
+        startedAt: weekStart.add(const Duration(hours: 5)),
+      ),
+    );
     // Last week — must be excluded even though it's within 7 rolling days
     // would have caught the Sunday before.
-    await repo.addSession(PracticeSession(
-      exerciseId: 'bass_scales',
-      durationSeconds: 999,
-      startedAt: weekStart.subtract(const Duration(hours: 2)),
-    ));
+    await repo.addSession(
+      PracticeSession(
+        exerciseId: 'bass_scales',
+        durationSeconds: 999,
+        startedAt: weekStart.subtract(const Duration(hours: 2)),
+      ),
+    );
 
     final vm = ReportViewModel(repo, now: () => now);
     await vm.load();

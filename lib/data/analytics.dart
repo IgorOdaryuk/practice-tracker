@@ -25,7 +25,7 @@ class Analytics {
 
   /// Mirrors `version:` in pubspec.yaml; a test keeps the two in step.
   static const appVersion = '1.0.9';
-  static const appBuild = '20';
+  static const appBuild = '21';
 
   static Future<String>? _id;
 

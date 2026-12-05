@@ -81,23 +81,19 @@ void main() {
           ChangeNotifierProvider(create: (_) => HistoryViewModel(repository)),
           ChangeNotifierProvider(create: (_) => RewardsViewModel(repository)),
           ChangeNotifierProvider(
-            create: (_) => BackupViewModel(
-              BackupService(repository, settings),
-              transport,
-            ),
+            create: (_) =>
+                BackupViewModel(BackupService(repository, settings), transport),
           ),
         ],
-        child: MaterialApp(
-          theme: buildAppTheme(),
-          home: const BackupScreen(),
-        ),
+        child: MaterialApp(theme: buildAppTheme(), home: const BackupScreen()),
       ),
     );
     await tester.pumpAndSettle();
   }
 
-  testWidgets('backing up hands the transport a named file with the sessions',
-      (tester) async {
+  testWidgets('backing up hands the transport a named file with the sessions', (
+    tester,
+  ) async {
     await repository.addSession(
       PracticeSession(
         exerciseId: 'scales',
@@ -118,8 +114,9 @@ void main() {
     expect(find.textContaining('Backup saved'), findsOneWidget);
   });
 
-  testWidgets('a share sheet the user dismissed is not called a backup',
-      (tester) async {
+  testWidgets('a share sheet the user dismissed is not called a backup', (
+    tester,
+  ) async {
     // The worst possible lie in this feature: telling someone their history is
     // safe when nothing was written anywhere.
     final transport = _FakeTransport(accepted: false);
@@ -146,7 +143,9 @@ void main() {
 
     await pumpScreen(tester, _FakeTransport(incoming: file));
 
-    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Choose a file'));
+    await tester.ensureVisible(
+      find.widgetWithText(OutlinedButton, 'Choose a file'),
+    );
     await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.pumpAndSettle();
 
@@ -154,26 +153,35 @@ void main() {
     expect(await repository.getSessions(), hasLength(1));
   });
 
-  testWidgets('a file that is not a backup says so instead of failing quietly',
-      (tester) async {
-    await pumpScreen(tester, _FakeTransport(incoming: 'a photo, really'));
+  testWidgets(
+    'a file that is not a backup says so instead of failing quietly',
+    (tester) async {
+      await pumpScreen(tester, _FakeTransport(incoming: 'a photo, really'));
 
-    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Choose a file'));
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.widgetWithText(OutlinedButton, 'Choose a file'),
+      );
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining("isn't a Practice Journal backup"),
-        findsOneWidget);
-  });
+      expect(
+        find.textContaining("isn't a Practice Journal backup"),
+        findsOneWidget,
+      );
+    },
+  );
 
-  testWidgets('the transport refusing outright still reaches the user',
-      (tester) async {
+  testWidgets('the transport refusing outright still reaches the user', (
+    tester,
+  ) async {
     await pumpScreen(
       tester,
       _FakeTransport(failure: StateError('picker exploded')),
     );
 
-    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Choose a file'));
+    await tester.ensureVisible(
+      find.widgetWithText(OutlinedButton, 'Choose a file'),
+    );
     await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.pumpAndSettle();
 
@@ -183,7 +191,9 @@ void main() {
   testWidgets('cancelling the picker reports nothing at all', (tester) async {
     await pumpScreen(tester, _FakeTransport());
 
-    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Choose a file'));
+    await tester.ensureVisible(
+      find.widgetWithText(OutlinedButton, 'Choose a file'),
+    );
     await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
     await tester.pumpAndSettle();
 

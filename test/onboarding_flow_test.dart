@@ -12,10 +12,10 @@ void main() {
   });
 
   Widget app([SettingsService? settings]) => PracticeTrackerApp(
-        repository: FakePracticeRepository(),
-        settings: settings ?? SettingsService(),
-        animateBackground: false,
-      );
+    repository: FakePracticeRepository(),
+    settings: settings ?? SettingsService(),
+    animateBackground: false,
+  );
 
   /// Sits through the assembling-logo splash that now precedes the funnel.
   Future<void> passSplash(WidgetTester tester) async {
@@ -51,8 +51,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('full onboarding builds a roadmap shown on the Path tab',
-      (tester) async {
+  testWidgets('full onboarding builds a roadmap shown on the Path tab', (
+    tester,
+  ) async {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
@@ -101,8 +102,9 @@ void main() {
     expect(find.text('now'), findsOneWidget);
   });
 
-  testWidgets('a failed save says so instead of leaving a dead button',
-      (tester) async {
+  testWidgets('a failed save says so instead of leaving a dead button', (
+    tester,
+  ) async {
     // Storage does fail in the wild. On the last screen of the funnel that is
     // the worst possible moment: silently swallowing it leaves the user tapping
     // a button that does nothing, with every answer about to be lost.
@@ -115,8 +117,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(settings.attempts, 1);
-    expect(find.text("Couldn't save your answers, tap to try again"),
-        findsOneWidget);
+    expect(
+      find.text("Couldn't save your answers, tap to try again"),
+      findsOneWidget,
+    );
     // Still in the funnel, with the answers intact rather than thrown away.
     expect(find.text('Build my path'), findsOneWidget);
     expect(find.text('Your path'), findsNothing);
@@ -152,8 +156,9 @@ void main() {
     expect(find.text('Get started'), findsOneWidget);
   });
 
-  testWidgets('drums skip the bass goals and get no bass roadmap',
-      (tester) async {
+  testWidgets('drums skip the bass goals and get no bass roadmap', (
+    tester,
+  ) async {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     await passSplash(tester);
@@ -170,8 +175,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('How much time can you dedicate to practice each day?'),
-        findsOneWidget);
+    expect(
+      find.text('How much time can you dedicate to practice each day?'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('20'));
     await tester.pumpAndSettle();
@@ -209,18 +216,24 @@ void main() {
       'Vocals',
       'Other instrument',
     ]) {
-      expect(find.text(label, skipOffstage: false), findsOneWidget,
-          reason: label);
+      expect(
+        find.text(label, skipOffstage: false),
+        findsOneWidget,
+        reason: label,
+      );
     }
     expect(
-      find.text('Violin, sax, cello, flute or anything else',
-          skipOffstage: false),
+      find.text(
+        'Violin, sax, cello, flute or anything else',
+        skipOffstage: false,
+      ),
       findsOneWidget,
     );
   });
 
-  testWidgets('other instrument finishes onboarding with no bass roadmap',
-      (tester) async {
+  testWidgets('other instrument finishes onboarding with no bass roadmap', (
+    tester,
+  ) async {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     await passSplash(tester);

@@ -31,9 +31,9 @@ class FakePurchaseBackend implements PurchaseBackend {
 
   @override
   Future<List<StoreProduct>> loadProducts(Set<String> ids) async => const [
-        StoreProduct(id: Products.trial, title: '7-day Trial', price: 'Free'),
-        StoreProduct(id: Products.unlock, title: 'Unlock', price: '\$9.99'),
-      ];
+    StoreProduct(id: Products.trial, title: '7-day Trial', price: 'Free'),
+    StoreProduct(id: Products.unlock, title: 'Unlock', price: '\$9.99'),
+  ];
 
   @override
   Future<void> buy(String productId) async {
@@ -79,19 +79,21 @@ void main() {
     expect(vm.unlockPrice, '\$9.99');
   });
 
-  test('"Not now" opens the app without granting access, and is remembered',
-      () async {
-    final vm = await build(FakePurchaseBackend());
-    expect(vm.offerDismissed, isFalse);
+  test(
+    '"Not now" opens the app without granting access, and is remembered',
+    () async {
+      final vm = await build(FakePurchaseBackend());
+      expect(vm.offerDismissed, isFalse);
 
-    await vm.dismissOffer();
-    expect(vm.offerDismissed, isTrue);
-    expect(vm.hasAccess, isFalse);
-    expect(vm.trialStarted, isFalse);
+      await vm.dismissOffer();
+      expect(vm.offerDismissed, isTrue);
+      expect(vm.hasAccess, isFalse);
+      expect(vm.trialStarted, isFalse);
 
-    final again = await build(FakePurchaseBackend());
-    expect(again.offerDismissed, isTrue);
-  });
+      final again = await build(FakePurchaseBackend());
+      expect(again.offerDismissed, isTrue);
+    },
+  );
 
   test('a refunded unlock is taken back on the next launch', () async {
     final backend = FakePurchaseBackend();
@@ -103,22 +105,28 @@ void main() {
 
     // Apple refunds the unlock: it no longer appears among what is owned.
     final refunded = FakePurchaseBackend()
-      ..owned.addAll(backend.owned.where((r) => r.productId != Products.unlock));
+      ..owned.addAll(
+        backend.owned.where((r) => r.productId != Products.unlock),
+      );
     final again = await build(refunded);
     expect(again.unlocked, isFalse);
   });
 
-  test('a store that answers with nothing never takes a paid unlock away',
-      () async {
-    final backend = FakePurchaseBackend();
-    final vm = await build(backend);
-    await vm.unlock();
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-    expect(vm.unlocked, isTrue);
+  test(
+    'a store that answers with nothing never takes a paid unlock away',
+    () async {
+      final backend = FakePurchaseBackend();
+      final vm = await build(backend);
+      await vm.unlock();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(vm.unlocked, isTrue);
 
-    final again = await build(FakePurchaseBackend()); // owns nothing it reports
-    expect(again.unlocked, isTrue);
-  });
+      final again = await build(
+        FakePurchaseBackend(),
+      ); // owns nothing it reports
+      expect(again.unlocked, isTrue);
+    },
+  );
 
   test('the trial can start once the unlock price is known', () async {
     final vm = await build(FakePurchaseBackend());
@@ -178,11 +186,13 @@ void main() {
     expect(vm.trialDaysLeft, 3, reason: 'still counted from the first start');
   });
 
-  test('a returning paid user is not locked out while the store answers',
-      () async {
-    SharedPreferences.setMockInitialValues({'entitlement_unlocked': true});
-    final vm = await build(FakePurchaseBackend(available: false));
+  test(
+    'a returning paid user is not locked out while the store answers',
+    () async {
+      SharedPreferences.setMockInitialValues({'entitlement_unlocked': true});
+      final vm = await build(FakePurchaseBackend(available: false));
 
-    expect(vm.hasAccess, isTrue);
-  });
+      expect(vm.hasAccess, isTrue);
+    },
+  );
 }

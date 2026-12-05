@@ -17,22 +17,33 @@ void main() {
     });
 
     test('halving the tempo doubles the bar', () {
-      final fast =
-          ClickTrack.barSamples(bpm: 120, beatsPerBar: 4, sampleRate: 44100);
-      final slow =
-          ClickTrack.barSamples(bpm: 60, beatsPerBar: 4, sampleRate: 44100);
+      final fast = ClickTrack.barSamples(
+        bpm: 120,
+        beatsPerBar: 4,
+        sampleRate: 44100,
+      );
+      final slow = ClickTrack.barSamples(
+        bpm: 60,
+        beatsPerBar: 4,
+        sampleRate: 44100,
+      );
       expect(slow, fast * 2);
     });
 
-    test('a tempo that does not divide evenly still lands on a whole sample',
-        () {
-      // 90 bpm at 44.1 kHz is 29400 samples per beat exactly, but 140 is not.
-      // The bar must still be an integer, because a loop of fractional length
-      // is what makes a metronome drift.
-      final bar =
-          ClickTrack.barSamples(bpm: 140, beatsPerBar: 4, sampleRate: 44100);
-      expect(bar, (60.0 / 140 * 4 * 44100).round());
-    });
+    test(
+      'a tempo that does not divide evenly still lands on a whole sample',
+      () {
+        // 90 bpm at 44.1 kHz is 29400 samples per beat exactly, but 140 is not.
+        // The bar must still be an integer, because a loop of fractional length
+        // is what makes a metronome drift.
+        final bar = ClickTrack.barSamples(
+          bpm: 140,
+          beatsPerBar: 4,
+          sampleRate: 44100,
+        );
+        expect(bar, (60.0 / 140 * 4 * 44100).round());
+      },
+    );
 
     test('refuses tempi outside what a metronome is for', () {
       expect(
@@ -45,7 +56,8 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => ClickTrack.barSamples(bpm: 120, beatsPerBar: 0, sampleRate: 44100),
+        () =>
+            ClickTrack.barSamples(bpm: 120, beatsPerBar: 0, sampleRate: 44100),
         throwsArgumentError,
       );
     });
@@ -77,8 +89,12 @@ void main() {
         for (var i = 1; i < track.beats.length; i++)
           track.beats[i] - track.beats[i - 1],
       ];
-      expect(gaps.reduce((a, b) => a > b ? a : b) -
-          gaps.reduce((a, b) => a < b ? a : b) <= 1, isTrue);
+      expect(
+        gaps.reduce((a, b) => a > b ? a : b) -
+                gaps.reduce((a, b) => a < b ? a : b) <=
+            1,
+        isTrue,
+      );
     });
 
     test('an odd time signature still divides the bar evenly', () {

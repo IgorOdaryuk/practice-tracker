@@ -186,9 +186,13 @@ Future<void> editDailyGoal(BuildContext context, StreakViewModel streak) async {
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'How long you aim to practice each day',
-                  style: TextStyle(color: Colors.white60),
+                Text(
+                  plan.plannedMinutes > presets.first
+                      ? 'How long you aim to practice each day\n'
+                            'Your plan for today holds ${plan.plannedMinutes} min, '
+                            'remove lines from it to go lower'
+                      : 'How long you aim to practice each day',
+                  style: const TextStyle(color: Colors.white60),
                 ),
                 const SizedBox(height: 20),
                 Wrap(
@@ -199,7 +203,12 @@ Future<void> editDailyGoal(BuildContext context, StreakViewModel streak) async {
                       ChoiceChip(
                         label: Text('$min min'),
                         selected: streak.goalMinutes == min,
-                        onSelected: (_) => Navigator.pop(context, min),
+                        // Below what today's plan already holds would leave
+                        // planned lines with no room: a tester did that and
+                        // did not know what to do with them.
+                        onSelected: min < plan.plannedMinutes
+                            ? null
+                            : (_) => Navigator.pop(context, min),
                       ),
                   ],
                 ),

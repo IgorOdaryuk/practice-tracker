@@ -98,22 +98,25 @@ void main() {
     expect(await repository.getSessions(), hasLength(1));
   });
 
-  test('a discarded run does not leave the target armed for the next', () async {
-    // Otherwise the next session — planned or not — would be cut short by a
-    // finish line nobody set for it.
-    final timer = started(target: const Duration(minutes: 10));
-    now = now.add(const Duration(minutes: 10));
-    timer.refreshFromClock();
-    timer.discard();
+  test(
+    'a discarded run does not leave the target armed for the next',
+    () async {
+      // Otherwise the next session — planned or not — would be cut short by a
+      // finish line nobody set for it.
+      final timer = started(target: const Duration(minutes: 10));
+      now = now.add(const Duration(minutes: 10));
+      timer.refreshFromClock();
+      timer.discard();
 
-    expect(timer.target, isNull);
-    expect(timer.hitTarget, isFalse);
+      expect(timer.target, isNull);
+      expect(timer.hitTarget, isFalse);
 
-    timer.start();
-    now = now.add(const Duration(minutes: 30));
-    timer.refreshFromClock();
-    expect(timer.status, TimerStatus.running);
-  });
+      timer.start();
+      now = now.add(const Duration(minutes: 30));
+      timer.refreshFromClock();
+      expect(timer.status, TimerStatus.running);
+    },
+  );
 
   test('the finish line cannot be moved mid-run', () async {
     final timer = started(target: const Duration(minutes: 10));

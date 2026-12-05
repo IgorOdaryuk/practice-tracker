@@ -45,7 +45,10 @@ void main() {
     test('beginner never sees advanced-only stages', () {
       final stages = buildRoadmap(improv, ExperienceLevel.beginner);
       expect(ids(stages), isNot(contains('Th6'))); // key theory — advanced only
-      expect(ids(stages), isNot(contains('I5'))); // writing lines — advanced only
+      expect(
+        ids(stages),
+        isNot(contains('I5')),
+      ); // writing lines — advanced only
       // Still walks the whole prerequisite chain (Fundamentals → Theory → Improv).
       expect(ids(stages).first, 'F1');
       expect(ids(stages), containsAll(['I1', 'I2', 'I3', 'I4']));
@@ -54,18 +57,23 @@ void main() {
     test('advanced sees the advanced-only target stages', () {
       final stages = buildRoadmap(improv, ExperienceLevel.advanced);
       expect(ids(stages), contains('I5')); // advanced-only, now visible
-      expect(ids(stages).any((id) => id.startsWith('F')), isFalse); // prereqs skipped
+      expect(
+        ids(stages).any((id) => id.startsWith('F')),
+        isFalse,
+      ); // prereqs skipped
     });
   });
 
   group('catalogue integrity', () {
     test('every goal points at real clusters', () {
       for (final goal in kBassGoals) {
-        expect(clusterById(goal.targetClusterId), isNotNull,
-            reason: '${goal.id} target');
+        expect(
+          clusterById(goal.targetClusterId),
+          isNotNull,
+          reason: '${goal.id} target',
+        );
         for (final pid in goal.prereqClusterIds) {
-          expect(clusterById(pid), isNotNull,
-              reason: '${goal.id} prereq $pid');
+          expect(clusterById(pid), isNotNull, reason: '${goal.id} prereq $pid');
         }
       }
     });

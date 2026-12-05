@@ -13,9 +13,9 @@ void main() {
   late bool available;
 
   ReviewPrompt prompt() => ReviewPrompt(
-        isAvailable: () async => available,
-        request: () async => requests++,
-      );
+    isAvailable: () async => available,
+    request: () async => requests++,
+  );
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});

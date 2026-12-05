@@ -42,7 +42,13 @@ void main() {
     for (var daysAgo = minutesByDay.length - 1; daysAgo >= 0; daysAgo--) {
       final minutes = minutesByDay[minutesByDay.length - 1 - daysAgo];
       if (minutes == 0) continue;
-      final day = DateTime(today.year, today.month, today.day - daysAgo, 19, 30);
+      final day = DateTime(
+        today.year,
+        today.month,
+        today.day - daysAgo,
+        19,
+        30,
+      );
       // Split the day across two exercises so the coverage graph has shape.
       final first = exercises[daysAgo % exercises.length];
       final second = exercises[(daysAgo + 2) % exercises.length];

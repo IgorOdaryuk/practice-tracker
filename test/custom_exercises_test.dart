@@ -35,9 +35,9 @@ void main() {
   });
 
   ExercisesViewModel build() => ExercisesViewModel(
-        settings,
-        now: () => clock = clock.add(const Duration(seconds: 1)),
-      );
+    settings,
+    now: () => clock = clock.add(const Duration(seconds: 1)),
+  );
 
   group('adding', () {
     test('a new exercise joins the catalogue the timer reads', () async {
@@ -67,8 +67,10 @@ void main() {
       final vm = build();
       expect(await vm.add('   ', Instrument.bass), isFalse);
       expect(
-        await vm.add('x' * (ExercisesViewModel.maxNameLength + 1),
-            Instrument.bass),
+        await vm.add(
+          'x' * (ExercisesViewModel.maxNameLength + 1),
+          Instrument.bass,
+        ),
         isFalse,
       );
       expect(vm.exercises, isEmpty);
@@ -146,8 +148,10 @@ void main() {
       await reopened.ready;
 
       expect(reopened.exercises.single.name, 'Paradiddles');
-      expect(exercisesFor(InstrumentFilter.bass).map((e) => e.name),
-          contains('Paradiddles'));
+      expect(
+        exercisesFor(InstrumentFilter.bass).map((e) => e.name),
+        contains('Paradiddles'),
+      );
     });
 
     test('corrupt storage falls back to the built-ins, not a crash', () async {
@@ -179,26 +183,30 @@ void main() {
   });
 
   group('backup', () {
-    test('carries the exercises, so restored sessions still have names',
-        () async {
-      final repository = FakePracticeRepository();
-      final vm = build();
-      await vm.add('Paradiddles', Instrument.bass);
-      final id = vm.exercises.single.id;
-      await repository.addSession(session(id, DateTime(2026, 8, 15, 19)));
-      final file = await BackupService(repository, settings).export();
+    test(
+      'carries the exercises, so restored sessions still have names',
+      () async {
+        final repository = FakePracticeRepository();
+        final vm = build();
+        await vm.add('Paradiddles', Instrument.bass);
+        final id = vm.exercises.single.id;
+        await repository.addSession(session(id, DateTime(2026, 8, 15, 19)));
+        final file = await BackupService(repository, settings).export();
 
-      // A new phone that has never heard of this exercise.
-      SharedPreferences.setMockInitialValues({});
-      setCustomExercises(const []);
-      final fresh = FakePracticeRepository();
-      final freshSettings = SettingsService();
-      await BackupService(fresh, freshSettings).import(file);
+        // A new phone that has never heard of this exercise.
+        SharedPreferences.setMockInitialValues({});
+        setCustomExercises(const []);
+        final fresh = FakePracticeRepository();
+        final freshSettings = SettingsService();
+        await BackupService(fresh, freshSettings).import(file);
 
-      expect((await freshSettings.customExercises()).single.name,
-          'Paradiddles');
-      expect(exerciseById(id)?.name, 'Paradiddles');
-    });
+        expect(
+          (await freshSettings.customExercises()).single.name,
+          'Paradiddles',
+        );
+        expect(exerciseById(id)?.name, 'Paradiddles');
+      },
+    );
 
     test('importing twice does not duplicate them', () async {
       final repository = FakePracticeRepository();
@@ -213,28 +221,30 @@ void main() {
       expect(await settings.customExercises(), hasLength(1));
     });
 
-    test('a local exercise is not renamed by one arriving from a backup',
-        () async {
-      // Merge, never replace — the same rule as sessions. The local name is
-      // what the local sessions were logged under.
-      final repository = FakePracticeRepository();
-      final vm = build();
-      await vm.add('Paradiddles', Instrument.bass);
-      final id = vm.exercises.single.id;
+    test(
+      'a local exercise is not renamed by one arriving from a backup',
+      () async {
+        // Merge, never replace — the same rule as sessions. The local name is
+        // what the local sessions were logged under.
+        final repository = FakePracticeRepository();
+        final vm = build();
+        await vm.add('Paradiddles', Instrument.bass);
+        final id = vm.exercises.single.id;
 
-      final raw = jsonEncode({
-        'app': 'practice_tracker',
-        'format': 1,
-        'sessions': <Object?>[],
-        'customExercises': [
-          {'id': id, 'name': 'Renamed elsewhere', 'instrument': 'guitar'},
-        ],
-      });
-      await BackupService(repository, settings).import(raw);
+        final raw = jsonEncode({
+          'app': 'practice_tracker',
+          'format': 1,
+          'sessions': <Object?>[],
+          'customExercises': [
+            {'id': id, 'name': 'Renamed elsewhere', 'instrument': 'guitar'},
+          ],
+        });
+        await BackupService(repository, settings).import(raw);
 
-      final stored = await settings.customExercises();
-      expect(stored, hasLength(1));
-      expect(stored.single.name, 'Paradiddles');
-    });
+        final stored = await settings.customExercises();
+        expect(stored, hasLength(1));
+        expect(stored.single.name, 'Paradiddles');
+      },
+    );
   });
 }

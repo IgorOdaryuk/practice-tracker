@@ -23,10 +23,10 @@ void main() {
   final exercise = kExercises.first;
 
   PracticeSession session(DateTime at, int minutes) => PracticeSession(
-        exerciseId: exercise.id,
-        durationSeconds: minutes * 60,
-        startedAt: at,
-      );
+    exerciseId: exercise.id,
+    durationSeconds: minutes * 60,
+    startedAt: at,
+  );
 
   group('the clock moves', () {
     late DateTime clock;
@@ -37,51 +37,60 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
-    test('a device clock set backwards mid-session cannot show a negative time',
-        () {
-      final vm = TimerViewModel(FakePracticeRepository(), now: now);
-      addTearDown(vm.dispose);
-      vm.selectExercise(exercise);
-      vm.start();
+    test(
+      'a device clock set backwards mid-session cannot show a negative time',
+      () {
+        final vm = TimerViewModel(FakePracticeRepository(), now: now);
+        addTearDown(vm.dispose);
+        vm.selectExercise(exercise);
+        vm.start();
 
-      // The user (or the network) moves the clock back an hour mid-session.
-      clock = clock.subtract(const Duration(hours: 1));
-      vm.refreshFromClock();
+        // The user (or the network) moves the clock back an hour mid-session.
+        clock = clock.subtract(const Duration(hours: 1));
+        vm.refreshFromClock();
 
-      expect(vm.elapsed, Duration.zero);
-      expect(vm.elapsed.isNegative, isFalse);
-    });
+        expect(vm.elapsed, Duration.zero);
+        expect(vm.elapsed.isNegative, isFalse);
+      },
+    );
 
-    test('a session logged one minute before midnight counts on its own day',
-        () async {
-      final repo = FakePracticeRepository();
-      await repo.addSession(session(DateTime(2026, 8, 15, 23, 59), 40));
-      final streak = StreakViewModel(repo, SettingsService(), now: now);
-      addTearDown(streak.dispose);
-      await streak.load();
+    test(
+      'a session logged one minute before midnight counts on its own day',
+      () async {
+        final repo = FakePracticeRepository();
+        await repo.addSession(session(DateTime(2026, 8, 15, 23, 59), 40));
+        final streak = StreakViewModel(repo, SettingsService(), now: now);
+        addTearDown(streak.dispose);
+        await streak.load();
 
-      expect(streak.secondsOn(DateTime(2026, 8, 15)), 40 * 60);
-      expect(streak.secondsOn(DateTime(2026, 8, 16)), 0);
-    });
+        expect(streak.secondsOn(DateTime(2026, 8, 15)), 40 * 60);
+        expect(streak.secondsOn(DateTime(2026, 8, 16)), 0);
+      },
+    );
   });
 
   group('week boundaries', () {
-    test('a session exactly at Monday midnight belongs to the new week',
-        () async {
-      final monday = ReportViewModel.startOfWeek(DateTime(2026, 8, 16, 12));
-      final repo = FakePracticeRepository();
-      await repo.addSession(session(monday, 30));
-      await repo.addSession(
-        session(monday.subtract(const Duration(seconds: 1)), 45),
-      );
+    test(
+      'a session exactly at Monday midnight belongs to the new week',
+      () async {
+        final monday = ReportViewModel.startOfWeek(DateTime(2026, 8, 16, 12));
+        final repo = FakePracticeRepository();
+        await repo.addSession(session(monday, 30));
+        await repo.addSession(
+          session(monday.subtract(const Duration(seconds: 1)), 45),
+        );
 
-      final report = ReportViewModel(repo, now: () => DateTime(2026, 8, 16, 12));
-      addTearDown(report.dispose);
-      await report.load();
+        final report = ReportViewModel(
+          repo,
+          now: () => DateTime(2026, 8, 16, 12),
+        );
+        addTearDown(report.dispose);
+        await report.load();
 
-      expect(report.sessionCount, 1, reason: 'the second one is last week');
-      expect(report.total, const Duration(minutes: 30));
-    });
+        expect(report.sessionCount, 1, reason: 'the second one is last week');
+        expect(report.total, const Duration(minutes: 30));
+      },
+    );
   });
 
   group('streak boundaries', () {
@@ -114,7 +123,11 @@ void main() {
       addTearDown(streak.dispose);
       await streak.load();
 
-      expect(streak.currentStreak, 0, reason: '12 min is under the 20 min goal');
+      expect(
+        streak.currentStreak,
+        0,
+        reason: '12 min is under the 20 min goal',
+      );
 
       await streak.setGoalMinutes(10);
       expect(streak.currentStreak, 4, reason: 'the same days now qualify');
@@ -164,52 +177,64 @@ void main() {
       return vm;
     }
 
-    test('winding the device clock back does not extend the free period',
-        () async {
-      final vm = await build(FakePurchaseBackend(boughtAt: clock));
-      await vm.startTrial();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+    test(
+      'winding the device clock back does not extend the free period',
+      () async {
+        final vm = await build(FakePurchaseBackend(boughtAt: clock));
+        await vm.startTrial();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      // Four days in, the user sets the clock back a year to keep the trial.
-      clock = clock.add(const Duration(days: 4));
-      expect(vm.trialDaysLeft, 3);
+        // Four days in, the user sets the clock back a year to keep the trial.
+        clock = clock.add(const Duration(days: 4));
+        expect(vm.trialDaysLeft, 3);
 
-      clock = clock.subtract(const Duration(days: 365));
-      expect(
-        vm.trialDaysLeft,
-        lessThanOrEqualTo(Products.trialLength.inDays),
-        reason: 'a rolled-back clock must not mint extra days',
-      );
-      expect(vm.trialDaysLeft, 3, reason: 'time is measured from the high mark');
+        clock = clock.subtract(const Duration(days: 365));
+        expect(
+          vm.trialDaysLeft,
+          lessThanOrEqualTo(Products.trialLength.inDays),
+          reason: 'a rolled-back clock must not mint extra days',
+        );
+        expect(
+          vm.trialDaysLeft,
+          3,
+          reason: 'time is measured from the high mark',
+        );
 
-      // And once the period is genuinely over, going back does not reopen it.
-      clock = clock.add(const Duration(days: 365 + 10));
-      expect(vm.hasAccess, isFalse);
-      clock = clock.subtract(const Duration(days: 20));
-      expect(vm.hasAccess, isFalse, reason: 'the past cannot buy access back');
-    });
+        // And once the period is genuinely over, going back does not reopen it.
+        clock = clock.add(const Duration(days: 365 + 10));
+        expect(vm.hasAccess, isFalse);
+        clock = clock.subtract(const Duration(days: 20));
+        expect(
+          vm.hasAccess,
+          isFalse,
+          reason: 'the past cannot buy access back',
+        );
+      },
+    );
 
-    test('a trial and a purchase arriving together leave the user unlocked',
-        () async {
-      final backend = FakePurchaseBackend(boughtAt: clock);
-      final vm = await build(backend);
+    test(
+      'a trial and a purchase arriving together leave the user unlocked',
+      () async {
+        final backend = FakePurchaseBackend(boughtAt: clock);
+        final vm = await build(backend);
 
-      await vm.startTrial();
-      await vm.unlock();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+        await vm.startTrial();
+        await vm.unlock();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      clock = clock.add(const Duration(days: 999));
-      expect(vm.hasAccess, isTrue);
-    });
+        clock = clock.add(const Duration(days: 999));
+        expect(vm.hasAccess, isTrue);
+      },
+    );
 
     test('the last hour of the trial still grants access', () async {
       final vm = await build(FakePurchaseBackend(boughtAt: clock));
       await vm.startTrial();
       await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      clock = clock.add(const Duration(days: 7)).subtract(
-            const Duration(hours: 1),
-          );
+      clock = clock
+          .add(const Duration(days: 7))
+          .subtract(const Duration(hours: 1));
       expect(vm.hasAccess, isTrue, reason: 'still inside seven days');
 
       clock = clock.add(const Duration(hours: 2));

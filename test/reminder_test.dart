@@ -109,12 +109,20 @@ void main() {
     test('refuses a time that is not a time', () {
       expect(
         () => ReminderPlan.occurrences(
-            now: now, hour: 24, minute: 0, goalMetToday: false),
+          now: now,
+          hour: 24,
+          minute: 0,
+          goalMetToday: false,
+        ),
         throwsArgumentError,
       );
       expect(
         () => ReminderPlan.occurrences(
-            now: now, hour: 9, minute: 60, goalMetToday: false),
+          now: now,
+          hour: 9,
+          minute: 60,
+          goalMetToday: false,
+        ),
         throwsArgumentError,
       );
     });

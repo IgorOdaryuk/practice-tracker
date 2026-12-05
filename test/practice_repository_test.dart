@@ -49,34 +49,43 @@ void main() {
 
   test('getSessionsSince filters by start time', () async {
     final now = DateTime(2026, 7, 11, 12);
-    await repo.addSession(PracticeSession(
-      exerciseId: 'guitar_scales',
-      durationSeconds: 120,
-      startedAt: now.subtract(const Duration(days: 10)), // old
-    ));
-    await repo.addSession(PracticeSession(
-      exerciseId: 'guitar_picking',
-      durationSeconds: 240,
-      startedAt: now.subtract(const Duration(days: 2)), // within a week
-    ));
+    await repo.addSession(
+      PracticeSession(
+        exerciseId: 'guitar_scales',
+        durationSeconds: 120,
+        startedAt: now.subtract(const Duration(days: 10)), // old
+      ),
+    );
+    await repo.addSession(
+      PracticeSession(
+        exerciseId: 'guitar_picking',
+        durationSeconds: 240,
+        startedAt: now.subtract(const Duration(days: 2)), // within a week
+      ),
+    );
 
-    final recent =
-        await repo.getSessionsSince(now.subtract(const Duration(days: 7)));
+    final recent = await repo.getSessionsSince(
+      now.subtract(const Duration(days: 7)),
+    );
     expect(recent, hasLength(1));
     expect(recent.single.exerciseId, 'guitar_picking');
   });
 
   test('getTotalSeconds sums every session', () async {
-    await repo.addSession(PracticeSession(
-      exerciseId: 'bass_scales',
-      durationSeconds: 60,
-      startedAt: DateTime(2026, 7, 10),
-    ));
-    await repo.addSession(PracticeSession(
-      exerciseId: 'bass_arps',
-      durationSeconds: 90,
-      startedAt: DateTime(2026, 7, 11),
-    ));
+    await repo.addSession(
+      PracticeSession(
+        exerciseId: 'bass_scales',
+        durationSeconds: 60,
+        startedAt: DateTime(2026, 7, 10),
+      ),
+    );
+    await repo.addSession(
+      PracticeSession(
+        exerciseId: 'bass_arps',
+        durationSeconds: 90,
+        startedAt: DateTime(2026, 7, 11),
+      ),
+    );
 
     expect(await repo.getTotalSeconds(), 150);
   });
@@ -86,17 +95,21 @@ void main() {
   });
 
   test('updateSession overwrites the row by id', () async {
-    final saved = await repo.addSession(PracticeSession(
-      exerciseId: 'bass_groove',
-      durationSeconds: 300,
-      startedAt: DateTime(2026, 7, 11, 9),
-    ));
+    final saved = await repo.addSession(
+      PracticeSession(
+        exerciseId: 'bass_groove',
+        durationSeconds: 300,
+        startedAt: DateTime(2026, 7, 11, 9),
+      ),
+    );
 
-    await repo.updateSession(saved.copyWith(
-      durationSeconds: 900,
-      startedAt: DateTime(2026, 7, 10, 8),
-      note: 'corrected',
-    ));
+    await repo.updateSession(
+      saved.copyWith(
+        durationSeconds: 900,
+        startedAt: DateTime(2026, 7, 10, 8),
+        note: 'corrected',
+      ),
+    );
 
     final all = await repo.getSessions();
     expect(all, hasLength(1));
@@ -108,26 +121,32 @@ void main() {
 
   test('updateSession rejects a session with no id', () async {
     expect(
-      () => repo.updateSession(PracticeSession(
-        exerciseId: 'bass_groove',
-        durationSeconds: 300,
-        startedAt: DateTime(2026, 7, 11),
-      )),
+      () => repo.updateSession(
+        PracticeSession(
+          exerciseId: 'bass_groove',
+          durationSeconds: 300,
+          startedAt: DateTime(2026, 7, 11),
+        ),
+      ),
       throwsArgumentError,
     );
   });
 
   test('deleteSession removes only the target row', () async {
-    final a = await repo.addSession(PracticeSession(
-      exerciseId: 'bass_scales',
-      durationSeconds: 60,
-      startedAt: DateTime(2026, 7, 10),
-    ));
-    await repo.addSession(PracticeSession(
-      exerciseId: 'bass_arps',
-      durationSeconds: 90,
-      startedAt: DateTime(2026, 7, 11),
-    ));
+    final a = await repo.addSession(
+      PracticeSession(
+        exerciseId: 'bass_scales',
+        durationSeconds: 60,
+        startedAt: DateTime(2026, 7, 10),
+      ),
+    );
+    await repo.addSession(
+      PracticeSession(
+        exerciseId: 'bass_arps',
+        durationSeconds: 90,
+        startedAt: DateTime(2026, 7, 11),
+      ),
+    );
 
     await repo.deleteSession(a.id!);
 
