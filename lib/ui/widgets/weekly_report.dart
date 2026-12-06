@@ -125,8 +125,9 @@ class _GapTag extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.gap.withValues(alpha: 0.5)),
       ),
+      // "gap" read as jargon to a tester; this is an exercise not played yet.
       child: Text(
-        'gap',
+        'not yet',
         style: TextStyle(
           color: AppColors.gap,
           fontSize: 11,

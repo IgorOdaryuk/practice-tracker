@@ -98,9 +98,7 @@ class ReportScreen extends StatelessWidget {
                     color: AppColors.lime,
                     icon: Icons.grid_view_rounded,
                     pill: Pill(
-                      label: gaps == 0
-                          ? 'no gaps'
-                          : '$gaps ${gaps == 1 ? 'gap' : 'gaps'}',
+                      label: gaps == 0 ? 'all played' : '$gaps not played',
                       color: gaps == 0 ? AppColors.lime : AppColors.gap,
                       dense: true,
                     ),

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 /// Store products this app sells.
@@ -128,7 +130,11 @@ class StorePurchaseBackend implements PurchaseBackend {
         StoreProduct(
           id: product.id,
           title: product.title,
-          price: product.price,
+          price: displayPrice(
+            product.price,
+            product.currencyCode,
+            product.rawPrice,
+          ),
         ),
     ];
   }
@@ -186,3 +192,9 @@ class StorePurchaseBackend implements PurchaseBackend {
     _controller.close();
   }
 }
+
+/// Dollars always read as "$11.99". The store formats by the phone's region,
+/// so an English screen on a Ukrainian iPhone showed "11,99 USD".
+@visibleForTesting
+String displayPrice(String storePrice, String currencyCode, double rawPrice) =>
+    currencyCode == 'USD' ? '\$${rawPrice.toStringAsFixed(2)}' : storePrice;
