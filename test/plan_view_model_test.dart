@@ -43,6 +43,30 @@ void main() {
     expect(plan.remainingMinutes, 5);
   });
 
+  test('left open past midnight, the next add starts a fresh day', () async {
+    // A tester added exercises at 00:05 and they were already crossed out:
+    // the plan still held yesterday's minutes from when it was read at 23:50.
+    await settings.setDailyGoalSeconds(60 * 60);
+    var clock = DateTime(2026, 12, 5, 23, 50);
+    await repository.addSession(
+      PracticeSession(
+        exerciseId: 'bass_scales',
+        durationSeconds: 10 * 60,
+        startedAt: DateTime(2026, 12, 5, 21),
+      ),
+    );
+    final plan = PlanViewModel(repository, settings, now: () => clock);
+    await plan.ready;
+    await plan.add('bass_scales', 10);
+    expect(plan.isDone(plan.plan.items.single), isTrue);
+
+    clock = DateTime(2026, 12, 6, 0, 5);
+    expect(await plan.add('bass_scales', 10), isTrue);
+    expect(plan.plan.items, hasLength(1));
+    expect(plan.doneMinutesFor(plan.plan.items.single), 0);
+    expect(plan.isDone(plan.plan.items.single), isFalse);
+  });
+
   test('practice ticks a line off', () async {
     await settings.setDailyGoalSeconds(20 * 60);
     final plan = build();

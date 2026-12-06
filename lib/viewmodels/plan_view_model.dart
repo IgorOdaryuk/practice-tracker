@@ -77,6 +77,7 @@ class PlanViewModel extends ChangeNotifier {
   /// Returns false when it will not fit in what is left of the day.
   Future<bool> add(String exerciseId, int minutes) async {
     await _ready;
+    await refreshIfNewDay();
     final next = _plan.add(
       exerciseId: exerciseId,
       minutes: minutes,
@@ -92,6 +93,7 @@ class PlanViewModel extends ChangeNotifier {
   /// Changes one line's exercise and length. False when it does not fit.
   Future<bool> replaceAt(int index, String exerciseId, int minutes) async {
     await _ready;
+    await refreshIfNewDay();
     final next = _plan.replaceAt(
       index,
       exerciseId: exerciseId,
@@ -107,6 +109,7 @@ class PlanViewModel extends ChangeNotifier {
 
   Future<void> removeAt(int index) async {
     await _ready;
+    await refreshIfNewDay();
     final next = _plan.removeAt(index);
     if (identical(next, _plan)) return;
     _plan = next;
@@ -118,6 +121,7 @@ class PlanViewModel extends ChangeNotifier {
   /// longer exists can't be started, and showed up as a raw id (tester, 05.12).
   Future<void> dropExercise(String exerciseId) async {
     await _ready;
+    await refreshIfNewDay();
     final kept = [
       for (final item in _plan.items)
         if (item.exerciseId != exerciseId) item,
@@ -130,6 +134,7 @@ class PlanViewModel extends ChangeNotifier {
 
   Future<void> clear() async {
     await _ready;
+    await refreshIfNewDay();
     _plan = DayPlan.empty(_now());
     _notify();
     await _settings.setDayPlan(_plan);
@@ -138,6 +143,13 @@ class PlanViewModel extends ChangeNotifier {
   /// Called after a session is saved, and when the goal changes: both move the
   /// numbers this screen shows.
   Future<void> refresh() => load();
+
+  /// Reloads when the clock has passed midnight since the plan was read. The
+  /// app left open overnight kept yesterday's plan and minutes: a tester added
+  /// exercises at 00:05 and they showed as done before she played a note.
+  Future<void> refreshIfNewDay() async {
+    if (_plan.isStale(_now())) await load();
+  }
 
   @override
   void dispose() {

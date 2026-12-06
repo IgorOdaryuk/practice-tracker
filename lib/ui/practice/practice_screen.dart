@@ -20,6 +20,7 @@ import '../report/session_report_screen.dart';
 import '../report/streak_card.dart';
 import '../settings/settings_screen.dart';
 import '../widgets/beats_pill.dart';
+import '../widgets/glass.dart';
 import '../widgets/exercise_visuals.dart';
 import '../widgets/design_kit.dart';
 import 'plan_card.dart';
@@ -65,6 +66,8 @@ class _PracticeScreenState extends State<PracticeScreen>
     // a recoverable draft on the way out.
     if (state == AppLifecycleState.resumed) {
       timer.refreshFromClock();
+      // Back after midnight: today's plan starts empty, not as yesterday's.
+      context.read<PlanViewModel>().refreshIfNewDay();
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
       timer.handleAppPaused();
@@ -278,9 +281,9 @@ class _PracticeScreenState extends State<PracticeScreen>
         // No title: the selected tab already reads "Practice", and repeating it
         // here spent a line of height on saying the same thing twice.
         actions: [
-          IconButton(
+          GlassIconButton(
             tooltip: 'Settings',
-            icon: const Icon(Icons.settings_outlined),
+            icon: Icons.settings_outlined,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
             ),
@@ -295,7 +298,8 @@ class _PracticeScreenState extends State<PracticeScreen>
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              // Top 4 like the other tabs: the free-access card sits at one height.
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   minHeight: constraints.maxHeight - 16,

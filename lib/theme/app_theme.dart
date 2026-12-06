@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/widgets/glass.dart';
+
 /// Palette: the app's violet stays the brand colour; everything around it is
 /// deep navy with frosted glass, plus a set of flat saturated colours for
 /// category cards.
@@ -210,6 +212,17 @@ ThemeData buildAppTheme() {
       trackHeight: 6,
     ),
     dividerTheme: const DividerThemeData(color: AppColors.cardBorder),
+    // Back buttons wear the same glass circle as the top bar actions.
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (context) => const Glass(
+        circle: true,
+        child: Icon(Icons.arrow_back_ios_new, size: 18, color: Colors.white),
+      ),
+      closeButtonIconBuilder: (context) => const Glass(
+        circle: true,
+        child: Icon(Icons.close, size: 20, color: Colors.white),
+      ),
+    ),
     listTileTheme: const ListTileThemeData(iconColor: AppColors.violet),
     dialogTheme: DialogThemeData(
       backgroundColor: AppColors.sheet,

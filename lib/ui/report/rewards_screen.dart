@@ -149,6 +149,9 @@ class _TierRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // One dark ink on every unlocked card: by luminance the coral and sky
+    // cards came out white and the rest black, and a tester asked why.
+    const ink = AppColors.navyDeep;
     final content = Row(
       children: [
         Container(
@@ -177,17 +180,22 @@ class _TierRow extends StatelessWidget {
                   height: 1.1,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.6,
-                  color: unlocked ? AppColors.inkOn(color) : Colors.white,
+                  color: unlocked ? ink : Colors.white,
                 ),
               ),
               const SizedBox(height: 2),
               Row(
                 children: [
+                  // The coin from the balance above, so the price reads as
+                  // Beats without the word.
+                  const BeatsCoin(size: 15),
+                  const SizedBox(width: 5),
                   Text(
-                    '${groupThousands(tier.beats)} Beats',
+                    groupThousands(tier.beats),
+                    semanticsLabel: '${groupThousands(tier.beats)} Beats',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: unlocked
-                          ? AppColors.inkOn(color).withValues(alpha: 0.75)
+                          ? ink.withValues(alpha: 0.75)
                           : AppColors.textDim,
                       fontWeight: FontWeight.w600,
                     ),
@@ -199,7 +207,7 @@ class _TierRow extends StatelessWidget {
         ),
         Icon(
           unlocked ? Icons.check_circle : Icons.lock_outline,
-          color: unlocked ? AppColors.inkOn(color) : Colors.white38,
+          color: unlocked ? ink : Colors.white38,
         ),
       ],
     );

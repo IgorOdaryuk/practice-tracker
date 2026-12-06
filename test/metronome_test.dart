@@ -101,6 +101,21 @@ void main() {
     expect(metronome.bpm, ClickTrack.maxBpm);
   });
 
+  test('the top tempo is 300, and a saved 380 comes back as 300', () async {
+    expect(ClickTrack.maxBpm, 300);
+    await settings.setMetronomeBpm(380);
+    final reopened = MetronomeViewModel(engine, SettingsService());
+    await Future<void>.delayed(Duration.zero);
+    expect(reopened.bpm, 300);
+    await reopened.toggle();
+    // One beat at 300 bpm is a fifth of a second.
+    final track = engine.played.last;
+    expect(
+      track.beats[1] - track.beats[0],
+      (track.sampleRate * 60 / 300).round(),
+    );
+  });
+
   test('the tempo survives a restart of the app', () async {
     final metronome = build();
     await metronome.setBpm(96);

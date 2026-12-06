@@ -248,7 +248,9 @@ class BackupService {
     // reason to drop an otherwise good session — the practice still happened.
     final tempo = entry['tempoBpm'];
     final usableTempo =
-        tempo is int && tempo >= ClickTrack.minBpm && tempo <= ClickTrack.maxBpm
+        tempo is int &&
+            tempo >= ClickTrack.minBpm &&
+            tempo <= ClickTrack.maxRecordedBpm
         ? tempo
         : null;
     return PracticeSession(

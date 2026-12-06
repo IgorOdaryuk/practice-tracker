@@ -140,8 +140,10 @@ class _Tempo extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Slider(
-          value: metronome.bpm.toDouble(),
-          // The full 20–400 range would make every useful tempo a hair's width
+          // The buttons go past the slider's ends; the knob then rests at
+          // the end instead of asserting (it crashed debug builds above 240).
+          value: metronome.bpm.clamp(40, 240).toDouble(),
+          // The full 20–300 range would make every useful tempo a hair's width
           // apart; 40–240 is where practice actually happens, and the buttons
           // still reach the ends.
           min: 40,

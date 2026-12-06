@@ -27,7 +27,7 @@ class YourPathScreen extends StatelessWidget {
       InstrumentFilter.bass =>
         goal == null ? const _NoGoal() : _Roadmap(goal: goal, years: app.years),
       InstrumentFilter.guitar => const _ComingSoon(noun: 'guitar'),
-      InstrumentFilter.drums => const _ComingSoon(noun: 'drum'),
+      InstrumentFilter.drums => const _ComingSoon(noun: 'drums'),
       InstrumentFilter.piano => const _ComingSoon(noun: 'piano'),
       InstrumentFilter.vocals => const _ComingSoon(noun: 'vocals'),
       InstrumentFilter.other => const _ComingSoon(noun: 'your instrument'),
@@ -282,7 +282,9 @@ class _ComingSoon extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.all(20),
+      // Top 4 like every tab, so the free-access card does not jump when you
+      // switch tabs (a tester saw it sit lower here than on Practice).
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
       children: [
         const TrialNotice(),
         const SizedBox(height: 24),

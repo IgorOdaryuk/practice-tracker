@@ -39,7 +39,9 @@ class MetronomeViewModel extends ChangeNotifier {
     final bpm = await _settings.metronomeBpm();
     final beats = await _settings.metronomeBeatsPerBar();
     if (_disposed) return;
-    _bpm = bpm;
+    // A tempo saved when the top was 400 is brought down, or the engine
+    // would refuse to render it.
+    _bpm = bpm.clamp(ClickTrack.minBpm, ClickTrack.maxBpm);
     _beatsPerBar = beats;
     _notify();
   }

@@ -9,6 +9,7 @@ import '../../utils/date_format.dart';
 import '../../utils/duration_format.dart';
 import '../../viewmodels/history_view_model.dart';
 import '../widgets/gradient_background.dart';
+import '../widgets/glass.dart';
 import '../widgets/design_kit.dart';
 import '../widgets/exercise_visuals.dart';
 import 'session_editor_screen.dart';
@@ -43,9 +44,9 @@ class HistoryScreen extends StatelessWidget {
         appBar: AppBar(
           title: const Text('History'),
           actions: [
-            IconButton(
+            GlassIconButton(
               onPressed: () => _openEditor(context),
-              icon: const Icon(Icons.add),
+              icon: Icons.add,
               tooltip: 'Add session',
             ),
           ],

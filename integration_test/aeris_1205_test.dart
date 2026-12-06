@@ -228,6 +228,8 @@ void main() {
       tester.view.viewInsets = FakeViewPadding(
         bottom: 336 * tester.view.devicePixelRatio,
       );
+      await tester.ensureVisible(find.byType(TextField).last);
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(TextField).last);
       await tester.pumpAndSettle();
       await binding.takeScreenshot('pj9-keyboard-note');

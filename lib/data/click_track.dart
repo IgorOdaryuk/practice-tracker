@@ -35,12 +35,15 @@ class ClickTrack {
 
   /// Slowest and fastest tempi worth offering.
   ///
-  /// Below 20 the gap between clicks stops being felt as pulse at all, and
-  /// above 400 the clicks merge into a tone. Both ends are past what any
-  /// practice needs, so they exist to keep nonsense out rather than to limit
-  /// anyone.
+  /// Below 20 the gap between clicks stops being felt as pulse at all. The top
+  /// was 400 until a tester pushed it there and called it silly: 300 is past
+  /// any practice tempo and still reads as a click, not a buzz.
   static const int minBpm = 20;
-  static const int maxBpm = 400;
+  static const int maxBpm = 300;
+
+  /// Tempo a session saved by an older version may carry, when the top was
+  /// 400. Backups keep those: they were really played.
+  static const int maxRecordedBpm = 400;
 
   /// Length of one bar in samples, rounded to the nearest whole sample.
   ///
