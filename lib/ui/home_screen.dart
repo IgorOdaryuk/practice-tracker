@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../data/analytics.dart';
 import '../viewmodels/history_view_model.dart';
+import '../viewmodels/metronome_view_model.dart';
 import '../viewmodels/report_view_model.dart';
 import '../viewmodels/rewards_view_model.dart';
 import '../viewmodels/access_view_model.dart';
@@ -59,6 +60,13 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
     setState(() => _index = index);
+    // The Practice tab stays alive in the IndexedStack, so its click would keep
+    // going under Path, Report or Rewards. Leaving Practice silences it, the
+    // same as leaving the app; the session timer itself keeps running.
+    if (index != 1) {
+      final metronome = context.read<MetronomeViewModel>();
+      if (metronome.playing) metronome.stop();
+    }
     // Refresh the data a tab shows when it becomes visible.
     if (index == 2) {
       context.read<ReportViewModel>().load();
