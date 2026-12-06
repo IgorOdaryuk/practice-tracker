@@ -50,7 +50,7 @@ class TrialNotice extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         'Get Pro now, one payment, no subscription. '
-                        'Nothing is charged unless you tap Unlock.',
+                        'Nothing is charged unless you buy it.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white70,
                           height: 1.3,

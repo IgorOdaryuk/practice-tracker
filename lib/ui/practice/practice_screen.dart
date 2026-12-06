@@ -163,7 +163,11 @@ class _PracticeScreenState extends State<PracticeScreen>
     final metronome = context.read<MetronomeViewModel>();
     // Today's total only refreshes when the Report tab opens; without this a
     // session saved a minute ago would not count toward the goal check below.
-    await streak.load();
+    // Only the nudge depends on it: a failed or slow read must never keep
+    // Stop from stopping (a tester could not stop the timer until a restart).
+    try {
+      await streak.load().timeout(const Duration(seconds: 2));
+    } catch (_) {}
     if (!mounted) return;
     // The "push a little longer" nudge is for stopping short. Once today's
     // goal is covered, or the plan set this run's length, it would only nag.
@@ -276,6 +280,23 @@ class _PracticeScreenState extends State<PracticeScreen>
       }
     }
 
+    final pinControls = timer.status != TimerStatus.review;
+    final controls = _Controls(
+      timer: timer,
+      noteController: _noteController,
+      tempoController: _tempoController,
+      submitting: _submitting,
+      onStop: _handleStop,
+      onSave: _save,
+      // Clears the fields too: a tempo left in the box would show on the next
+      // session without being saved with it.
+      onDiscard: () {
+        _noteController.clear();
+        _tempoController.clear();
+        timer.discard();
+      },
+    );
+
     return Scaffold(
       appBar: AppBar(
         // No title: the selected tab already reads "Practice", and repeating it
@@ -295,124 +316,131 @@ class _PracticeScreenState extends State<PracticeScreen>
       // keyboard in the review state, short screens, landscape, large system
       // text scale). With room to spare the content still spaces out evenly.
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              // Top 4 like the other tabs: the free-access card sits at one height.
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - 16,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Two blocks, not three: everything you read sits in this
-                    // one, the controls are the other. spaceBetween then leaves
-                    // a single gap above the button instead of splitting the
-                    // page around the clock.
-                    //
-                    // The plan is hidden once the timer is running: mid-session
-                    // the only thing worth seeing is the clock, and a checklist
-                    // over it is the fiddling this feature is meant to remove.
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // The free period, on the first screen: after "Start my
-                        // 7 days" a tester went looking for it in her Apple
-                        // subscriptions and found nothing.
-                        // Idle only: mid-session it pushed the dial down and
-                        // the page scrolled under the top bar.
-                        if (timer.status == TimerStatus.idle)
-                          const TrialNotice(),
-                        // The day reads first, as one big centred dial: how far
-                        // today is toward the goal, with the clock in its bowl.
-                        _DayArc(
-                          timer: timer,
-                          status: Text(
-                            switch (timer.status) {
-                              TimerStatus.idle => 'Ready when you are',
-                              TimerStatus.running => 'Keep going',
-                              // A planned run that ran its course is not the
-                              // same as giving up early, and must never be
-                              // teased for it: the app set that length itself.
-                              TimerStatus.review when timer.hitTarget =>
-                                "That's your time",
-                              TimerStatus.review =>
-                                timer.elapsed.inSeconds <= teaseUpToSeconds
-                                    ? 'Are you serious?'
-                                    : 'Nice, log it below',
-                            },
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: AppColors.textDim,
-                            ),
+        child: Column(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    // Top 4 like the other tabs: the free-access card sits at one height.
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight - 16,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          // Two blocks, not three: everything you read sits in this
+                          // one, the controls are the other. spaceBetween then leaves
+                          // a single gap above the button instead of splitting the
+                          // page around the clock.
+                          //
+                          // The plan is hidden once the timer is running: mid-session
+                          // the only thing worth seeing is the clock, and a checklist
+                          // over it is the fiddling this feature is meant to remove.
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // The free period, on the first screen: after "Start my
+                              // 7 days" a tester went looking for it in her Apple
+                              // subscriptions and found nothing.
+                              // Idle only: mid-session it pushed the dial down and
+                              // the page scrolled under the top bar.
+                              if (timer.status == TimerStatus.idle)
+                                const TrialNotice(),
+                              // The day reads first, as one big centred dial: how far
+                              // today is toward the goal, with the clock in its bowl.
+                              _DayArc(
+                                timer: timer,
+                                status: Text(
+                                  switch (timer.status) {
+                                    TimerStatus.idle => 'Ready when you are',
+                                    TimerStatus.running => 'Keep going',
+                                    // A planned run that ran its course is not the
+                                    // same as giving up early, and must never be
+                                    // teased for it: the app set that length itself.
+                                    TimerStatus.review when timer.hitTarget =>
+                                      "That's your time",
+                                    TimerStatus.review =>
+                                      timer.elapsed.inSeconds <=
+                                              teaseUpToSeconds
+                                          ? 'Are you serious?'
+                                          : 'Nice, log it below',
+                                  },
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: AppColors.textDim,
+                                  ),
+                                ),
+                              ),
+                              // A plan row arms the timer to stop by itself. Said
+                              // out loud, or the stop comes as a surprise.
+                              if (timer.target case final target?
+                                  when timer.status != TimerStatus.review)
+                                _TargetLine(
+                                  target: target,
+                                  canClear: timer.status == TimerStatus.idle,
+                                  onClear: () => timer.setTarget(null),
+                                ),
+                              const SizedBox(height: 20),
+                              // The plan is hidden once the timer is running:
+                              // mid-session the only thing worth seeing is the
+                              // clock, and a checklist over it is the fiddling this
+                              // feature is meant to remove.
+                              if (timer.status == TimerStatus.idle) ...[
+                                PlanCard(onChange: _changeExercise),
+                                const SizedBox(height: 12),
+                              ],
+                              // A plan line that is picked opens its own details
+                              // (what it trains, best tempo, Change) inside the
+                              // plan, so the separate card only shows for an
+                              // exercise that is not in today's plan.
+                              if (exercise != null &&
+                                  !(timer.status == TimerStatus.idle &&
+                                      context
+                                          .watch<PlanViewModel>()
+                                          .plan
+                                          .items
+                                          .any(
+                                            (i) => i.exerciseId == exercise.id,
+                                          )))
+                                _ExerciseCard(
+                                  exercise: exercise,
+                                  canChange: timer.status == TimerStatus.idle,
+                                  onChange: _changeExercise,
+                                ),
+                              // The click lives on the timer screen itself: it is
+                              // wanted at the moment you start playing. Hidden in
+                              // review, which is about logging, and the keyboard
+                              // needs the room.
+                              if (timer.status != TimerStatus.review) ...[
+                                const SizedBox(height: 12),
+                                const _MetronomeBar(),
+                              ],
+                              const SizedBox(height: 20),
+                            ],
                           ),
-                        ),
-                        // A plan row arms the timer to stop by itself. Said
-                        // out loud, or the stop comes as a surprise.
-                        if (timer.target case final target?
-                            when timer.status != TimerStatus.review)
-                          _TargetLine(
-                            target: target,
-                            canClear: timer.status == TimerStatus.idle,
-                            onClear: () => timer.setTarget(null),
-                          ),
-                        const SizedBox(height: 20),
-                        // The plan is hidden once the timer is running:
-                        // mid-session the only thing worth seeing is the
-                        // clock, and a checklist over it is the fiddling this
-                        // feature is meant to remove.
-                        if (timer.status == TimerStatus.idle) ...[
-                          PlanCard(onChange: _changeExercise),
-                          const SizedBox(height: 12),
+                          if (!pinControls) controls,
                         ],
-                        // A plan line that is picked opens its own details
-                        // (what it trains, best tempo, Change) inside the
-                        // plan, so the separate card only shows for an
-                        // exercise that is not in today's plan.
-                        if (exercise != null &&
-                            !(timer.status == TimerStatus.idle &&
-                                context.watch<PlanViewModel>().plan.items.any(
-                                  (i) => i.exerciseId == exercise.id,
-                                )))
-                          _ExerciseCard(
-                            exercise: exercise,
-                            canChange: timer.status == TimerStatus.idle,
-                            onChange: _changeExercise,
-                          ),
-                        // The click lives on the timer screen itself: it is
-                        // wanted at the moment you start playing. Hidden in
-                        // review, which is about logging, and the keyboard
-                        // needs the room.
-                        if (timer.status != TimerStatus.review) ...[
-                          const SizedBox(height: 12),
-                          const _MetronomeBar(),
-                        ],
-                        const SizedBox(height: 20),
-                      ],
+                      ),
                     ),
-                    _Controls(
-                      timer: timer,
-                      noteController: _noteController,
-                      tempoController: _tempoController,
-                      submitting: _submitting,
-                      onStop: _handleStop,
-                      onSave: _save,
-                      // Clears the fields too: a tempo left in the box would
-                      // show on the next session without being saved with it.
-                      onDiscard: () {
-                        _noteController.clear();
-                        _tempoController.clear();
-                        timer.discard();
-                      },
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
-            );
-          },
+            ),
+            // Start and Stop stay on screen whatever is above them: with the
+            // plan, an exercise card and the metronome the page outgrew the
+            // phone and Start slid under the tab bar, which a tester read as
+            // "the timer does not work". Review keeps its fields in the
+            // scroll, where the keyboard can push them up.
+            if (pinControls)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: controls,
+              ),
+          ],
         ),
       ),
     );
@@ -612,7 +640,15 @@ class _TargetLine extends StatelessWidget {
         children: [
           const Icon(Icons.timer_outlined, size: 16, color: AppColors.violet),
           const SizedBox(width: 6),
-          Text('Stops by itself at ${target.clock}', style: style),
+          // Shrinks rather than running off the edge with large system text.
+          Flexible(
+            child: Text(
+              'Stops by itself at ${target.clock}',
+              style: style,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           if (canClear)
             IconButton(
               tooltip: 'Run without a time limit',
@@ -690,6 +726,17 @@ class _ExerciseCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Says what the card is: a tester saw it next to the plan and
+                // could not tell what it was for.
+                Text(
+                  canChange ? 'ON THE TIMER' : 'PLAYING',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: AppColors.violet,
+                    letterSpacing: 1.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
                 Text(
                   exercise.name,
                   style: theme.textTheme.titleMedium?.copyWith(

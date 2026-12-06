@@ -71,9 +71,12 @@ class PaywallView extends StatelessWidget {
                     color: AppColors.lime,
                     icon: Icons.timer_outlined,
                     title: 'The timer stays free, always',
+                    // The free report sits here, with what stays free: under
+                    // the lock card it read as one more thing being taken.
                     body:
                         'Practicing is never behind a payment screen, and '
-                        'your sessions keep being recorded',
+                        'your sessions keep being recorded\n'
+                        'This week\'s report stays free',
                   ),
                   _Line(
                     color: AppColors.sky,
@@ -83,9 +86,8 @@ class PaywallView extends StatelessWidget {
                     // path their instrument does not have yet.
                     body: isBass
                         ? 'The month calendar, the full session history and '
-                              'the roadmap\nThis week\'s report stays free'
-                        : 'The month calendar and the full session history\n'
-                              'This week\'s report stays free',
+                              'the roadmap'
+                        : 'The month calendar and the full session history',
                   ),
                   _Line(
                     color: AppColors.sun,
@@ -183,32 +185,43 @@ class PaywallView extends StatelessWidget {
                     child: Text('Or unlock now for $price'),
                   ),
                 ],
-                const SizedBox(height: 8),
-                // Required for non-consumables: a new phone must not mean
-                // paying twice.
-                TextButton(
-                  onPressed: access.busy ? null : access.restore,
-                  child: const Text('Restore purchases'),
-                ),
+                const SizedBox(height: 4),
                 if (onNotNow != null)
                   TextButton(
                     onPressed: access.busy ? null : onNotNow,
                     child: const Text('Not now, take me to the timer'),
                   ),
-                // Locked out of *seeing* the history is not the same as locked
-                // out of *owning* it. Once the wall is up this is the only route
-                // left to the data, so it has to be here rather than only behind
-                // the report it replaced.
-                if (!isIntro)
-                  TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const BackupScreen(),
-                      ),
+                // One row of small links under the button, so the button sits
+                // low, under the thumb: as three stacked links they took half
+                // the screen and pushed it up to the middle (tester's note).
+                // Restore is required for non-consumables; backup is the only
+                // route to the data once the wall is up.
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    _SmallLink(
+                      label: 'Restore purchases',
+                      onTap: access.busy ? null : access.restore,
                     ),
-                    child: const Text('Back up or restore my practice'),
-                  ),
-                const LegalLinks(),
+                    if (!isIntro) ...[
+                      const _Dot(),
+                      _SmallLink(
+                        label: 'Back up',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const BackupScreen(),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const _Dot(),
+                    _SmallLink(
+                      label: 'Privacy',
+                      onTap: () => openLegalPage(context, LegalUrls.privacy),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -216,6 +229,33 @@ class PaywallView extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SmallLink extends StatelessWidget {
+  const _SmallLink({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: onTap,
+    style: TextButton.styleFrom(
+      foregroundColor: Colors.white70,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      minimumSize: const Size(44, 44),
+      textStyle: const TextStyle(fontFamily: fontFamily, fontSize: 13),
+    ),
+    child: Text(label),
+  );
+}
+
+class _Dot extends StatelessWidget {
+  const _Dot();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Text('·', style: TextStyle(color: Colors.white38));
 }
 
 class _Line extends StatelessWidget {

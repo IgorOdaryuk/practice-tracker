@@ -105,10 +105,12 @@ class PlanCard extends StatelessWidget {
   Future<void> _addSheet(BuildContext context) async {
     final planModel = context.read<PlanViewModel>();
     final filter = context.read<AppViewModel>().filter;
-    final current = context.read<TimerViewModel>().exercise?.id;
+    final timer = context.read<TimerViewModel>();
+    final metronome = context.read<MetronomeViewModel>();
+    final current = timer.exercise?.id;
     await planModel.refreshIfNewDay();
     if (!context.mounted) return;
-    await showModalBottomSheet<void>(
+    final added = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (_) => ChangeNotifierProvider<PlanViewModel>.value(
@@ -119,6 +121,20 @@ class PlanCard extends StatelessWidget {
         ),
       ),
     );
+    // What was just planned goes on the timer, unless the timer already holds
+    // a line of the plan. Otherwise the exercise picked before stayed in its
+    // own card under the plan, and a tester could not tell what that card was
+    // for or why it vanished later.
+    if (added == null || timer.status != TimerStatus.idle) return;
+    final items = planModel.plan.items;
+    if (items.any((i) => i.exerciseId == current)) return;
+    final exercise = exerciseById(added);
+    if (exercise == null) return;
+    if (metronome.playing && current != added) metronome.stop();
+    timer.selectExercise(exercise);
+    final line = items.firstWhere((i) => i.exerciseId == added);
+    final left = line.minutes - planModel.doneMinutesFor(line);
+    timer.setTarget(left > 0 ? Duration(minutes: left) : null);
   }
 }
 
@@ -585,7 +601,7 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
                       for (final id in picked) {
                         await model.add(id, _minutes);
                       }
-                      navigator.pop();
+                      navigator.pop(picked.first);
                     },
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(50),
