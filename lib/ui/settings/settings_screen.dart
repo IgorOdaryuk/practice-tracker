@@ -68,8 +68,7 @@ class _ReminderCard extends StatelessWidget {
       color: AppColors.sun,
       title: 'Daily reminder',
       body:
-          'One a day, at a time you pick, and nothing on a day you have '
-          'already practiced\nIt will not nag you twice',
+          "One reminder a day, at the time you pick\nSkipped on days you've already practiced",
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
@@ -135,8 +134,7 @@ class _DailyGoalCard extends StatelessWidget {
       color: AppColors.lime,
       title: 'Daily goal',
       body:
-          'A day counts toward your streak once you pass this\nPick one you '
-          'can keep on a bad week, not a good one',
+          'Reach it to keep your streak going\nPick a goal you can hit even on a busy day',
       children: [
         Wrap(
           spacing: 8,
@@ -208,7 +206,7 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
             ? 'That name is too long\nKeep it under '
                   '${ExercisesViewModel.maxNameLength} characters'
             : exercises.exercises.length >= ExercisesViewModel.maxCustom
-            ? 'That is as many as the picker can usefully hold'
+            ? "That's the maximum number of exercises"
             : 'You already have one by that name';
       }
     });
@@ -225,9 +223,7 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
       color: AppColors.coral,
       title: 'Your own exercises',
       body:
-          'Rudiments, right-hand work, that one lick that will not sit, '
-          'whatever you actually practice\nThey show up in the timer alongside '
-          'the built-in ones',
+          'Add anything you practice: rudiments, a tricky lick, a song\nThey appear next to the built-in exercises',
       children: [
         for (final exercise in exercises.exercises)
           ListTile(
@@ -292,7 +288,7 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'Removing one keeps every session you logged against it',
+              'Deleting an exercise keeps its past sessions',
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
             ),
           ),
@@ -309,15 +305,19 @@ class _ProCard extends StatelessWidget {
     final access = context.watch<AccessViewModel>();
     if (!access.hasStore) return const SizedBox.shrink();
     final price = access.unlockPrice;
+    // Only what Pro really locks: the week's report and the streak are free.
+    final locked = context.watch<AppViewModel>().filter == InstrumentFilter.bass
+        ? 'Month calendar, full session history and the bass roadmap'
+        : 'Month calendar and full session history';
     return _Card(
       icon: Icons.workspace_premium_outlined,
       color: AppColors.lime,
       title: access.unlocked ? 'Pro' : 'Unlock Pro',
       body: access.unlocked
-          ? 'Unlocked, yours for good\nWeekly report, month calendar, streak, full history'
-          : 'Weekly report, month calendar, streak and the full session history\n'
+          ? 'Unlocked, yours for good\n$locked'
+          : '$locked\n'
                 'One payment${price == null ? '' : ' of $price'}, no subscription, '
-                'you can buy it any time, also during the free days',
+                'you can buy it any time, even during the free trial',
       children: [
         OutlinedButton(
           onPressed: () => showProSheet(context),
@@ -341,8 +341,7 @@ class _BackupLink extends StatelessWidget {
       color: AppColors.sky,
       title: 'Backup',
       body:
-          'Your practice lives on this phone only\nKeep a copy somewhere that '
-          'outlives it',
+          'Your practice is saved only on this phone\nKeep a backup somewhere safe',
       children: [
         OutlinedButton(
           onPressed: () => Navigator.of(
@@ -369,8 +368,7 @@ class _AboutCard extends StatelessWidget {
       color: AppColors.violetDeep,
       title: 'About',
       body:
-          'Nothing you log is ever sent to us\nIt leaves this phone only in '
-          'a backup file you send yourself or in your own iCloud backup',
+          'We never see your practice data\nIt only leaves this phone in a backup you make yourself or in your iCloud backup',
       children: [
         ListTile(
           contentPadding: EdgeInsets.zero,

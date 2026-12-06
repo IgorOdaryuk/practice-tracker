@@ -64,8 +64,7 @@ class PlanCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                'Optional: line up what you mean to play\n'
-                'It will not let you write down more than your day holds',
+                "Optional: plan what you want to practice\nYou can't plan more than your daily limit",
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppColors.textDim,
                   height: 1.35,
@@ -387,7 +386,7 @@ class _ChangeLineSheetState extends State<_ChangeLineSheet> {
             const Headline('Change this line', size: 30),
             const SizedBox(height: 4),
             Text(
-              'Up to $room min for it today',
+              'Up to $room min available today',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: AppColors.textDim,
               ),
@@ -540,7 +539,7 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
             Text(
               picked.length > 1
                   ? '${picked.length} picked, ${picked.length * _minutes} of $left min left'
-                  : '$left min left of your ${plan.budgetMinutes}\nPick one or several',
+                  : '$left of ${plan.budgetMinutes} min left\nPick one or more',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: AppColors.textDim,
               ),

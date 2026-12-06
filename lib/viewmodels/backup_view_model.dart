@@ -34,7 +34,7 @@ class BackupViewModel extends ChangeNotifier {
     // up" here would be the one lie in this feature that costs the user
     // their history.
     return shared
-        ? 'Backup saved\nKeep it somewhere that outlives this phone'
+        ? 'Backup saved\nKeep it somewhere other than this phone'
         : null;
   });
 

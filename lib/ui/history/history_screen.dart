@@ -248,8 +248,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Practiced off-app? Tap + to log it\n'
-              'It still counts toward your streak',
+              'Practiced without the app? Tap + to add it\nIt still counts toward your streak',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: Colors.white60,

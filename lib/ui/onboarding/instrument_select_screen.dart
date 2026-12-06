@@ -24,8 +24,7 @@ class _InstrumentSelectScreenState extends State<InstrumentSelectScreen> {
     return StepScaffold(
       title: 'What instrument do you play?',
       lead:
-          'This sets your daily exercises\nYou can add your own later in '
-          'Settings, the gear on the timer screen',
+          'This picks your exercises\nYou can add your own later in Settings (the gear on the timer screen)',
       buttonLabel: 'Continue',
       onContinue: _selected == null ? null : () => widget.onDone(_selected!),
       child: SingleChildScrollView(

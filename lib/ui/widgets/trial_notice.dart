@@ -41,7 +41,7 @@ class TrialNotice extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${_short(left)} of free access left',
+                        '${_short(left)} of free trial left',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
@@ -49,8 +49,7 @@ class TrialNotice extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Get Pro now, one payment, no subscription. '
-                        'Nothing is charged unless you buy it.',
+                        "Get Pro with one payment, no subscription. You won't be charged unless you buy it.",
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white70,
                           height: 1.3,

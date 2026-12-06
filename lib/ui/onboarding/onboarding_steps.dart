@@ -88,8 +88,7 @@ class _DailyTimeStepState extends State<DailyTimeStep> {
       title: 'How much time can you dedicate to practice each day?',
       // No roadmap promise here: only bass has one so far.
       lead:
-          'Even 20–30 focused minutes a day builds real skill\nPick what you '
-          'can honestly keep, this is your daily streak goal',
+          'Even 20–30 focused minutes a day builds real skill\nPick an amount you can stick to. It becomes your daily goal',
       buttonLabel: 'Continue',
       onContinue: _minutes == null ? null : () => widget.onDone(_minutes!),
       // A fixed three-column grid of big numbers so the rows line up.
@@ -198,8 +197,7 @@ class _FocusStepState extends State<FocusStep> {
     return StepScaffold(
       title: "Let's lock in your focus",
       lead:
-          'Progress depends entirely on focus\nThe app only counts, it '
-          "can't concentrate for you\nBe honest about right now",
+          'Progress depends on focus\nThe app counts the time, the focus is up to you\nAre you ready right now?',
       // "Not ready" no longer locks the funnel: the answer is honest either
       // way, and a disabled button with no way back was a dead end.
       buttonLabel: _ready == false ? 'Continue anyway' : "I'm ready",
@@ -244,9 +242,7 @@ class _FocusStepState extends State<FocusStep> {
             const SizedBox(height: 20),
             if (_ready == false)
               Text(
-                "Fair enough\nFinish setting up now, and start the timer when "
-                "it's quiet\nThese minutes only count if you're actually here "
-                'for them',
+                "Fair enough\nFinish setting up now and start the timer when it's quiet\nPractice only counts when you're focused",
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppColors.textDim,
                   height: 1.4,
@@ -266,7 +262,7 @@ class YearsStep extends StatefulWidget {
     super.key,
     required this.onDone,
     this.buttonLabel = 'Continue',
-    this.lead = "Be precise, it's the diagnosis your roadmap is built from",
+    this.lead = 'Be accurate, your roadmap is based on this',
   });
 
   final String lead;
@@ -456,7 +452,7 @@ class _GoalStepState extends State<GoalStep> {
   Widget build(BuildContext context) {
     return StepScaffold(
       title: 'What do you want to improve?',
-      lead: "We'll build your path around this and adjust it to your years",
+      lead: "We'll build your path around this and your experience",
       buttonLabel: 'Build my path',
       onContinue: _goalId == null ? null : () => widget.onDone(_goalId!),
       child: SingleChildScrollView(

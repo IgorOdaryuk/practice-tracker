@@ -68,9 +68,7 @@ class MetronomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Plays through the speaker, and keeps playing with your phone '
-                  'on silent\nBluetooth headphones add a delay of their own, '
-                  'that is the headphones and not the app',
+                  "Plays through the speaker, even when your phone is on silent\nBluetooth headphones add a small delay. That's the headphones, not the app",
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.textDim,

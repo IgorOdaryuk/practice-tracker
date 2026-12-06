@@ -73,7 +73,7 @@ class _Roadmap extends StatelessWidget {
         Text(
           current == null
               ? 'Every stage ticked\nTap one to work on it again'
-              : 'Already own a stage? Tap it to tick it off',
+              : 'Already know a stage? Tap it to mark it done',
           style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textDim),
         ),
         const SizedBox(height: 20),
@@ -302,9 +302,7 @@ class _ComingSoon extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'The step-by-step path covers bass only\n'
-          'For $noun, the timer, plan, metronome and report all work exactly '
-          'as they do for everyone',
+          'The step-by-step path is for bass only for now\nFor $noun, the timer, plan, metronome and report work as usual',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: AppColors.textDim,
             height: 1.4,

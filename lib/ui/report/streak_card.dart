@@ -189,8 +189,8 @@ Future<void> editDailyGoal(BuildContext context, StreakViewModel streak) async {
                 Text(
                   plan.plannedMinutes > presets.first
                       ? 'How long you aim to practice each day\n'
-                            'Your plan for today holds ${plan.plannedMinutes} min, '
-                            'remove lines from it to go lower'
+                            "Today's plan already has ${plan.plannedMinutes} min. "
+                            'Remove exercises from it to go lower'
                       : 'How long you aim to practice each day',
                   style: const TextStyle(color: Colors.white60),
                 ),

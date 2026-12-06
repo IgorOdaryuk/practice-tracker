@@ -57,9 +57,7 @@ class BackupScreen extends StatelessWidget {
                 const Headline('Keep a copy\nof your practice', size: 38),
                 const SizedBox(height: 14),
                 Text(
-                  'Your practice lives on this phone and nowhere else\n'
-                  'No account, no server, nothing sent anywhere, which also '
-                  'means a lost phone is a lost history unless you keep a copy',
+                  "Your practice is saved only on this phone\nThere's no account or cloud sync, so if you lose your phone, you lose your history. Keep a backup",
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.textDim,
                     height: 1.4,
@@ -82,8 +80,7 @@ class BackupScreen extends StatelessWidget {
                   icon: Icons.settings_backup_restore,
                   title: 'Restore from a file',
                   body:
-                      'Adds back anything missing\nSessions already here are '
-                      'left alone, so restoring twice changes nothing',
+                      "Adds back anything that's missing\nNothing already here is changed or doubled",
                   buttonLabel: 'Choose a file',
                   busy: backup.busy,
                   filled: false,
@@ -102,9 +99,7 @@ class BackupScreen extends StatelessWidget {
                 ],
                 const SizedBox(height: 24),
                 Text(
-                  'The file holds your sessions and your answers, never your '
-                  'purchase\nBought the app already? Restore purchases on the '
-                  'unlock screen brings that back',
+                  'The backup has your sessions and settings, but not your purchase\nAlready bought Pro? Tap Restore purchases on the unlock screen',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: AppColors.textDim,
                     height: 1.4,

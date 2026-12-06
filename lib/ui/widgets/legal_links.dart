@@ -24,7 +24,7 @@ Future<void> openLegalPage(BuildContext context, Uri url) async {
   }
   if (!opened) {
     messenger?.showSnackBar(
-      SnackBar(content: Text("Couldn't open the page. It lives at $url")),
+      SnackBar(content: Text("Couldn't open the page. The address is $url")),
     );
   }
 }

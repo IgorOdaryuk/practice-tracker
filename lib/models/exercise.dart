@@ -110,7 +110,7 @@ const List<Exercise> kExercises = [
     id: 'drums_groove',
     name: 'Groove & Timing',
     instrument: Instrument.drums,
-    blurb: 'Lock to the metronome, steady time is the job',
+    blurb: 'Play with the metronome and keep steady time',
   ),
   Exercise(
     id: 'drums_independence',

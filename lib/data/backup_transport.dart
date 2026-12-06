@@ -65,8 +65,7 @@ class FileBackupTransport implements BackupTransport {
 
     if (await picked.length() > _maxReadableBytes) {
       throw const BackupFormatException(
-        "That file is far too large to be a backup\nCheck you've picked the "
-        'right one',
+        'That file is too large to be a backup\nCheck that you picked the right one',
       );
     }
 

@@ -126,7 +126,7 @@ class SessionReportScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'What you played, and where the gaps still are',
+                  'What you practiced and what you skipped',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: AppColors.textDim,
                   ),
@@ -197,12 +197,10 @@ class _SessionVerdictState extends State<_SessionVerdict> {
       case _Effort.tooShort:
         title = 'Done already?';
         subtitle =
-            'That barely counts as a warm-up\n'
-            'A real session is just getting started, so come back and give it '
-            'a proper go';
+            "That's barely a warm-up\nCome back and give it a proper session";
       case _Effort.solid:
         title = 'Nice work!';
-        subtitle = "That's how the gaps close\nKeep showing up like that";
+        subtitle = "That's how you get better\nKeep it up";
       case _Effort.medium:
         if (_wasScrolling == null) {
           title = 'Not bad';
@@ -228,13 +226,11 @@ class _SessionVerdictState extends State<_SessionVerdict> {
           );
         } else if (_wasScrolling == false) {
           title = 'Haha, just kidding';
-          subtitle = 'Respect, keep that focus and the gaps close fast';
+          subtitle = "Respect. Keep that focus and you'll improve fast";
         } else {
           title = 'Yeah… I figured';
           subtitle =
-              'Progress depends entirely on your focus\n'
-              "Be here while you're here: the timer only counts, it can't "
-              'concentrate for you';
+              'Progress depends on focus\nThe timer counts the minutes, the focus is up to you';
         }
     }
 

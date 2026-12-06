@@ -153,7 +153,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     // days, and being told about a bad time only after filling in the rest of
     // the form means going back for it.
     if (chosen.isAfter(DateTime.now())) {
-      _toast("That's still ahead\nPick a time you've already practiced");
+      _toast("That time hasn't come yet\nPick a time in the past");
       return;
     }
     setState(() => _when = chosen);
@@ -169,11 +169,11 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
     // as long as its length is left alone.
     if (seconds > PracticeSession.maxManualSeconds &&
         seconds != widget.existing?.durationSeconds) {
-      _toast('A session goes up to 3 hours\nCheck the minutes');
+      _toast('A session can be up to 3 hours\nCheck the minutes');
       return;
     }
     if (_when.isAfter(DateTime.now())) {
-      _toast("That time is in the future\nPick when you actually practiced");
+      _toast('That time is in the future\nPick a time in the past');
       return;
     }
 
@@ -210,7 +210,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete this session?'),
-        content: const Text('This removes it from your history for good'),
+        content: const Text("This can't be undone"),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

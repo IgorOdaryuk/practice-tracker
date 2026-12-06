@@ -49,8 +49,7 @@ class WelcomeScreen extends StatelessWidget {
                   color: AppColors.lime,
                   icon: Icon(Icons.bar_chart_rounded, size: 26),
                   text:
-                      'Every 7 days, a visual report shows what you played, '
-                      'and the gaps you keep avoiding',
+                      'A weekly report shows what you practiced and what you keep skipping',
                 ),
                 const _PitchPoint(
                   color: AppColors.coral,
@@ -66,8 +65,9 @@ class WelcomeScreen extends StatelessWidget {
                     // paywall on day 8 is the kind of surprise that ends up
                     // in a one-star review.
                     'No account, no ads, your practice stays on your phone\n'
-                    'Everything is open for 7 days, then a one-time unlock '
-                    'keeps the reports\nThe timer stays free',
+                    'Everything is free for 7 days, then a one-time purchase '
+                    'keeps the calendar and full history\nThe timer and '
+                    "this week's report are always free",
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: AppColors.textDim,
                       height: 1.45,

@@ -139,8 +139,7 @@ class ReportScreen extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Filled means the goal was met\n'
-                'Outlined means you played, short of it',
+                'Filled: goal met\nOutlined: practiced, but under the goal',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppColors.textDim,
                   height: 1.35,
@@ -162,7 +161,7 @@ class ReportScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'What you played this week vs the gaps you skipped',
+              'What you practiced this week and what you skipped',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: AppColors.textDim,
               ),
@@ -265,7 +264,7 @@ class _HistoryEntryCard extends StatelessWidget {
       color: AppColors.lime,
       title: 'All sessions',
       subtitle: count == 0
-          ? 'Log one you did off-app'
+          ? 'Add one you did without the app'
           : '$count logged · tap to edit or add',
       onTap: () async {
         final report = context.read<ReportViewModel>();
@@ -310,7 +309,7 @@ class _BackupEntryCard extends StatelessWidget {
       icon: Icons.backup_outlined,
       color: AppColors.sky,
       title: 'Backup',
-      subtitle: 'Save a copy, or bring one over from another phone',
+      subtitle: 'Save a backup or restore one from another phone',
       onTap: () => Navigator.of(
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => const BackupScreen())),

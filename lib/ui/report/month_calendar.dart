@@ -319,7 +319,7 @@ class _DayDetail extends StatelessWidget {
               if (sessions.isEmpty)
                 Text(
                   isToday
-                      ? 'The day is not over\nYour streak waits until midnight'
+                      ? "Today isn't over yet\nYou have until midnight to keep your streak"
                       : 'A day under your goal breaks the streak',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: Colors.white60,

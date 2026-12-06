@@ -35,7 +35,7 @@ class _ProSheet extends StatelessWidget {
       (
         Icons.calendar_month_outlined,
         'Month calendar',
-        'Every day you practiced, month by month, as far back as you go',
+        'Every day you practiced, month by month',
       ),
       (
         Icons.history,
@@ -57,7 +57,7 @@ class _ProSheet extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               access.unlocked
-                  ? 'Unlocked. Thank you, it is yours for good'
+                  ? "Unlocked. Thank you, it's yours for good"
                   : price == null
                   ? 'One payment, no subscription'
                   : 'One payment of $price, no subscription',
@@ -68,9 +68,7 @@ class _ProSheet extends StatelessWidget {
             if (access.hasStore && access.trialActive) ...[
               const SizedBox(height: 6),
               Text(
-                'Your free access is on, everything below is open now. '
-                'Buy Pro any time, you do not have to wait for the free '
-                'days to end',
+                'Your free trial is on, so everything below is open. You can buy Pro any time, no need to wait for the trial to end',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppColors.violet,
                   height: 1.35,
@@ -110,7 +108,7 @@ class _ProSheet extends StatelessWidget {
                 ),
               ),
             Text(
-              'The timer, the plan and recording your sessions are free, always',
+              'The timer, the plan and saving your sessions are always free',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: AppColors.textDim,
                 height: 1.35,

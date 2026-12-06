@@ -643,7 +643,7 @@ class _TargetLine extends StatelessWidget {
           // Shrinks rather than running off the edge with large system text.
           Flexible(
             child: Text(
-              'Stops by itself at ${target.clock}',
+              'Stops automatically at ${target.clock}',
               style: style,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -672,8 +672,7 @@ Future<bool?> _showStopNudge(BuildContext context) {
     builder: (context) => AlertDialog(
       title: const Text('Stopping already?'),
       content: Text(
-        'Practice 10 more minutes and bank +$bonus Beats\n'
-        'The gaps close faster when you push a little longer',
+        'Practice 10 more minutes and earn +$bonus Beats\nA little longer makes a big difference',
       ),
       actions: [
         FilledButton(

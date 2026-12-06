@@ -55,10 +55,7 @@ class PaywallView extends StatelessWidget {
                   SizedBox(height: isIntro ? 14 : 10),
                   Text(
                     isIntro
-                        ? 'Everything is open for ${Products.trialLength.inDays} '
-                              'days, free\nNot a subscription, so it never shows '
-                              'under Subscriptions\nAfter that, a one-time '
-                              'unlock keeps the reports'
+                        ? "Everything is free for ${Products.trialLength.inDays} days\nIt's not a subscription, so you won't see it in Subscriptions\nAfter that, a one-time purchase keeps the calendar and full history"
                         : 'The free period is over\nEverything you logged is '
                               'still here\nUnlock to see it again',
                     style: theme.textTheme.bodyLarge?.copyWith(
@@ -74,14 +71,14 @@ class PaywallView extends StatelessWidget {
                     // The free report sits here, with what stays free: under
                     // the lock card it read as one more thing being taken.
                     body:
-                        'Practicing is never behind a payment screen, and '
-                        'your sessions keep being recorded\n'
+                        'You never have to pay to practice, and all your '
+                        'sessions are saved\n'
                         'This week\'s report stays free',
                   ),
                   _Line(
                     color: AppColors.sky,
                     icon: Icons.lock_outline,
-                    title: 'What needs unlocking',
+                    title: 'What Pro unlocks',
                     // The roadmap exists for bass only; nobody is sold a
                     // path their instrument does not have yet.
                     body: isBass
@@ -96,8 +93,7 @@ class PaywallView extends StatelessWidget {
                         ? 'One payment, no subscription'
                         : 'One payment of $price, no subscription',
                     body:
-                        'Paid once, yours for good, on every device signed '
-                        'in to your account',
+                        'Pay once, keep it forever, on all devices with your Apple ID',
                   ),
                 ],
               ),
@@ -189,7 +185,7 @@ class PaywallView extends StatelessWidget {
                 if (onNotNow != null)
                   TextButton(
                     onPressed: access.busy ? null : onNotNow,
-                    child: const Text('Not now, take me to the timer'),
+                    child: const Text('Not now, go to the timer'),
                   ),
                 // One row of small links under the button, so the button sits
                 // low, under the thumb: as three stacked links they took half

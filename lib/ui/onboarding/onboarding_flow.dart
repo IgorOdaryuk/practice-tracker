@@ -120,10 +120,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                 FocusStep(onReady: _next),
                 YearsStep(
                   lead: _filter == InstrumentFilter.bass
-                      ? "Be precise, it's the diagnosis your roadmap is "
-                            'built from'
-                      : "Roughly is fine, it tells us where you're starting "
-                            'from',
+                      ? 'Be accurate, your roadmap is based on this'
+                      : "A rough answer is fine, it shows where you're "
+                            'starting from',
                   // The goals are bass goals: the roadmap exists for bass
                   // only, so other instruments finish here.
                   buttonLabel: _filter == InstrumentFilter.bass

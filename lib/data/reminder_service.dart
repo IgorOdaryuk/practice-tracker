@@ -72,7 +72,7 @@ class LocalReminderScheduler implements ReminderScheduler {
       android: AndroidNotificationDetails(
         'practice_reminder',
         'Practice reminder',
-        channelDescription: 'A single daily nudge to sit down and play.',
+        channelDescription: 'One daily reminder to practice.',
         importance: Importance.high,
         priority: Priority.high,
       ),
