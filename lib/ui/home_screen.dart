@@ -30,6 +30,11 @@ class _HomeScreenState extends State<HomeScreen> {
   // trial the app still opens on something that works instead of a paywall.
   int _index = 1;
 
+  /// Shown on Path, Report and Rewards when the click was running as the tab
+  /// opened. Kept after a stop from it, so it reads as on/off, not as a
+  /// banner that disappears under the finger.
+  bool _metronomeSwitch = false;
+
   /// What the purchase buys is the *record* of the practice — the roadmap and
   /// the report — so those two are swapped for the paywall once the free period
   /// ends. The timer and the Beats stay open on purpose: practising is never
@@ -60,13 +65,10 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
     setState(() => _index = index);
-    // The Practice tab stays alive in the IndexedStack, so its click would keep
-    // going under Path, Report or Rewards. Leaving Practice silences it, the
-    // same as leaving the app; the session timer itself keeps running.
-    if (index != 1) {
-      final metronome = context.read<MetronomeViewModel>();
-      if (metronome.playing) metronome.stop();
-    }
+    // The click keeps going under the other tabs (a player with both hands on
+    // the instrument is not tapping around). Those tabs get a small switch
+    // instead; it stays after a stop so the click can go back on from there.
+    _metronomeSwitch = index != 1 && context.read<MetronomeViewModel>().playing;
     // Refresh the data a tab shows when it becomes visible.
     if (index == 2) {
       context.read<ReportViewModel>().load();
@@ -92,26 +94,90 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.only(bottom: 8),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-          child: GlassCard(
-            radius: 40,
-            padding: const EdgeInsets.all(6),
-            child: Row(
-              children: [
-                for (var i = 0; i < _items.length; i++)
-                  Expanded(
-                    flex: i == _index ? 15 : 10,
-                    child: _NavItem(
-                      icon: i == _index ? _items[i].$2 : _items[i].$1,
-                      label: _items[i].$3,
-                      selected: i == _index,
-                      onTap: () => _onSelect(i),
-                    ),
-                  ),
-              ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_index != 1 &&
+                (_metronomeSwitch ||
+                    context.watch<MetronomeViewModel>().playing))
+              const _MetronomeSwitch(),
+            _navBar(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _navBar() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+    child: GlassCard(
+      radius: 40,
+      padding: const EdgeInsets.all(6),
+      child: Row(
+        children: [
+          for (var i = 0; i < _items.length; i++)
+            Expanded(
+              flex: i == _index ? 15 : 10,
+              child: _NavItem(
+                icon: i == _index ? _items[i].$2 : _items[i].$1,
+                label: _items[i].$3,
+                selected: i == _index,
+                onTap: () => _onSelect(i),
+              ),
             ),
-          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The click's on/off on the tabs away from Practice: tempo and one button.
+class _MetronomeSwitch extends StatelessWidget {
+  const _MetronomeSwitch();
+
+  @override
+  Widget build(BuildContext context) {
+    final metronome = context.watch<MetronomeViewModel>();
+    final on = metronome.playing;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      child: GlassCard(
+        radius: 28,
+        padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+        child: Row(
+          children: [
+            Icon(
+              Icons.graphic_eq,
+              color: on ? AppColors.magenta : AppColors.textDim,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                on
+                    ? 'Metronome on · ${metronome.bpm} BPM'
+                    : 'Metronome off · ${metronome.bpm} BPM',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: fontFamily,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: on ? Colors.white : AppColors.textDim,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            IconButton.filled(
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.violetDeep,
+                foregroundColor: Colors.white,
+                fixedSize: const Size(44, 44),
+              ),
+              tooltip: on ? 'Stop the click' : 'Start the click',
+              icon: Icon(on ? Icons.stop : Icons.play_arrow),
+              onPressed: metronome.toggle,
+            ),
+          ],
         ),
       ),
     );
