@@ -126,8 +126,15 @@ void main() {
       await tester.tap(find.text('Stop').last);
       await tester.pumpAndSettle();
     }
+    await tester.ensureVisible(find.text('Save session'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save session'));
     await tester.pumpAndSettle();
+    // The "was your phone in your hand?" check can come up first.
+    if (find.text('No, locked in').evaluate().isNotEmpty) {
+      await tester.tap(find.text('No, locked in'));
+      await tester.pumpAndSettle();
+    }
     await binding.takeScreenshot('pj9-report');
     await tester.tap(find.text('Done').last);
     for (final ms in [60, 60, 60, 60, 60]) {

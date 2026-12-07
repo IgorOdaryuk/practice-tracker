@@ -18,6 +18,7 @@ import 'data/review_prompt.dart';
 import 'data/purchase_service.dart';
 import 'data/settings_service.dart';
 import 'theme/app_theme.dart';
+import 'ui/widgets/home_widget_sync.dart';
 import 'ui/widgets/top_fade_scroll_behavior.dart';
 import 'ui/home_screen.dart';
 import 'ui/onboarding/onboarding_flow.dart';
@@ -230,11 +231,13 @@ class PracticeTrackerApp extends StatelessWidget {
         scrollBehavior: const TopFadeScrollBehavior(),
         themeMode: ThemeMode.dark,
         builder: (context, child) => _MetronomeGuard(
-          child: GradientBackground(
-            // Still on purpose: a drifting backdrop looked different every
-            // time the app came back from the background and read as a bug.
-            animate: false,
-            child: child ?? const SizedBox.shrink(),
+          child: HomeWidgetSync(
+            child: GradientBackground(
+              // Still on purpose: a drifting backdrop looked different every
+              // time the app came back from the background and read as a bug.
+              animate: false,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
         home: const _Root(),

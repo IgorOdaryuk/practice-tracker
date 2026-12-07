@@ -43,10 +43,18 @@ class _PracticeScreenState extends State<PracticeScreen>
   /// window would open a second nudge or stop the timer twice.
   bool _stopping = false;
 
+  late final TimerViewModel _timerModel;
+  late final PlanViewModel _planModel;
+  bool _syncQueued = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _timerModel = context.read<TimerViewModel>();
+    _planModel = context.read<PlanViewModel>();
+    _timerModel.addListener(_queueKeepTimerOnPlan);
+    _planModel.addListener(_queueKeepTimerOnPlan);
     // Default to the first exercise for the chosen instrument.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final timer = context.read<TimerViewModel>();
@@ -54,7 +62,42 @@ class _PracticeScreenState extends State<PracticeScreen>
         final list = exercisesFor(context.read<AppViewModel>().filter);
         if (list.isNotEmpty) timer.selectExercise(list.first);
       }
+      _keepTimerOnPlan();
     });
+  }
+
+  void _queueKeepTimerOnPlan() {
+    if (_syncQueued) return;
+    _syncQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncQueued = false;
+      _keepTimerOnPlan();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  /// With a plan for today, the timer always holds one of its lines. An
+  /// exercise outside the plan showed up as a separate "On the timer" card
+  /// under it (after a line was crossed out, or on opening the app), and
+  /// both the tester and Igor asked what that card was for (07.12).
+  void _keepTimerOnPlan() {
+    if (!mounted) return;
+    final timer = _timerModel;
+    final plan = _planModel;
+    if (timer.status != TimerStatus.idle || plan.isEmpty) return;
+    final items = plan.plan.items;
+    if (items.any((i) => i.exerciseId == timer.exercise?.id)) return;
+    final line = items.firstWhere(
+      (i) => !plan.isDone(i) && exerciseById(i.exerciseId) != null,
+      orElse: () => items.first,
+    );
+    final exercise = exerciseById(line.exerciseId);
+    if (exercise == null) return;
+    final metronome = context.read<MetronomeViewModel>();
+    if (metronome.playing) metronome.stop();
+    timer.selectExercise(exercise);
+    final left = line.minutes - plan.doneMinutesFor(line);
+    timer.setTarget(left > 0 ? Duration(minutes: left) : null);
   }
 
   @override
@@ -66,8 +109,10 @@ class _PracticeScreenState extends State<PracticeScreen>
     // a recoverable draft on the way out.
     if (state == AppLifecycleState.resumed) {
       timer.refreshFromClock();
-      // Back after midnight: today's plan starts empty, not as yesterday's.
-      context.read<PlanViewModel>().refreshIfNewDay();
+      // Re-read the plan from storage on every return, not only after
+      // midnight: a tester added exercises that only showed up once she
+      // closed and reopened the app (07.12).
+      context.read<PlanViewModel>().refresh();
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
       timer.handleAppPaused();
@@ -77,6 +122,8 @@ class _PracticeScreenState extends State<PracticeScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _timerModel.removeListener(_queueKeepTimerOnPlan);
+    _planModel.removeListener(_queueKeepTimerOnPlan);
     _noteController.dispose();
     _tempoController.dispose();
     super.dispose();

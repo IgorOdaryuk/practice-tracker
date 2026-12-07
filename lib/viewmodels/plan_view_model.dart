@@ -25,6 +25,11 @@ class PlanViewModel extends ChangeNotifier {
   bool _disposed = false;
   late final Future<void> _ready;
 
+  /// Bumped by every change to the plan. A read that started before a change
+  /// lands after it with the old plan, and used to put it back on screen:
+  /// a tester added exercises that only showed after restarting (07.12).
+  int _edits = 0;
+
   Future<void> get ready => _ready;
 
   DayPlan get plan => _plan;
@@ -48,16 +53,20 @@ class PlanViewModel extends ChangeNotifier {
 
   Future<void> load() async {
     final today = _now();
+    final edits = _edits;
     final stored = await _settings.dayPlan();
     final goalSeconds = await _settings.dailyGoalSeconds();
     final done = await _todaySeconds(today);
     if (_disposed) return;
+    final staleRead = edits != _edits;
 
     // Yesterday's plan does not carry over. Today starts empty rather than
     // inheriting intentions that already went unmet once.
-    _plan = (stored == null || stored.isStale(today))
-        ? DayPlan.empty(today)
-        : stored;
+    if (!staleRead) {
+      _plan = (stored == null || stored.isStale(today))
+          ? DayPlan.empty(today)
+          : stored;
+    }
     _budgetMinutes = goalSeconds ~/ 60;
     _doneSeconds = done;
     _notify();
@@ -85,6 +94,7 @@ class PlanViewModel extends ChangeNotifier {
     );
     if (next == null) return false;
     _plan = next;
+    _edits++;
     _notify();
     await _settings.setDayPlan(next);
     return true;
@@ -102,6 +112,7 @@ class PlanViewModel extends ChangeNotifier {
     );
     if (next == null) return false;
     _plan = next;
+    _edits++;
     _notify();
     await _settings.setDayPlan(next);
     return true;
@@ -113,6 +124,7 @@ class PlanViewModel extends ChangeNotifier {
     final next = _plan.removeAt(index);
     if (identical(next, _plan)) return;
     _plan = next;
+    _edits++;
     _notify();
     await _settings.setDayPlan(next);
   }
@@ -128,6 +140,7 @@ class PlanViewModel extends ChangeNotifier {
     ];
     if (kept.length == _plan.items.length) return;
     _plan = DayPlan(date: _plan.date, items: kept);
+    _edits++;
     _notify();
     await _settings.setDayPlan(_plan);
   }
@@ -136,6 +149,7 @@ class PlanViewModel extends ChangeNotifier {
     await _ready;
     await refreshIfNewDay();
     _plan = DayPlan.empty(_now());
+    _edits++;
     _notify();
     await _settings.setDayPlan(_plan);
   }

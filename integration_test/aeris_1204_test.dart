@@ -93,8 +93,13 @@ void main() {
 
     // Metronome: on, then the app goes to the background with no session.
     final metronome = Provider.of<MetronomeViewModel>(ctx, listen: false);
-    await tester.tap(find.byTooltip('Start the click'));
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.ensureVisible(find.byTooltip('Start the click').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Start the click').first);
+    // The real audio engine can take a few seconds to start on a simulator.
+    for (var i = 0; i < 30 && !metronome.playing; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
     expect(metronome.playing, isTrue);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
@@ -107,8 +112,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // Metronome: on, then another plan line is picked.
-    await tester.tap(find.byTooltip('Start the click'));
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.ensureVisible(find.byTooltip('Start the click').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Start the click').first);
+    // The real audio engine can take a few seconds to start on a simulator.
+    for (var i = 0; i < 30 && !metronome.playing; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
     expect(metronome.playing, isTrue);
     await tester.tap(find.text(list[1].name).first);
     await tester.pump(const Duration(milliseconds: 300));
@@ -124,7 +134,12 @@ void main() {
     await tester.pumpAndSettle();
     await binding.takeScreenshot('pj-4-calendar-prev');
 
-    await tester.scrollUntilVisible(find.text('All sessions'), 300);
+    await tester.dragUntilVisible(
+      find.text('All sessions'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('All sessions'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Add session'));

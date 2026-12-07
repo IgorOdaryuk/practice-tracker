@@ -136,10 +136,9 @@ void main() {
     await tester.tap(find.text('Stop'));
     await tester.pumpAndSettle();
 
-    // The stop nudge, then the review state with its note field.
-    expect(find.text('Stopping already?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Stop'));
-    await tester.pumpAndSettle();
+    // A planned line set this run's length, so there is no "stopping
+    // already?" nudge: straight to the review state with its note field.
+    expect(find.text('Stopping already?'), findsNothing);
     expect(find.text('Save session'), findsOneWidget);
     await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
