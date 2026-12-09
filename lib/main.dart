@@ -298,9 +298,14 @@ class _Root extends StatelessWidget {
       return TrackOnShow(
         event: 'paywall_shown',
         props: const {'reason': 'after_onboarding'},
-        child: PaywallView(
-          onTrialStarted: () {},
-          onNotNow: access.dismissOffer,
+        // A Scaffold gives the text its theme: without one Flutter draws the
+        // fallback style, yellow double underlines included, in release too.
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: PaywallView(
+            onTrialStarted: () {},
+            onNotNow: access.dismissOffer,
+          ),
         ),
       );
     }

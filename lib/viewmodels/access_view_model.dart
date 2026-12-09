@@ -38,6 +38,13 @@ class AccessViewModel extends ChangeNotifier {
   /// Product ids delivered while a launch-time restore is in flight.
   Set<String>? _restoreSeen;
 
+  /// Purchases delivered while a Restore tap is in flight, and what to say
+  /// when the store found nothing: a silent Restore looks broken.
+  int _restoreHits = 0;
+  bool _restoring = false;
+  String? _restoreNote;
+  String? get restoreNote => _restoreNote;
+
   bool get loading => _loading;
 
   /// A purchase or restore is in flight; the buttons should be inert.
@@ -182,7 +189,23 @@ class AccessViewModel extends ChangeNotifier {
 
   Future<void> unlock() => _run('unlock', () => _backend.buy(Products.unlock));
 
-  Future<void> restore() => _run('restore', _backend.restorePurchases);
+  Future<void> restore() => _run('restore', () async {
+    _restoreNote = null;
+    _restoreHits = 0;
+    _restoring = true;
+    try {
+      await _backend.restorePurchases();
+      // The store answers on the purchase stream; give it a moment to land.
+      for (var i = 0; i < 30 && _restoreHits == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    } finally {
+      _restoring = false;
+    }
+    if (_restoreHits == 0 && !_unlocked) {
+      _restoreNote = 'No purchase found for this Apple ID';
+    }
+  });
 
   Future<void> _run(String what, Future<void> Function() action) async {
     if (_busy) return;
@@ -216,6 +239,7 @@ class AccessViewModel extends ChangeNotifier {
 
   Future<void> _apply(List<PurchaseRecord> records) async {
     _restoreSeen?.addAll(records.map((r) => r.productId));
+    if (_restoring) _restoreHits += records.length;
     // Only purchases the user just made: the silent restore on every launch
     // runs with _restoreSeen set and must not count as a sale.
     if (_busy && _restoreSeen == null) {

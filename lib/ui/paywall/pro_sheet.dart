@@ -145,6 +145,8 @@ class _ProSheet extends StatelessWidget {
                   child: const Text('Restore purchases'),
                 ),
               ),
+            if (!access.unlocked && access.restoreNote != null)
+              Center(child: Text(access.restoreNote!, textAlign: TextAlign.center)),
           ],
         ),
       ),

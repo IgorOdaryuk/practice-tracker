@@ -51,7 +51,7 @@ class PlanCard extends StatelessWidget {
               ),
               Text(
                 plan.isEmpty
-                    ? '${plan.budgetMinutes} min free'
+                    ? '${plan.budgetMinutes} min open'
                     : '${plan.plannedMinutes}/${plan.budgetMinutes} min',
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: AppColors.lime,
@@ -64,7 +64,7 @@ class PlanCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                "Optional: plan what you want to practice\nYou can't plan more than your daily limit",
+                "Optional: plan what you want to practice\nYou can't plan more than your daily goal",
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppColors.textDim,
                   height: 1.35,
@@ -250,7 +250,7 @@ class _PlanRow extends StatelessWidget {
                     color: done ? AppColors.violet : Colors.white60,
                   ),
                 ),
-                // Trailing edge flush with the "N min free" label above it.
+                // Trailing edge flush with the "N min open" label above it.
                 // The icon stays centred in its button and the whole button
                 // is nudged right instead: with the icon pushed to the edge,
                 // the press circle was drawn off to the left of the cross.

@@ -25,6 +25,17 @@ class StreakViewModel extends ChangeNotifier {
   bool _loading = false;
   Object? _error;
   int _goalSeconds = SettingsService.defaultDailyGoalSeconds;
+  List<(DateTime, int)> _goalHistory = const [];
+
+  /// The goal that was set on [day]: past days keep the goal they had.
+  int _goalOn(DateTime day) {
+    var goal = _goalSeconds;
+    for (final e in _goalHistory.reversed) {
+      if (!e.$1.isAfter(day)) return e.$2;
+      goal = e.$2;
+    }
+    return _goalHistory.isEmpty ? _goalSeconds : goal;
+  }
   Map<DateTime, int> _byDay = const {};
   int _currentStreak = 0;
   int _longestStreak = 0;
@@ -79,7 +90,8 @@ class StreakViewModel extends ChangeNotifier {
 
   bool _met(DateTime day) {
     final secs = _byDay[_midnight(day)] ?? 0;
-    return _goalSeconds > 0 ? secs >= _goalSeconds : secs > 0;
+    final goal = _goalOn(_midnight(day));
+    return goal > 0 ? secs >= goal : secs > 0;
   }
 
   Future<void> load() async {
@@ -88,6 +100,7 @@ class StreakViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       _goalSeconds = await _settings.dailyGoalSeconds();
+      _goalHistory = await _settings.goalHistory();
       final sessions = await _repository.getSessions();
       final byDay = <DateTime, int>{};
       for (final session in sessions) {
@@ -107,10 +120,15 @@ class StreakViewModel extends ChangeNotifier {
   /// Persists a new goal (clamped to 1–600 min) and recomputes immediately.
   Future<void> setGoalMinutes(int minutes) async {
     final seconds = minutes.clamp(1, 600) * 60;
+    if (_goalHistory.isEmpty) _goalHistory = [(DateTime(1970), _goalSeconds)];
+    _goalHistory = [
+      ..._goalHistory.where((e) => e.$1 != _today),
+      (_today, seconds),
+    ];
     _goalSeconds = seconds;
     _recompute();
     notifyListeners();
-    await _settings.setDailyGoalSeconds(seconds);
+    await _settings.setDailyGoalSeconds(seconds, from: _today);
   }
 
   void _recompute() {

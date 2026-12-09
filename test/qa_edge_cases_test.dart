@@ -114,7 +114,7 @@ void main() {
       expect(streak.currentStreak, 1);
     });
 
-    test('lowering the goal turns already-missed days into a streak', () async {
+    test('lowering the goal counts from today, past days keep their goal', () async {
       final repo = FakePracticeRepository();
       for (var daysAgo = 0; daysAgo < 4; daysAgo++) {
         await repo.addSession(session(DateTime(2026, 8, 16 - daysAgo, 9), 12));
@@ -130,7 +130,7 @@ void main() {
       );
 
       await streak.setGoalMinutes(10);
-      expect(streak.currentStreak, 4, reason: 'the same days now qualify');
+      expect(streak.currentStreak, 1, reason: 'only today meets the new goal; past days had 20 min');
     });
 
     test('several short sessions in one day add up to the goal', () async {

@@ -115,8 +115,8 @@ void main() {
     final vm = await build(repo);
     expect(vm.currentStreak, 0, reason: '600 s < 20 min goal');
 
-    await vm.setGoalMinutes(10); // 600 s now meets the goal
-    expect(vm.currentStreak, 2);
+    await vm.setGoalMinutes(10); // today's 600 s now meets it; yesterday kept 20 min
+    expect(vm.currentStreak, 1);
     expect(vm.goalMinutes, 10);
 
     // Persisted for next launch.
@@ -129,5 +129,24 @@ void main() {
     expect(vm.goalMinutes, 1);
     await vm.setGoalMinutes(9999);
     expect(vm.goalMinutes, 600);
+  });
+
+  test('raising the goal keeps the streak already earned', () async {
+    final repo = FakePracticeRepository();
+    // Three days at the old 20-minute goal, then the goal goes to 45.
+    await practise(repo, DateTime(2026, 7, 12));
+    await practise(repo, DateTime(2026, 7, 13));
+    await practise(repo, DateTime(2026, 7, 14));
+    final vm = await build(repo);
+    expect(vm.currentStreak, 3);
+
+    await vm.setGoalMinutes(45);
+    expect(vm.currentStreak, 3, reason: 'past days keep the goal they had');
+    expect(vm.longestStreak, 3);
+
+    // A fresh load reads the stored history the same way.
+    final again = await build(repo);
+    expect(again.currentStreak, 3);
+    expect(again.goalMetToday, isFalse, reason: 'today needs the new 45 min');
   });
 }

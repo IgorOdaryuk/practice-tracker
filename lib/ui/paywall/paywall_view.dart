@@ -55,7 +55,7 @@ class PaywallView extends StatelessWidget {
                   SizedBox(height: isIntro ? 14 : 10),
                   Text(
                     isIntro
-                        ? "Everything is free for ${Products.trialLength.inDays} days\nIt's not a subscription, so you won't see it in Subscriptions\nAfter that, a one-time purchase keeps the calendar and full history"
+                        ? "Everything is free for ${Products.trialLength.inDays} days\nIt's not a subscription, so you won't see it in Subscriptions\nAfter that, a one-time purchase keeps the calendar${isBass ? ', full history and the roadmap' : ' and full history'}"
                         : 'The free period is over\nEverything you logged is '
                               'still here\nUnlock to see it again',
                     style: theme.textTheme.bodyLarge?.copyWith(
@@ -218,6 +218,15 @@ class PaywallView extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (access.restoreNote != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      access.restoreNote!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                    ),
+                  ),
               ],
             ),
           ),

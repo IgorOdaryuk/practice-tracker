@@ -65,8 +65,8 @@ class StreakCard extends StatelessWidget {
                     Text(
                       current == 0
                           ? 'Practice today to start one'
-                          : 'Best: ${streak.longestStreak} '
-                                '${streak.longestStreak == 1 ? 'day' : 'days'}',
+                          // The best streak has its own tile right below.
+                          : 'Days in a row at your daily goal',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppColors.textDim,
                       ),

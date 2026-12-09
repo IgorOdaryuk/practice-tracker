@@ -48,6 +48,7 @@ class SettingsService {
   static const String _kOnboarded = 'onboarding_complete';
   static const String _kFilter = 'instrument_filter';
   static const String _kDailyGoal = 'daily_goal_seconds';
+  static const String _kGoalHistory = 'daily_goal_history';
   static const String _kYears = 'experience_years';
   static const String _kGoalId = 'roadmap_goal_id';
   static const String _kDraftExercise = 'draft_exercise_id';
@@ -125,9 +126,40 @@ class SettingsService {
     return prefs.getInt(_kDailyGoal) ?? defaultDailyGoalSeconds;
   }
 
-  Future<void> setDailyGoalSeconds(int seconds) async {
+  /// Saves the goal. With [from] (a local midnight) the change is also
+  /// written to the goal history, so days before it keep the goal they had:
+  /// raising the goal must not wipe out a streak already earned.
+  Future<void> setDailyGoalSeconds(int seconds, {DateTime? from}) async {
     final prefs = await SharedPreferences.getInstance();
+    if (from != null) {
+      final old = prefs.getInt(_kDailyGoal) ?? defaultDailyGoalSeconds;
+      final history = await goalHistory();
+      if (history.isEmpty) history.add((DateTime(1970), old));
+      history.removeWhere((e) => e.$1 == from);
+      history.add((from, seconds));
+      await prefs.setString(
+        _kGoalHistory,
+        jsonEncode([
+          for (final e in history) [e.$1.millisecondsSinceEpoch, e.$2],
+        ]),
+      );
+    }
     await prefs.setInt(_kDailyGoal, seconds);
+  }
+
+  /// Goal changes as (first day, seconds), oldest first; empty if never changed.
+  Future<List<(DateTime, int)>> goalHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final raw = jsonDecode(prefs.getString(_kGoalHistory) ?? '[]') as List;
+      final out = [
+        for (final e in raw)
+          (DateTime.fromMillisecondsSinceEpoch((e as List)[0] as int), e[1] as int),
+      ]..sort((a, b) => a.$1.compareTo(b.$1));
+      return out;
+    } catch (_) {
+      return [];
+    }
   }
 
   // --- The user's own exercises ---
@@ -294,6 +326,8 @@ class SettingsService {
     if (filter != null) await prefs.setString(_kFilter, filter.name);
     if (dailyGoalSeconds != null) {
       await prefs.setInt(_kDailyGoal, dailyGoalSeconds);
+      // A restored goal comes without its history: one goal for every day.
+      await prefs.remove(_kGoalHistory);
     }
     if (experienceYears != null) await prefs.setInt(_kYears, experienceYears);
     if (goalId != null) await prefs.setString(_kGoalId, goalId);
@@ -401,6 +435,7 @@ class SettingsService {
     await prefs.remove(_kOnboarded);
     await prefs.remove(_kFilter);
     await prefs.remove(_kDailyGoal);
+    await prefs.remove(_kGoalHistory);
     await prefs.remove(_kYears);
     await prefs.remove(_kGoalId);
     await prefs.remove(_kOfferDismissed);
