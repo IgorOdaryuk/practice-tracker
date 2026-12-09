@@ -24,7 +24,7 @@ class Analytics {
   static const _idKey = 'analytics_install_id';
 
   /// Mirrors `version:` in pubspec.yaml; a test keeps the two in step.
-  static const appVersion = '1.0.11';
+  static const appVersion = '1.0.12';
   static const appBuild = '33';
 
   static Future<String>? _id;
