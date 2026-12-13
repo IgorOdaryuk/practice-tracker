@@ -76,14 +76,16 @@ class BackupScreen extends StatelessWidget {
                   onPressed: () => context.read<BackupViewModel>().export(),
                 ),
                 const SizedBox(height: 10),
+                // A bright block like Back up now, in its own colour: the grey glass card
+                // looked switched off next to the lime one (aeris 13.12).
                 _Action(
+                  color: AppColors.sky,
                   icon: Icons.settings_backup_restore,
                   title: 'Restore from a file',
                   body:
                       "Adds back anything that's missing\nNothing already here is changed or doubled",
                   buttonLabel: 'Choose a file',
                   busy: backup.busy,
-                  filled: false,
                   onPressed: () async {
                     final changed = await context
                         .read<BackupViewModel>()

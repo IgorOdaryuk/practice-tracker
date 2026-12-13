@@ -144,9 +144,9 @@ void main() {
     await pumpScreen(tester, _FakeTransport(incoming: file));
 
     await tester.ensureVisible(
-      find.widgetWithText(OutlinedButton, 'Choose a file'),
+      find.widgetWithText(FilledButton, 'Choose a file'),
     );
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Choose a file'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('1 session restored'), findsOneWidget);
@@ -159,9 +159,9 @@ void main() {
       await pumpScreen(tester, _FakeTransport(incoming: 'a photo, really'));
 
       await tester.ensureVisible(
-        find.widgetWithText(OutlinedButton, 'Choose a file'),
+        find.widgetWithText(FilledButton, 'Choose a file'),
       );
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Choose a file'));
       await tester.pumpAndSettle();
 
       expect(
@@ -180,9 +180,9 @@ void main() {
     );
 
     await tester.ensureVisible(
-      find.widgetWithText(OutlinedButton, 'Choose a file'),
+      find.widgetWithText(FilledButton, 'Choose a file'),
     );
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Choose a file'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining("didn't go through"), findsOneWidget);
@@ -192,9 +192,9 @@ void main() {
     await pumpScreen(tester, _FakeTransport());
 
     await tester.ensureVisible(
-      find.widgetWithText(OutlinedButton, 'Choose a file'),
+      find.widgetWithText(FilledButton, 'Choose a file'),
     );
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Choose a file'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Choose a file'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('restored'), findsNothing);
