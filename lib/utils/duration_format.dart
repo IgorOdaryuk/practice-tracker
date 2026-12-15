@@ -27,4 +27,18 @@ extension DurationFormat on Duration {
     }
     return '${seconds}s';
   }
+
+  /// [compact] split into numbers and units, for a big number with a small
+  /// unit: `12 min 30 s`, `1 h 5 min`, `1 min`.
+  List<(String, String?)> get parts {
+    final minutes = inMinutes.remainder(60);
+    final seconds = inSeconds.remainder(60);
+    if (inHours > 0) {
+      return [('$inHours', 'h'), if (minutes > 0) ('$minutes', 'min')];
+    }
+    if (minutes > 0) {
+      return [('$minutes', 'min'), if (seconds > 0) ('$seconds', 's')];
+    }
+    return seconds > 0 ? [('$seconds', 's')] : [('0', 'min')];
+  }
 }

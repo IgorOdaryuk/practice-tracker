@@ -22,7 +22,7 @@ class StreakCard extends StatelessWidget {
 
     return GlassCard(
       tint: AppColors.violetDeep,
-      padding: const EdgeInsets.fromLTRB(20, 18, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -98,7 +98,7 @@ class _GoalProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final label = cardLabelStyle(context);
     final todayMin = (streak.todaySeconds / 60).floor();
 
     return Column(
@@ -106,19 +106,18 @@ class _GoalProgress extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
-              'TODAY',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: Colors.white60,
-                letterSpacing: 2,
-              ),
-            ),
+            Text('Today', style: label),
             const Spacer(),
-            Text(
-              '$todayMin / ${streak.goalMinutes} min',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
+            Text.rich(
+              TextSpan(
+                text: '$todayMin',
+                style: label?.copyWith(color: Colors.white),
+                children: [
+                  TextSpan(
+                    text: ' / ${streak.goalMinutes} min',
+                    style: label,
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: 8),

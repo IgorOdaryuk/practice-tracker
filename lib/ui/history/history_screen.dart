@@ -88,9 +88,9 @@ class HistoryScreen extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: KpiTile(
+                child: KpiTile.time(
                   label: 'Time logged',
-                  value: Duration(seconds: total).compact,
+                  time: Duration(seconds: total),
                   color: AppColors.violetDeep,
                   icon: Icons.timer_outlined,
                 ),

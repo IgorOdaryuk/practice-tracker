@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../models/exercise.dart';
 import '../../theme/app_theme.dart';
-import '../../utils/duration_format.dart';
 import '../../viewmodels/access_view_model.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../../models/instrument.dart';
@@ -64,9 +63,9 @@ class ReportScreen extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: KpiTile(
+                  child: KpiTile.time(
                     label: 'Practiced',
-                    value: report.total.compact,
+                    time: report.total,
                     color: AppColors.violetDeep,
                     icon: Icons.timer_outlined,
                     pill: const Pill(label: 'this week', dense: true),
@@ -195,7 +194,6 @@ class _TrendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final streak = context.watch<StreakViewModel>();
     final today = streak.today;
     final days = [
@@ -205,7 +203,7 @@ class _TrendCard extends StatelessWidget {
     final minutes = [for (final d in days) streak.secondsOn(d) / 60];
     final todayMin = minutes.last.floor();
     return GlassCard(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -214,9 +212,7 @@ class _TrendCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Minutes a day',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: cardLabelStyle(context),
                 ),
               ),
               const Pill(label: '7 days', dense: true),

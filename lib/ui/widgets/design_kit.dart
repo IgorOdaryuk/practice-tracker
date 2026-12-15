@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import '../../utils/duration_format.dart';
 
 /// Shared building blocks of the 1.0.1 look: frosted glass over the navy
 /// backdrop, flat saturated colour blocks, pills, KPI tiles, the arc and tick
@@ -213,21 +214,39 @@ class SectionLabel extends StatelessWidget {
   }
 }
 
+/// The one style for the name of a card: Today, Practiced, Minutes a day.
+TextStyle? cardLabelStyle(BuildContext context) =>
+    Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: AppColors.textDim,
+      fontWeight: FontWeight.w600,
+    );
+
 /// A headline number with its label: the KPI tile of the report.
 class KpiTile extends StatelessWidget {
-  const KpiTile({
+  KpiTile({
     super.key,
     required this.label,
-    required this.value,
+    required String value,
     required this.color,
     required this.icon,
-    this.unit,
+    String? unit,
     this.pill,
-  });
+  }) : parts = [(value, unit)];
+
+  /// A length of time: every number big, every unit small next to it.
+  KpiTile.time({
+    super.key,
+    required this.label,
+    required Duration time,
+    required this.color,
+    required this.icon,
+    this.pill,
+  }) : parts = time.parts;
 
   final String label;
-  final String value;
-  final String? unit;
+
+  /// Number and its unit, in reading order.
+  final List<(String, String?)> parts;
   final Color color;
   final IconData icon;
   final Widget? pill;
@@ -248,10 +267,7 @@ class KpiTile extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textDim,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: cardLabelStyle(context),
                 ),
               ),
               Container(
@@ -270,27 +286,30 @@ class KpiTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontFamily: fontFamily,
-                    fontSize: 34,
-                    height: 1.05,
-                    fontWeight: FontWeight.w700,
-                    // Tighter than this and the slash in "4/7" ran into the 7
-                    // (tester, 05.12).
-                    letterSpacing: -0.2,
-                    color: Colors.white,
-                  ),
-                ),
-                if (unit != null) ...[
-                  const SizedBox(width: 4),
+                for (final (i, (number, unit)) in parts.indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
                   Text(
-                    unit!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textDim,
+                    number,
+                    style: const TextStyle(
+                      fontFamily: fontFamily,
+                      fontSize: 34,
+                      height: 1.05,
+                      fontWeight: FontWeight.w700,
+                      // Tighter than this and the slash in "4/7" ran into the
+                      // 7 (tester, 05.12).
+                      letterSpacing: -0.2,
+                      color: Colors.white,
                     ),
                   ),
+                  if (unit != null) ...[
+                    const SizedBox(width: 4),
+                    Text(
+                      unit,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textDim,
+                      ),
+                    ),
+                  ],
                 ],
               ],
             ),
