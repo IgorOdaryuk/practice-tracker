@@ -88,8 +88,8 @@ void main() {
     await tester.tap(find.text('14'));
     await tester.pumpAndSettle();
 
-    expect(find.text('8m'), findsOneWidget);
-    expect(find.text('12m'), findsOneWidget);
+    expect(find.text('8m 00s'), findsOneWidget);
+    expect(find.text('12m 00s'), findsOneWidget);
     // 20 of 20 — the day is met, and the sheet says so rather than rounding
     // past it.
     expect(find.textContaining('100%'), findsOneWidget);

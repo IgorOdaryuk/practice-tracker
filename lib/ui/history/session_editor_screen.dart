@@ -289,6 +289,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                           builder: (context, _) {
                             final ex = exerciseById(_exerciseId);
                             final m = int.tryParse(_minutes.text) ?? 0;
+                            final sec = int.tryParse(_seconds.text) ?? 0;
                             return ColorBlock(
                               color: AppColors.violetDeep,
                               radius: 30,
@@ -336,7 +337,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                                             ),
                                             const SizedBox(width: 6),
                                             Text(
-                                              'min',
+                                              sec > 0 ? 'min ${sec}s' : 'min',
                                               style: const TextStyle(
                                                 fontFamily: fontFamily,
                                                 fontSize: 18,
@@ -418,6 +419,15 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                                 maxDigits: 3,
                                 maxValue:
                                     PracticeSession.maxManualSeconds ~/ 60,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _numberField(
+                                _seconds,
+                                'sec',
+                                maxDigits: 2,
+                                maxValue: 59,
                               ),
                             ),
                           ],

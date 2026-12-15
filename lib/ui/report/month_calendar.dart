@@ -256,9 +256,10 @@ void showDayDetail(
   );
 }
 
-/// Minutes for the day sheet, no seconds, so the line reads "8 of 20 min" in
-/// the same unit as the goal.
-String _minutes(int seconds) => '${seconds ~/ 60}';
+/// Minutes for the day sheet, with seconds only when under a minute, so the
+/// line reads "8 of 20 min" in the same unit as the goal.
+String _minutes(int seconds) =>
+    seconds < 60 ? '${seconds}s' : '${seconds ~/ 60}';
 
 class _DayDetail extends StatelessWidget {
   const _DayDetail({
