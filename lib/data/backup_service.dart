@@ -103,6 +103,12 @@ class BackupService {
         for (final exercise in await _settings.customExercises())
           writeCustomExercise(exercise),
       ],
+      // The ones the user removed: their sessions stay, and so must the name
+      // they are shown under ("Removed exercise" after a restore otherwise).
+      'retiredExercises': [
+        for (final exercise in await _settings.retiredExercises())
+          writeCustomExercise(exercise),
+      ],
       'sessions': [
         for (final session in sessions)
           {
@@ -188,6 +194,22 @@ class BackupService {
       ];
       await _settings.setCustomExercises(merged);
       setCustomExercises(merged);
+    }
+
+    // Removed exercises keep only their names. One that is live on this phone
+    // stays live; the rest join the names kept for old sessions.
+    final incomingRetired = _parseExercises(decoded['retiredExercises']);
+    if (incomingRetired.isNotEmpty) {
+      final live = {for (final e in await _settings.customExercises()) e.id};
+      final existing = await _settings.retiredExercises();
+      final known = {for (final e in existing) e.id};
+      final merged = [
+        ...existing,
+        for (final e in incomingRetired)
+          if (!live.contains(e.id) && known.add(e.id)) e,
+      ];
+      await _settings.setRetiredExercises(merged);
+      setRetiredExercises(merged);
     }
 
     // Settings last. If a write fails partway, the sessions — the part that

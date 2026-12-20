@@ -6,6 +6,7 @@ import 'package:practice_tracker/main.dart';
 import 'package:practice_tracker/models/day_plan.dart';
 import 'package:practice_tracker/models/exercise.dart';
 import 'package:practice_tracker/models/instrument.dart';
+import 'package:practice_tracker/theme/app_theme.dart';
 import 'package:practice_tracker/ui/widgets/weekly_report.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,11 +38,9 @@ void main() {
     await settings.setCustomExercises(const [own]);
     if (planned) {
       await settings.setDayPlan(
-        DayPlan.empty(DateTime.now()).add(
-          exerciseId: own.id,
-          minutes: 10,
-          budgetMinutes: 60,
-        )!,
+        DayPlan.empty(
+          DateTime.now(),
+        ).add(exerciseId: own.id, minutes: 10, budgetMinutes: 60)!,
       );
     }
     return settings;
@@ -101,7 +100,9 @@ void main() {
     tester,
   ) async {
     await open(tester, await seed(planned: true));
-    final ink = tester.getRect(find.byKey(const ValueKey('plan-line-custom_1')));
+    final ink = tester.getRect(
+      find.byKey(const ValueKey('plan-line-custom_1')),
+    );
     final outline = tester.getRect(
       find.byKey(const ValueKey('plan-outline-custom_1')),
     );
@@ -136,5 +137,48 @@ void main() {
       planned: const {},
     );
     expect(list.map((e) => e.id), contains(own.id));
+  });
+
+  testWidgets('Report counts an own exercise only once it is played or planned', (
+    tester,
+  ) async {
+    await open(tester, await seed());
+    await tester.tap(find.text('Report'));
+    await tester.pumpAndSettle();
+    // Five built-in drum exercises; the own one was neither played nor planned.
+    expect(find.text('0/5'), findsOneWidget);
+    expect(find.text('5 not played'), findsOneWidget);
+    expect(find.text(own.name), findsNothing);
+  });
+
+  testWidgets('Report counts a planned own exercise', (tester) async {
+    await open(tester, await seed(planned: true));
+    await tester.tap(find.text('Report'));
+    await tester.pumpAndSettle();
+    expect(find.text('0/6'), findsOneWidget);
+  });
+
+  testWidgets('In plan sits under the name, not beside it', (tester) async {
+    await open(tester, await seed(planned: true));
+    await tester.ensureVisible(find.textContaining('Add ('));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Add ('));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('In plan · 10 min'),
+      80,
+      scrollable: find.byType(Scrollable).last,
+    );
+    final name = tester.getRect(find.text(own.name).last);
+    final note = tester.getRect(find.text('In plan · 10 min'));
+    expect(note.top, greaterThanOrEqualTo(name.bottom));
+    expect(note.left, name.left);
+  });
+
+  test('bright blocks take dark ink, the deep violet keeps white', () {
+    for (final c in [AppColors.sky, AppColors.coral, AppColors.pink]) {
+      expect(AppColors.inkOn(c), AppColors.navyDeep, reason: '$c');
+    }
+    expect(AppColors.inkOn(AppColors.violetDeep), Colors.white);
   });
 }

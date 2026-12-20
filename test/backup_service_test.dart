@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:practice_tracker/data/backup_service.dart';
 import 'package:practice_tracker/data/settings_service.dart';
+import 'package:practice_tracker/models/exercise.dart';
 import 'package:practice_tracker/models/instrument.dart';
 import 'package:practice_tracker/models/practice_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,6 +36,36 @@ void main() {
     durationSeconds: seconds,
     startedAt: startedAt,
     note: note,
+  );
+
+  test(
+    'a removed exercise keeps its name through a backup and a restore',
+    () async {
+      const gone = Exercise(
+        id: 'custom_9',
+        name: 'Old warm-up',
+        instrument: Instrument.bass,
+        blurb: '',
+      );
+      await settings.setRetiredExercises(const [gone]);
+      await repository.addSession(session(gone.id, DateTime(2026, 8, 10, 9)));
+      final file = await backup.export();
+
+      SharedPreferences.setMockInitialValues({});
+      setRetiredExercises(const []);
+      addTearDown(() => setRetiredExercises(const []));
+      final fresh = SettingsService();
+      await BackupService(
+        FakePracticeRepository(),
+        fresh,
+        now: () => now,
+      ).import(file);
+
+      expect((await fresh.retiredExercises()).map((e) => e.name), [
+        'Old warm-up',
+      ]);
+      expect(exerciseName(gone.id), 'Old warm-up');
+    },
   );
 
   group('export', () {

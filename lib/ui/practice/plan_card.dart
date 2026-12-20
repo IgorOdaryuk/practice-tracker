@@ -576,16 +576,19 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
                           padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
                           leading: Icon(iconForExercise(exercise.id)),
                           onTap: () => _toggle(exercise.id, left),
-                          child: Row(
+                          // The note sits under the name, not beside it: beside
+                          // it, a large system font squeezed the name into a
+                          // column a few letters wide.
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Expanded(
-                                child: Text(
-                                  exercise.name,
-                                  style: const TextStyle(
-                                    fontFamily: fontFamily,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                              Text(
+                                exercise.name,
+                                style: const TextStyle(
+                                  fontFamily: fontFamily,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                               if (planned.containsKey(exercise.id))

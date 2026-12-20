@@ -160,7 +160,7 @@ class _GapTag extends StatelessWidget {
       ),
       // "gap" read as jargon to a tester; this is an exercise not played yet.
       child: Text(
-        'not yet',
+        'not played',
         style: TextStyle(
           color: AppColors.gap,
           fontSize: 11,

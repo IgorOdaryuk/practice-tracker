@@ -130,7 +130,6 @@ class _Action extends StatelessWidget {
     required this.buttonLabel,
     required this.busy,
     required this.onPressed,
-    this.filled = true,
     this.color,
   });
 
@@ -140,7 +139,6 @@ class _Action extends StatelessWidget {
   final String buttonLabel;
   final bool busy;
   final VoidCallback onPressed;
-  final bool filled;
 
   /// A colour block when set, glass otherwise.
   final Color? color;
@@ -149,22 +147,14 @@ class _Action extends StatelessWidget {
   Widget build(BuildContext context) {
     final block = color;
     final ink = block == null ? Colors.white : AppColors.inkOn(block);
-    final button = filled
-        ? FilledButton(
-            onPressed: busy ? null : onPressed,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-              backgroundColor: block == null ? null : AppColors.navyDeep,
-            ),
-            child: Text(buttonLabel),
-          )
-        : OutlinedButton(
-            onPressed: busy ? null : onPressed,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-            ),
-            child: Text(buttonLabel),
-          );
+    final button = FilledButton(
+      onPressed: busy ? null : onPressed,
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        backgroundColor: block == null ? null : AppColors.navyDeep,
+      ),
+      child: Text(buttonLabel),
+    );
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
