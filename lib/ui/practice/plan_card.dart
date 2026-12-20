@@ -32,37 +32,44 @@ class PlanCard extends StatelessWidget {
     final plan = context.watch<PlanViewModel>();
 
     return GlassCard(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
+      // 8 here and 10 inside each part: a plan line is as wide as its outline,
+      // so the press highlight and the outline of the picked line are one
+      // shape (the highlight used to be 10 narrower on each side, and picking
+      // a line made it jump).
+      padding: const EdgeInsets.fromLTRB(8, 14, 8, 10),
       radius: 24,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.checklist, color: AppColors.lime, size: 20),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  "Today's plan",
+          Padding(
+            padding: _inset,
+            child: Row(
+              children: [
+                const Icon(Icons.checklist, color: AppColors.lime, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    "Today's plan",
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  plan.isEmpty
+                      ? '${plan.budgetMinutes} min open'
+                      : '${plan.plannedMinutes}/${plan.budgetMinutes} min',
                   style: theme.textTheme.titleSmall?.copyWith(
+                    color: AppColors.lime,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
-              Text(
-                plan.isEmpty
-                    ? '${plan.budgetMinutes} min open'
-                    : '${plan.plannedMinutes}/${plan.budgetMinutes} min',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: AppColors.lime,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
           if (plan.isEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
               child: Text(
                 "Optional: plan what you want to practice\nYou can't plan more than your daily goal",
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -75,24 +82,27 @@ class PlanCard extends StatelessWidget {
             for (var i = 0; i < plan.plan.items.length; i++)
               _PlanRow(item: plan.plan.items[i], index: i, onChange: onChange),
           const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerLeft,
-            // Zero padding so the plus sits on the same left edge as the
-            // icon and text above it.
-            child: TextButton.icon(
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 40),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              onPressed: plan.remainingMinutes <= 0
-                  ? null
-                  : () => _addSheet(context),
-              icon: const Icon(Icons.add, size: 20),
-              label: Text(
-                plan.remainingMinutes <= 0
-                    ? 'Your day is full'
-                    : 'Add (${plan.remainingMinutes} min left)',
+          Padding(
+            padding: _inset,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              // Zero padding so the plus sits on the same left edge as the
+              // icon and text above it.
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 40),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: plan.remainingMinutes <= 0
+                    ? null
+                    : () => _addSheet(context),
+                icon: const Icon(Icons.add, size: 20),
+                label: Text(
+                  plan.remainingMinutes <= 0
+                      ? 'Your day is full'
+                      : 'Add (${plan.remainingMinutes} min left)',
+                ),
               ),
             ),
           ),
@@ -100,6 +110,8 @@ class PlanCard extends StatelessWidget {
       ),
     );
   }
+
+  static const EdgeInsets _inset = EdgeInsets.symmetric(horizontal: 10);
 
   Future<void> _addSheet(BuildContext context) async {
     final planModel = context.read<PlanViewModel>();
@@ -162,15 +174,11 @@ class _PlanRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Stack(
-        clipBehavior: Clip.none,
         children: [
-          Positioned(
-            left: -10,
-            right: -10,
-            top: 0,
-            bottom: 0,
+          Positioned.fill(
             child: IgnorePointer(
               child: AnimatedContainer(
+                key: ValueKey('plan-outline-${item.exerciseId}'),
                 duration: const Duration(milliseconds: 180),
                 decoration: BoxDecoration(
                   color: picked
@@ -201,7 +209,9 @@ class _PlanRow extends StatelessWidget {
     bool picked,
   ) {
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      key: ValueKey('plan-line-${item.exerciseId}'),
+      // Same corners and the same box as the outline around the picked line.
+      borderRadius: BorderRadius.circular(14),
       // Selects the exercise on the timer below; starting is still a deliberate
       // press, never something the plan does on your behalf.
       onTap: () {
@@ -221,7 +231,7 @@ class _PlanRow extends StatelessWidget {
         timer.setTarget(left > 0 ? Duration(minutes: left) : null);
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -526,6 +536,11 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
     ];
     final count = picked.isEmpty ? 1 : picked.length;
     final choices = _lengths.where((m) => m * count <= left).toList();
+    // Shown on the lines already planned, as in Change: a tester could not
+    // tell here which exercises her day already had.
+    final planned = {
+      for (final line in plan.plan.items) line.exerciseId: line.minutes,
+    };
 
     return SafeArea(
       child: Padding(
@@ -561,13 +576,30 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
                           padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
                           leading: Icon(iconForExercise(exercise.id)),
                           onTap: () => _toggle(exercise.id, left),
-                          child: Text(
-                            exercise.name,
-                            style: const TextStyle(
-                              fontFamily: fontFamily,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  exercise.name,
+                                  style: const TextStyle(
+                                    fontFamily: fontFamily,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              if (planned.containsKey(exercise.id))
+                                Opacity(
+                                  opacity: 0.72,
+                                  child: Text(
+                                    'In plan · ${planned[exercise.id]} min',
+                                    style: const TextStyle(
+                                      fontFamily: fontFamily,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ),

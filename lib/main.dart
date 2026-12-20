@@ -214,6 +214,9 @@ class PracticeTrackerApp extends StatelessWidget {
           create: (_) => PlanViewModel(repository, settings),
         ),
         ChangeNotifierProvider(
+          // Built at launch: it books the week of reminders ahead, and built
+          // on first use that only happened once Settings was opened.
+          lazy: false,
           create: (_) => ReminderViewModel(
             reminders ?? LocalReminderScheduler(),
             settings,

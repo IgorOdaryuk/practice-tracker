@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../theme/app_theme.dart';
+import '../../viewmodels/plan_view_model.dart';
+import '../../viewmodels/exercises_view_model.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../../viewmodels/backup_view_model.dart';
 import '../../viewmodels/history_view_model.dart';
@@ -28,12 +30,16 @@ class BackupScreen extends StatelessWidget {
     final streak = context.read<StreakViewModel>();
     final history = context.read<HistoryViewModel>();
     final rewards = context.read<RewardsViewModel>();
+    final exercises = context.read<ExercisesViewModel>();
+    final plan = context.read<PlanViewModel>();
     await Future.wait([
       app.load(),
       report.load(),
       streak.load(),
       history.load(),
       rewards.load(),
+      exercises.load(),
+      plan.refresh(),
     ]);
   }
 

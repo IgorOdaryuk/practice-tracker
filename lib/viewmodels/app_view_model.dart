@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../data/settings_service.dart';
+import '../models/exercise.dart';
 import '../models/instrument.dart';
 
 /// Top-level app state: is onboarding done, and which instrument is tracked.
@@ -41,6 +42,14 @@ class AppViewModel extends ChangeNotifier {
       _filter = await _settings.instrumentFilter();
       _years = await _settings.experienceYears();
       _goalId = await _settings.goalId();
+      // The user's own exercises join the catalogue before any screen is
+      // drawn. They used to be read only when Settings was opened: until then
+      // the plan showed them as "Removed exercise" and the picker did not
+      // offer them (tester, 19.12).
+      final own = await _settings.customExercises();
+      final retired = await _settings.retiredExercises();
+      setCustomExercises(own);
+      setRetiredExercises(retired);
     } catch (error) {
       // Never strand the user on an infinite spinner: surface the error so the
       // root can offer Retry instead of hanging forever.

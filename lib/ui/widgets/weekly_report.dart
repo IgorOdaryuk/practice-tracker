@@ -5,7 +5,33 @@ import '../../models/exercise.dart';
 import '../../models/instrument.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/duration_format.dart';
+import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
+
+/// The exercises this week's report is about.
+///
+/// The built-in ones are always listed, played or not: they are the daily set
+/// and the "not yet" tag is the point. The user's own are a personal library of
+/// up to twenty, not a daily duty, so one is listed only once it was played
+/// this week or stands in today's plan. A tester added an exercise in Settings
+/// and found it in her statistics without having played or planned it.
+/// A removed exercise played this week keeps its line, under its old name.
+List<Exercise> exercisesInReport(
+  InstrumentFilter filter, {
+  required int Function(String id) secondsFor,
+  required Set<String> planned,
+}) {
+  bool shown(Exercise e) =>
+      !isCustomExercise(e.id) ||
+      secondsFor(e.id) > 0 ||
+      planned.contains(e.id);
+  return [
+    for (final e in exercisesFor(filter))
+      if (shown(e)) e,
+    for (final e in retiredExercises)
+      if (filter.includes(e.instrument) && secondsFor(e.id) > 0) e,
+  ];
+}
 
 /// The weekly graph: one horizontal bar per exercise in the chosen instrument's
 /// catalogue. Practiced exercises fill proportionally; untouched ones show a
@@ -18,7 +44,14 @@ class WeeklyReport extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final report = context.watch<ReportViewModel>();
-    final exercises = exercisesFor(filter);
+    final exercises = exercisesInReport(
+      filter,
+      secondsFor: report.secondsFor,
+      planned: {
+        for (final line in context.watch<PlanViewModel>().plan.items)
+          line.exerciseId,
+      },
+    );
     final maxSeconds = report.maxSeconds;
 
     return Column(

@@ -37,9 +37,14 @@ abstract final class AppColors {
     pink,
   ];
 
-  /// Dark ink on the light blocks, white on the saturated dark ones.
+  /// Dark ink on every flat category colour, white only on the violet.
+  ///
+  /// The line used to sit at 0.4, which put white text on sky, coral and pink
+  /// while Rewards drew the same sky card with dark text: a tester asked why
+  /// one blue has white words and the other black. Dark ink also reads better
+  /// on those three (about 6:1 against 3:1 for white).
   static Color inkOn(Color color) =>
-      color.computeLuminance() > 0.4 ? navyDeep : Colors.white;
+      color.computeLuminance() > 0.2 ? navyDeep : Colors.white;
 
   static const Color card = Color(0x14FFFFFF); // translucent surface
   static const Color cardBorder = Color(0x26FFFFFF);

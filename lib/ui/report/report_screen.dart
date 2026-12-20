@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../models/exercise.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/access_view_model.dart';
 import '../../viewmodels/app_view_model.dart';
 import '../../models/instrument.dart';
 import '../../viewmodels/history_view_model.dart';
+import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
 import '../backup/backup_screen.dart';
@@ -34,7 +34,15 @@ class ReportScreen extends StatelessWidget {
     final filter = context.watch<AppViewModel>().filter;
     final report = context.watch<ReportViewModel>();
     final streak = context.read<StreakViewModel>();
-    final exercises = exercisesFor(filter);
+    // The same list the bars below draw, so "3/6" counts what is on screen.
+    final exercises = exercisesInReport(
+      filter,
+      secondsFor: report.secondsFor,
+      planned: {
+        for (final line in context.watch<PlanViewModel>().plan.items)
+          line.exerciseId,
+      },
+    );
     final practiced = exercises
         .where((e) => report.secondsFor(e.id) > 0)
         .length;

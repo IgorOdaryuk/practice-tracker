@@ -9,6 +9,8 @@ import 'package:practice_tracker/data/settings_service.dart';
 import 'package:practice_tracker/models/practice_session.dart';
 import 'package:practice_tracker/theme/app_theme.dart';
 import 'package:practice_tracker/ui/backup/backup_screen.dart';
+import 'package:practice_tracker/viewmodels/exercises_view_model.dart';
+import 'package:practice_tracker/viewmodels/plan_view_model.dart';
 import 'package:practice_tracker/viewmodels/app_view_model.dart';
 import 'package:practice_tracker/viewmodels/backup_view_model.dart';
 import 'package:practice_tracker/viewmodels/history_view_model.dart';
@@ -80,6 +82,10 @@ void main() {
           ),
           ChangeNotifierProvider(create: (_) => HistoryViewModel(repository)),
           ChangeNotifierProvider(create: (_) => RewardsViewModel(repository)),
+          ChangeNotifierProvider(create: (_) => ExercisesViewModel(settings)),
+          ChangeNotifierProvider(
+            create: (_) => PlanViewModel(repository, settings),
+          ),
           ChangeNotifierProvider(
             create: (_) =>
                 BackupViewModel(BackupService(repository, settings), transport),
