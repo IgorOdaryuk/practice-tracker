@@ -33,7 +33,10 @@ class YourPathScreen extends StatelessWidget {
       InstrumentFilter.other => const _ComingSoon(noun: 'your instrument'),
     };
     return Scaffold(
-      appBar: AppBar(title: const Text('Your path')),
+      appBar: AppBar(
+        title: const Text('Your path'),
+        titleSpacing: kPagePadding,
+      ),
       body: body,
     );
   }
@@ -55,7 +58,7 @@ class _Roadmap extends StatelessWidget {
     final doneCount = stages.where((s) => path.isDone(s.id)).length;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+      padding: const EdgeInsets.fromLTRB(kPagePadding, 4, kPagePadding, 28),
       children: [
         const TrialNotice(),
         Headline(goal.label, size: 38),

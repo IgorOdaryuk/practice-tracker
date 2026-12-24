@@ -15,26 +15,24 @@ class RewardsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final rewards = context.watch<RewardsViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Rewards')),
+      appBar: AppBar(
+        title: const Text('Rewards'),
+        titleSpacing: kPagePadding,
+      ),
       body: RefreshIndicator(
         onRefresh: rewards.load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+          padding: const EdgeInsets.fromLTRB(kPagePadding, 4, kPagePadding, 28),
           children: [
             _BeatsHeader(rewards: rewards),
             const SizedBox(height: 28),
-            Text(
-              'REWARD LADDER',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.5,
-              ),
-            ),
+            // The small label of the Report cards ('Minutes a day',
+            // 'Practiced'), not a shouting caps heading.
+            Text('Reward ladder', style: cardLabelStyle(context)),
             const SizedBox(height: 12),
             for (var i = 0; i < kRewardTiers.length; i++)
               _TierRow(

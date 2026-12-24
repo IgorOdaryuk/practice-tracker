@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../ui/widgets/glass.dart';
@@ -285,8 +286,149 @@ class _FadePageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => FadeTransition(
-    opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-    child: child,
-  );
+  ) {
+    final fade = FadeTransition(
+      opacity: route.popGestureInProgress
+          // Linear while the finger drives it, so the page follows the drag.
+          ? animation
+          : CurvedAnimation(parent: animation, curve: Curves.easeOut),
+      child: child,
+    );
+    // The cross-fade dropped the iOS swipe from the left edge to go back
+    // (tester, Settings). The swipe is back; pushes and pops by button still
+    // fade, only a page under the finger slides with it.
+    if (route.fullscreenDialog) return fade;
+    return EdgeSwipeBack(route: route, child: fade);
+  }
+}
+
+/// Width of the strip along the left edge where a back swipe can start, as on
+/// iOS.
+const double _kEdgeSwipeWidth = 20;
+
+/// Swipe from the left edge to pop [route], like the iOS back gesture: the
+/// page slides with the finger and fades, and lets go back in or out by
+/// position and speed.
+class EdgeSwipeBack extends StatefulWidget {
+  const EdgeSwipeBack({super.key, required this.route, required this.child});
+
+  final PageRoute<dynamic> route;
+  final Widget child;
+
+  @override
+  State<EdgeSwipeBack> createState() => _EdgeSwipeBackState();
+}
+
+class _EdgeSwipeBackState extends State<EdgeSwipeBack> {
+  late final HorizontalDragGestureRecognizer _recognizer;
+  AnimationController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _recognizer = HorizontalDragGestureRecognizer(debugOwner: this)
+      ..onStart = _onStart
+      ..onUpdate = _onUpdate
+      ..onEnd = _onEnd
+      ..onCancel = _onCancel;
+  }
+
+  @override
+  void dispose() {
+    _recognizer.dispose();
+    if (_controller != null) {
+      final navigator = widget.route.navigator;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (navigator?.mounted ?? false) navigator!.didStopUserGesture();
+      });
+    }
+    super.dispose();
+  }
+
+  void _onStart(DragStartDetails details) {
+    // The route's own controller, as CupertinoPageRoute's back swipe drives it.
+    // ignore: invalid_use_of_protected_member
+    _controller = widget.route.controller;
+    widget.route.navigator?.didStartUserGesture();
+  }
+
+  void _onUpdate(DragUpdateDetails details) {
+    final controller = _controller;
+    if (controller == null) return;
+    controller.value -= details.primaryDelta! / context.size!.width;
+  }
+
+  void _onEnd(DragEndDetails details) =>
+      _finish(details.velocity.pixelsPerSecond.dx);
+
+  void _onCancel() => _finish(0);
+
+  void _finish(double velocity) {
+    final controller = _controller;
+    _controller = null;
+    if (controller == null) return;
+    final navigator = widget.route.navigator!;
+    final width = context.size?.width ?? 1;
+    final flung = velocity.abs() >= 1.0 * width;
+    final stay = widget.route.isCurrent
+        ? (flung ? velocity < 0 : controller.value > 0.5)
+        : widget.route.isActive;
+    const duration = Duration(milliseconds: 250);
+    const curve = Curves.fastEaseInToSlowEaseOut;
+    if (stay) {
+      controller.animateTo(1, duration: duration, curve: curve);
+    } else {
+      if (widget.route.isCurrent) navigator.pop();
+      if (controller.isAnimating) {
+        controller.animateBack(0, duration: duration, curve: curve);
+      }
+    }
+    if (controller.isAnimating) {
+      late final AnimationStatusListener listener;
+      listener = (status) {
+        if (status.isAnimating) return;
+        navigator.didStopUserGesture();
+        controller.removeStatusListener(listener);
+      };
+      controller.addStatusListener(listener);
+    } else {
+      navigator.didStopUserGesture();
+    }
+  }
+
+  void _onPointerDown(PointerDownEvent event) {
+    if (widget.route.popGestureEnabled) _recognizer.addPointer(event);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final route = widget.route;
+    return AnimatedBuilder(
+      animation: route.animation!,
+      builder: (context, child) {
+        final dx = route.popGestureInProgress
+            ? (1 - route.animation!.value) * MediaQuery.sizeOf(context).width
+            : 0.0;
+        return Transform.translate(offset: Offset(dx, 0), child: child);
+      },
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          widget.child,
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: _kEdgeSwipeWidth > MediaQuery.paddingOf(context).left
+                ? _kEdgeSwipeWidth
+                : MediaQuery.paddingOf(context).left,
+            child: Listener(
+              onPointerDown: _onPointerDown,
+              behavior: HitTestBehavior.translucent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

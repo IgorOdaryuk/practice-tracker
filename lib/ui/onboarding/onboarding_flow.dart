@@ -5,6 +5,8 @@ import '../../data/analytics.dart';
 import '../../models/bass_roadmap.dart';
 import '../../models/instrument.dart';
 import '../../viewmodels/app_view_model.dart';
+import '../../viewmodels/plan_view_model.dart';
+import '../../viewmodels/streak_view_model.dart';
 import 'instrument_select_screen.dart';
 import 'onboarding_steps.dart';
 import 'splash_screen.dart';
@@ -64,6 +66,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     if (_finishing) return;
     _finishing = true;
     final messenger = ScaffoldMessenger.of(context);
+    // Taken before the save: the save swaps this screen out for the home shell.
+    final streak = context.read<StreakViewModel>();
+    final plan = context.read<PlanViewModel>();
     try {
       await context.read<AppViewModel>().completeOnboarding(
         _filter,
@@ -71,6 +76,13 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         goalId: goalId,
         dailyGoalSeconds: _dailyMinutes * 60,
       );
+      // Both were built at launch (the home-screen widget reads them) and
+      // had read the default 20 min before there was an answer, so a fresh
+      // install showed "0 of 20 min today" whatever was picked.
+      // A failed re-read must not claim the answers were lost: they are saved.
+      try {
+        await Future.wait([streak.load(), plan.refresh()]);
+      } catch (_) {}
       Analytics.track('onboarding_completed', {
         'instrument': _filter.name,
         'daily_minutes': _dailyMinutes,

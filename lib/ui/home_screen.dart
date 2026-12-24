@@ -108,8 +108,9 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Same side inset as the cards above it, so the bar is exactly as wide.
   Widget _navBar() => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+    padding: const EdgeInsets.fromLTRB(kPagePadding, 4, kPagePadding, 4),
     child: GlassCard(
       radius: 40,
       padding: const EdgeInsets.all(6),
@@ -140,7 +141,7 @@ class _MetronomeSwitch extends StatelessWidget {
     final metronome = context.watch<MetronomeViewModel>();
     final on = metronome.playing;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: const EdgeInsets.fromLTRB(kPagePadding, 4, kPagePadding, 0),
       child: GlassCard(
         radius: 28,
         padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),

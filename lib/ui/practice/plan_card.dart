@@ -244,9 +244,11 @@ class _PlanRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
+                  // Two lines before the ellipsis: one cut a long name short
+                  // with half the row still empty.
                   child: Text(
                     name,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: done ? Colors.white54 : Colors.white,
@@ -427,6 +429,8 @@ class _ChangeLineSheetState extends State<_ChangeLineSheet> {
                               Expanded(
                                 child: Text(
                                   exercise.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontFamily: fontFamily,
                                     fontSize: 16,
@@ -585,6 +589,8 @@ class _AddToPlanSheetState extends State<_AddToPlanSheet> {
                             children: [
                               Text(
                                 exercise.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontFamily: fontFamily,
                                   fontSize: 16,

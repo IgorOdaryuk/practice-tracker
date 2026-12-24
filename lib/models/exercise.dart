@@ -280,9 +280,22 @@ List<Exercise> get allExercises => [...kExercises, ..._custom];
 /// Just the user's own.
 List<Exercise> get customExercises => _custom;
 
-/// Exercises visible for the chosen [filter], in catalogue order.
-List<Exercise> exercisesFor(InstrumentFilter filter) =>
-    allExercises.where((e) => filter.includes(e.instrument)).toList();
+/// Exercises visible for the chosen [filter], in catalogue order: the
+/// built-ins of that instrument, then every one of the user's own.
+///
+/// The user's own count whatever instrument they are tagged with: a tester on
+/// bass added one for guitar in Settings and could not find it in the plan,
+/// the timer or the report. Their instrument is only a label.
+List<Exercise> exercisesFor(InstrumentFilter filter) => [
+  for (final e in kExercises)
+    if (filter.includes(e.instrument)) e,
+  ..._custom,
+];
+
+/// Whether [exercise] belongs with the chosen [filter]: a built-in of that
+/// instrument, or any of the user's own (current or removed).
+bool countsFor(InstrumentFilter filter, Exercise exercise) =>
+    isCustomExercise(exercise.id) || filter.includes(exercise.instrument);
 
 /// Exercises the user removed, kept only so their name can still be shown on
 /// the sessions logged against them. Never offered in a picker.

@@ -370,7 +370,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                 builder: (context, constraints) {
                   return SingleChildScrollView(
                     // Top 4 like the other tabs: the free-access card sits at one height.
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                    padding: const EdgeInsets.fromLTRB(kPagePadding, 4, kPagePadding, 16),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minHeight: constraints.maxHeight - 16,

@@ -56,13 +56,14 @@ class ReportScreen extends StatelessWidget {
         // Named like its tab: streak and month calendar sit above the week, so
         // 'This week' undersold it.
         title: const Text('Report'),
+        titleSpacing: kPagePadding,
         actions: const [BeatsPill()],
       ),
       body: RefreshIndicator(
         onRefresh: () => Future.wait([report.load(), streak.load()]),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+          padding: const EdgeInsets.fromLTRB(kPagePadding, 4, kPagePadding, 28),
           children: [
             const TrialNotice(),
             const StreakCard(),

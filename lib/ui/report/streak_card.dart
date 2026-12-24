@@ -83,7 +83,7 @@ class StreakCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           _GoalProgress(streak: streak),
         ],
       ),
@@ -104,35 +104,39 @@ class _GoalProgress extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text('Today', style: label),
-            const Spacer(),
-            Text.rich(
-              TextSpan(
-                text: '$todayMin',
-                style: label?.copyWith(color: Colors.white),
+        // The whole row opens the goal sheet: a wide target without the 44pt
+        // square that used to make this row twice as tall as its text.
+        Tooltip(
+          message: 'Change daily goal',
+          child: InkWell(
+            onTap: () => _editGoal(context, streak),
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
                 children: [
-                  TextSpan(
-                    text: ' / ${streak.goalMinutes} min',
-                    style: label,
+                  Text('Today', style: label),
+                  const Spacer(),
+                  Text.rich(
+                    TextSpan(
+                      text: '$todayMin',
+                      style: label?.copyWith(color: Colors.white),
+                      children: [
+                        TextSpan(
+                          text: ' / ${streak.goalMinutes} min',
+                          style: label,
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.tune, size: 18, color: AppColors.violet),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            // 44pt target, per the HIG: the 16pt glyph alone was a 24pt
-            // hit area and easy to miss.
-            IconButton(
-              tooltip: 'Change daily goal',
-              onPressed: () => _editGoal(context, streak),
-              icon: const Icon(Icons.tune, size: 18, color: AppColors.violet),
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              padding: EdgeInsets.zero,
-            ),
-          ],
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: LayoutBuilder(

@@ -24,7 +24,7 @@ void main() {
   }
 
   /// Drives the funnel up to, but not including, the final "Build my path".
-  Future<void> answerEverything(WidgetTester tester) async {
+  Future<void> answerEverything(WidgetTester tester, {int minutes = 20}) async {
     await passSplash(tester);
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
@@ -34,7 +34,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('20'));
+    await tester.tap(find.text('$minutes'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
@@ -49,6 +49,30 @@ void main() {
 
     await tester.tap(find.text('Improve timing / groove'));
     await tester.pumpAndSettle();
+  }
+
+  // A fresh install showed "0 of 20 min today" whatever goal was picked: the
+  // streak and the plan were built at launch, before the answer existed, and
+  // kept the default until the app was restarted.
+  for (final minutes in [30, 10]) {
+    testWidgets('the daily goal picked in onboarding shows on first launch '
+        '($minutes min)', (tester) async {
+      // A phone, so every goal chip is on screen (the default 800×600 test
+      // window cuts off the second row).
+      tester.view.physicalSize = const Size(1179, 2556);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      await answerEverything(tester, minutes: minutes);
+      await tester.tap(find.text('Build my path'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('0 of $minutes min today'), findsOneWidget);
+      expect(find.text('$minutes min open'), findsOneWidget);
+      expect(find.text('0 of 20 min today'), findsNothing);
+    });
   }
 
   testWidgets('full onboarding builds a roadmap shown on the Path tab', (

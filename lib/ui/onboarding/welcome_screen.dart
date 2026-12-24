@@ -40,8 +40,10 @@ class WelcomeScreen extends StatelessWidget {
                   size: 44,
                 ),
                 const SizedBox(height: 28),
+                // Sky, not the violet of Get started: the first card read as
+                // a second button stuck to the real one.
                 const _PitchPoint(
-                  color: AppColors.violetDeep,
+                  color: AppColors.sky,
                   icon: Icon(Icons.timer_outlined, size: 26),
                   text: 'Time every session in a single tap',
                 ),
@@ -113,6 +115,7 @@ class _PitchPoint extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
         child: Row(
           children: [
+            // The dark ink of every bright block, on all three cards.
             Expanded(
               child: Text(
                 text,
@@ -122,11 +125,15 @@ class _PitchPoint extends StatelessWidget {
                   height: 1.2,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.4,
+                  color: AppColors.navyDeep,
                 ),
               ),
             ),
             const SizedBox(width: 14),
-            icon,
+            IconTheme.merge(
+              data: const IconThemeData(color: AppColors.navyDeep),
+              child: icon,
+            ),
           ],
         ),
       ),

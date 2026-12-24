@@ -29,7 +29,7 @@ List<Exercise> exercisesInReport(
     for (final e in exercisesFor(filter))
       if (shown(e)) e,
     for (final e in retiredExercises)
-      if (filter.includes(e.instrument) && secondsFor(e.id) > 0) e,
+      if (countsFor(filter, e) && secondsFor(e.id) > 0) e,
   ];
 }
 

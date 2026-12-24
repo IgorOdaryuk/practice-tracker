@@ -10,6 +10,10 @@ import '../../utils/duration_format.dart';
 /// backdrop, flat saturated colour blocks, pills, KPI tiles, the arc and tick
 /// strip of the timer, and the hatched area chart of the report.
 
+/// Left and right inset of every tab: the cards, the title above them, the
+/// Beats pill and the tab bar below all line up on it.
+const double kPagePadding = 20;
+
 /// Frosted glass surface: blurred backdrop, faint white fill, thin light edge.
 class GlassCard extends StatelessWidget {
   const GlassCard({
