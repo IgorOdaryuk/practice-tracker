@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:practice_tracker/data/database_service.dart';
@@ -14,7 +14,9 @@ import 'package:practice_tracker/models/exercise.dart';
 import 'package:practice_tracker/models/instrument.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 25.12 tester notes: rename own exercises, compact plan rows.\n/// 19.12 tester notes, on a device: own exercises after a cold start, the
+/// 25.12 tester notes: rename own exercises, compact plan rows,
+/// Report bars that follow the plan.
+/// 19.12 tester notes, on a device: own exercises after a cold start, the
 /// press highlight of a plan line, what Add says about the plan, and the ink
 /// on the bright blocks.
 /// 24.12 tester notes, on a device: welcome cards, own guitar exercise for a
@@ -53,6 +55,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('plan-line-custom_2')));
     await tester.pumpAndSettle();
     await binding.takeScreenshot('a25-1-own-picked');
+    await tester.tap(find.text('Report'));
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('a25-0-report-tile');
+    await tester.scrollUntilVisible(find.text('COVERAGE'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -250));
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('a25-0b-report-bars');
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('plan-line-bass_pluck')));
     await tester.pumpAndSettle();
     await binding.takeScreenshot('a25-2-builtin-picked');

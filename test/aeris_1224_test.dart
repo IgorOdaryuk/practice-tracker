@@ -107,7 +107,7 @@ void main() {
       final list = exercisesInReport(
         InstrumentFilter.bass,
         secondsFor: (id) => id == own.id ? 120 : 0,
-        planned: const {},
+        planned: const [],
       );
       expect(list.map((e) => e.id), contains(own.id));
     });

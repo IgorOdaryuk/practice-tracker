@@ -8,6 +8,7 @@ import 'package:practice_tracker/models/exercise.dart';
 import 'package:practice_tracker/models/instrument.dart';
 import 'package:practice_tracker/models/practice_session.dart';
 import 'package:practice_tracker/ui/report/report_screen.dart';
+import 'package:practice_tracker/ui/widgets/weekly_report.dart';
 import 'package:practice_tracker/viewmodels/plan_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -173,6 +174,40 @@ void main() {
       findsOneWidget,
       reason: 'empty plan, no library count',
     );
+    // The bars below follow the plan too: only what was played this week.
+    final pluck = exerciseById('bass_pluck')!.name;
+    final fingers = exerciseById('bass_fingers')!.name;
+    Finder bar(String name) => find.descendant(
+      of: find.byType(WeeklyReport),
+      matching: find.text(name),
+    );
+    Future<void> toTop() async {
+      await tester.drag(
+        find
+            .descendant(
+              of: find.byType(ReportScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+        const Offset(0, 4000),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> toBars() => tester.scrollUntilVisible(
+      find.byType(WeeklyReport),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ReportScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await toBars();
+    expect(bar(pluck), findsOneWidget);
+    expect(bar(fingers), findsNothing, reason: 'not planned, not played');
+    expect(find.text('not played'), findsNothing);
 
     final plan = tester
         .element(find.byType(ReportScreen))
@@ -180,15 +215,20 @@ void main() {
     await plan.add('bass_fingers', 5);
     await plan.add('bass_pluck', 5);
     await tester.pumpAndSettle();
+    await toTop();
     expect(
       find.text('1/2'),
       findsOneWidget,
       reason: 'plucking done, warm-up not',
     );
     expect(find.text('1 left today'), findsOneWidget);
+    await toBars();
+    expect(bar(fingers), findsOneWidget, reason: 'planned shows up at once');
+    expect(find.text('not played'), findsOneWidget);
 
     await plan.add(own.id, 15);
     await tester.pumpAndSettle();
+    await toTop();
     expect(
       find.text('1/3'),
       findsOneWidget,
@@ -197,10 +237,15 @@ void main() {
 
     await plan.removeAt(0);
     await tester.pumpAndSettle();
+    await toTop();
     expect(
       find.text('1/2'),
       findsOneWidget,
       reason: 'removing a line updates at once',
     );
+    await toBars();
+    expect(bar(fingers), findsNothing, reason: 'taken out of the plan');
+    expect(bar(own.name), findsOneWidget);
+    expect(bar(pluck), findsOneWidget, reason: 'played this week stays');
   });
 }

@@ -9,32 +9,35 @@ import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
 import 'exercise_names.dart';
 
-/// The exercises this week's report is about.
+/// The exercises this week's report is about: today's plan, in plan order,
+/// then whatever else was played this week.
 ///
-/// The built-in ones are always listed, played or not: they are the daily set
-/// and the "not yet" tag is the point. The user's own are a personal library of
-/// up to twenty, not a daily duty, so one is listed only once it was played
-/// this week or stands in today's plan. A tester added an exercise in Settings
-/// and found it in her statistics without having played or planned it.
+/// Used to list the whole built-in set, played or not, so an empty plan still
+/// showed five "not played" lines. A tester (25.12) asked for the bars to
+/// follow the day's plan like the Exercises tile: an exercise that is neither
+/// planned today nor played this week has nothing to report.
 /// A removed exercise played this week keeps its line, under its old name.
 List<Exercise> exercisesInReport(
   InstrumentFilter filter, {
   required int Function(String id) secondsFor,
-  required Set<String> planned,
+  required List<String> planned,
 }) {
-  bool shown(Exercise e) =>
-      !isCustomExercise(e.id) || secondsFor(e.id) > 0 || planned.contains(e.id);
+  final catalogue = exercisesFor(filter);
+  final byId = {for (final e in catalogue) e.id: e};
+  final seen = <String>{};
   return [
-    for (final e in exercisesFor(filter))
-      if (shown(e)) e,
+    for (final id in planned)
+      if (byId[id] != null && seen.add(id)) byId[id]!,
+    for (final e in catalogue)
+      if (secondsFor(e.id) > 0 && seen.add(e.id)) e,
     for (final e in retiredExercises)
-      if (countsFor(filter, e) && secondsFor(e.id) > 0) e,
+      if (countsFor(filter, e) && secondsFor(e.id) > 0 && seen.add(e.id)) e,
   ];
 }
 
-/// The weekly graph: one horizontal bar per exercise in the chosen instrument's
-/// catalogue. Practiced exercises fill proportionally; untouched ones show a
-/// "gap" tag so the user sees exactly what they skipped.
+/// The weekly graph: one horizontal bar per exercise in today's plan or played
+/// this week. Practiced exercises fill proportionally; a planned one not played
+/// yet shows a "not played" tag.
 class WeeklyReport extends StatelessWidget {
   const WeeklyReport({super.key, required this.filter});
 
@@ -47,12 +50,24 @@ class WeeklyReport extends StatelessWidget {
     final exercises = exercisesInReport(
       filter,
       secondsFor: report.secondsFor,
-      planned: {
+      planned: [
         for (final line in context.watch<PlanViewModel>().plan.items)
           line.exerciseId,
-      },
+      ],
     );
     final maxSeconds = report.maxSeconds;
+
+    if (exercises.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Text(
+          'Plan exercises for today and they show up here',
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: AppColors.textDim),
+        ),
+      );
+    }
 
     return Column(
       children: [

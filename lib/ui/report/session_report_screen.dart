@@ -126,7 +126,7 @@ class SessionReportScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'What you practiced and what you skipped',
+                  'Today\'s plan and what you played this week',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: AppColors.textDim,
                   ),

@@ -113,7 +113,7 @@ void main() {
     setCustomExercises(const [own]);
     setRetiredExercises(const []);
     addTearDown(() => setCustomExercises(const []));
-    List<String> ids({int played = 0, Set<String> planned = const {}}) => [
+    List<String> ids({int played = 0, List<String> planned = const []}) => [
       for (final e in exercisesInReport(
         InstrumentFilter.drums,
         secondsFor: (id) => id == own.id ? played : 0,
@@ -121,10 +121,10 @@ void main() {
       ))
         e.id,
     ];
-    expect(ids(), isNot(contains(own.id)));
-    expect(ids().length, 5, reason: 'built-ins stay, played or not');
-    expect(ids(played: 60), contains(own.id));
-    expect(ids(planned: {own.id}), contains(own.id));
+    // Bars follow today's plan (25.12): nothing planned or played, no lines.
+    expect(ids(), isEmpty);
+    expect(ids(played: 60), [own.id]);
+    expect(ids(planned: [own.id]), [own.id]);
   });
 
   test('a removed exercise played this week keeps its line', () {
@@ -134,7 +134,7 @@ void main() {
     final list = exercisesInReport(
       InstrumentFilter.drums,
       secondsFor: (id) => id == own.id ? 120 : 0,
-      planned: const {},
+      planned: const [],
     );
     expect(list.map((e) => e.id), contains(own.id));
   });
