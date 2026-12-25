@@ -145,9 +145,9 @@ void main() {
     await open(tester, await seed());
     await tester.tap(find.text('Report'));
     await tester.pumpAndSettle();
-    // Five built-in drum exercises; the own one was neither played nor planned.
-    expect(find.text('0/5'), findsOneWidget);
-    expect(find.text('5 not played'), findsOneWidget);
+    // The Exercises tile follows today's plan (25.12): nothing planned, 0/0.
+    expect(find.text('0/0'), findsOneWidget);
+    expect(find.text('no plan today'), findsOneWidget);
     expect(find.text(own.name), findsNothing);
   });
 
@@ -155,7 +155,9 @@ void main() {
     await open(tester, await seed(planned: true));
     await tester.tap(find.text('Report'));
     await tester.pumpAndSettle();
-    expect(find.text('0/6'), findsOneWidget);
+    // One line in today's plan, not ticked yet.
+    expect(find.text('0/1'), findsOneWidget);
+    expect(find.text('1 left today'), findsOneWidget);
   });
 
   testWidgets('In plan sits under the name, not beside it', (tester) async {

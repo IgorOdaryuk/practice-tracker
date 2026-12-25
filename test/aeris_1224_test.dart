@@ -143,9 +143,9 @@ void main() {
       await tester.tap(find.text('Report'));
       await tester.pumpAndSettle();
       final report = find.byType(ReportScreen);
-      // 5 bass built-ins plus the played own one.
+      // The Exercises tile follows today's plan (25.12), empty here.
       expect(
-        find.descendant(of: report, matching: find.text('1/6')),
+        find.descendant(of: report, matching: find.text('0/0')),
         findsOneWidget,
       );
       // Today in the streak card.

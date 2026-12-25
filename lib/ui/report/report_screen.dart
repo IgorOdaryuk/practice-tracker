@@ -36,22 +36,16 @@ class ReportScreen extends StatelessWidget {
     final filter = context.watch<AppViewModel>().filter;
     final report = context.watch<ReportViewModel>();
     final streak = context.read<StreakViewModel>();
-    // The same list the bars below draw, so "3/6" counts what is on screen.
-    final exercises = exercisesInReport(
-      filter,
-      secondsFor: report.secondsFor,
-      planned: {
-        for (final line in context.watch<PlanViewModel>().plan.items)
-          line.exerciseId,
-      },
-    );
-    final practiced = exercises
-        .where((e) => report.secondsFor(e.id) > 0)
-        .length;
+    // The Exercises tile follows today's plan, not the library: a tester saw
+    // 0/5 with an empty plan and 0/6 with three lines in it (25.12). A line
+    // counts once it is ticked in the plan, so the two always agree.
+    final plan = context.watch<PlanViewModel>();
+    final lines = plan.plan.items;
+    final ticked = lines.where(plan.isDone).length;
+    final left = lines.length - ticked;
 
     final streakData = context.watch<StreakViewModel>();
     final full = context.watch<AccessViewModel>().hasAccess;
-    final gaps = exercises.length - practiced;
 
     return Scaffold(
       appBar: AppBar(
@@ -104,12 +98,20 @@ class ReportScreen extends StatelessWidget {
                 Expanded(
                   child: KpiTile(
                     label: 'Exercises',
-                    value: '$practiced/${exercises.length}',
+                    value: '$ticked/${lines.length}',
                     color: AppColors.lime,
                     icon: Icons.grid_view_rounded,
                     pill: Pill(
-                      label: gaps == 0 ? 'all played' : '$gaps not played',
-                      color: gaps == 0 ? AppColors.lime : AppColors.gap,
+                      label: lines.isEmpty
+                          ? 'no plan today'
+                          : left == 0
+                          ? 'plan done today'
+                          : '$left left today',
+                      color: lines.isNotEmpty && left == 0
+                          ? AppColors.lime
+                          : lines.isEmpty
+                          ? AppColors.textDim
+                          : AppColors.gap,
                       dense: true,
                     ),
                   ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:practice_tracker/data/backup_service.dart';
 import 'package:practice_tracker/data/metronome_engine.dart';
 import 'package:practice_tracker/data/settings_service.dart';
 import 'package:practice_tracker/main.dart';
@@ -8,16 +7,8 @@ import 'package:practice_tracker/models/day_plan.dart';
 import 'package:practice_tracker/models/exercise.dart';
 import 'package:practice_tracker/models/instrument.dart';
 import 'package:practice_tracker/models/practice_session.dart';
-import 'package:practice_tracker/theme/app_theme.dart';
 import 'package:practice_tracker/ui/report/report_screen.dart';
-import 'package:practice_tracker/ui/report/rewards_screen.dart';
-import 'package:practice_tracker/ui/report/streak_card.dart';
-import 'package:practice_tracker/ui/settings/settings_screen.dart';
-import 'package:practice_tracker/ui/widgets/design_kit.dart';
-import 'package:practice_tracker/ui/widgets/weekly_report.dart';
-import 'package:practice_tracker/viewmodels/rewards_view_model.dart';
-import 'package:practice_tracker/viewmodels/streak_view_model.dart';
-import 'package:practice_tracker/models/rewards.dart';
+import 'package:practice_tracker/viewmodels/plan_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -136,5 +127,80 @@ void main() {
     expect(tester.getSize(builtIn).height, greaterThan(builtBefore));
     expect(find.byKey(const ValueKey('plan-change-bass_pluck')), findsNothing);
     expect(find.text('Change'), findsOneWidget);
+  });
+
+  testWidgets('Report Exercises counts today\'s plan and follows it at once', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'onboarding_complete': true,
+      'instrument_filter': 'bass',
+    });
+    setCustomExercises(const []);
+    setRetiredExercises(const []);
+    final settings = SettingsService();
+    await settings.setDailyGoalSeconds(45 * 60);
+    await settings.setCustomExercises(const [own]);
+    final repository = FakePracticeRepository();
+    // Five minutes of Plucking already played today.
+    await repository.addSession(
+      PracticeSession(
+        exerciseId: 'bass_pluck',
+        startedAt: DateTime.now().subtract(const Duration(minutes: 6)),
+        durationSeconds: 5 * 60,
+      ),
+    );
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      PracticeTrackerApp(
+        repository: repository,
+        settings: settings,
+        metronome: SilentMetronomeEngine(),
+        animateBackground: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> report() async {
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+    }
+
+    await report();
+    expect(
+      find.text('0/0'),
+      findsOneWidget,
+      reason: 'empty plan, no library count',
+    );
+
+    final plan = tester
+        .element(find.byType(ReportScreen))
+        .read<PlanViewModel>();
+    await plan.add('bass_fingers', 5);
+    await plan.add('bass_pluck', 5);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('1/2'),
+      findsOneWidget,
+      reason: 'plucking done, warm-up not',
+    );
+    expect(find.text('1 left today'), findsOneWidget);
+
+    await plan.add(own.id, 15);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('1/3'),
+      findsOneWidget,
+      reason: 'own exercise in the plan counts once',
+    );
+
+    await plan.removeAt(0);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('1/2'),
+      findsOneWidget,
+      reason: 'removing a line updates at once',
+    );
   });
 }
