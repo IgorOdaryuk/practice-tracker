@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/settings_service.dart';
 import '../../theme/app_theme.dart';
+import '../../models/exercise.dart';
 import '../../models/instrument.dart';
 import '../../viewmodels/access_view_model.dart';
 import '../../viewmodels/app_view_model.dart';
@@ -212,6 +213,17 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
     });
   }
 
+  Future<void> _edit(Exercise exercise) async {
+    final model = context.read<ExercisesViewModel>();
+    final timer = context.read<TimerViewModel>();
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _EditExerciseSheet(model: model, exercise: exercise),
+    );
+    if (saved == true) timer.refreshExercise(exercise.id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -227,10 +239,14 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
       children: [
         for (final exercise in exercises.exercises)
           ListTile(
+            key: ValueKey('own-${exercise.id}'),
             contentPadding: EdgeInsets.zero,
             dense: true,
             title: Text(exercise.name),
             subtitle: Text(exercise.instrument.label),
+            // A tap opens the name to fix it (aeris 25.12: before, the only way
+            // was to delete it and type it again).
+            onTap: () => _edit(exercise),
             trailing: IconButton(
               icon: const Icon(Icons.close, size: 20),
               tooltip: 'Remove',
@@ -288,11 +304,119 @@ class _MyExercisesCardState extends State<_MyExercisesCard> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'Deleting an exercise keeps its past sessions',
+              'Tap an exercise to rename it\nDeleting an exercise keeps its past sessions',
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The name of one of the user's own exercises, and its instrument, to fix.
+class _EditExerciseSheet extends StatefulWidget {
+  const _EditExerciseSheet({required this.model, required this.exercise});
+
+  final ExercisesViewModel model;
+  final Exercise exercise;
+
+  @override
+  State<_EditExerciseSheet> createState() => _EditExerciseSheetState();
+}
+
+class _EditExerciseSheetState extends State<_EditExerciseSheet> {
+  late final _name = TextEditingController(text: widget.exercise.name);
+  late Instrument _instrument = widget.exercise.instrument;
+  String? _problem;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _problem = null;
+    });
+    final problem = await widget.model.rename(
+      widget.exercise.id,
+      _name.text,
+      _instrument,
+    );
+    if (!mounted) return;
+    if (problem == null) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _saving = false;
+      _problem = problem;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Headline('Edit exercise', size: 30),
+              const SizedBox(height: 14),
+              TextField(
+                key: const ValueKey('edit-exercise-name'),
+                controller: _name,
+                autofocus: true,
+                maxLength: ExercisesViewModel.maxNameLength,
+                textInputAction: TextInputAction.done,
+                textCapitalization: TextCapitalization.sentences,
+                onSubmitted: (_) => _save(),
+                decoration: const InputDecoration(counterText: ''),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final option in Instrument.values)
+                    ChoiceChip(
+                      label: Text(option.label),
+                      selected: _instrument == option,
+                      onSelected: (_) => setState(() => _instrument = option),
+                    ),
+                ],
+              ),
+              if (_problem != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    _problem!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.gap,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _saving ? null : _save,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(50),
+                ),
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

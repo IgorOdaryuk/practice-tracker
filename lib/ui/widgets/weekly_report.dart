@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/duration_format.dart';
 import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/report_view_model.dart';
+import 'exercise_names.dart';
 
 /// The exercises this week's report is about.
 ///
@@ -22,9 +23,7 @@ List<Exercise> exercisesInReport(
   required Set<String> planned,
 }) {
   bool shown(Exercise e) =>
-      !isCustomExercise(e.id) ||
-      secondsFor(e.id) > 0 ||
-      planned.contains(e.id);
+      !isCustomExercise(e.id) || secondsFor(e.id) > 0 || planned.contains(e.id);
   return [
     for (final e in exercisesFor(filter))
       if (shown(e)) e,
@@ -43,6 +42,7 @@ class WeeklyReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchExerciseNames(context);
     final report = context.watch<ReportViewModel>();
     final exercises = exercisesInReport(
       filter,

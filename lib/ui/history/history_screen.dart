@@ -13,6 +13,7 @@ import '../widgets/glass.dart';
 import '../widgets/design_kit.dart';
 import '../widgets/exercise_visuals.dart';
 import 'session_editor_screen.dart';
+import '../widgets/exercise_names.dart';
 
 /// Full list of logged sessions: tap to edit, swipe to delete, + to add one you
 /// did off-app. [filter] scopes the exercise picker in the editor.
@@ -34,6 +35,7 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchExerciseNames(context);
     final history = context.watch<HistoryViewModel>();
 
     // Own opaque backdrop so this pushed route covers the screen behind it during

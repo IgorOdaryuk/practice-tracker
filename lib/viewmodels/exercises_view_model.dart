@@ -73,6 +73,36 @@ class ExercisesViewModel extends ChangeNotifier {
     return true;
   }
 
+  /// Renames one, or moves it to another instrument (aeris 25.12: a typo
+  /// meant deleting it and typing it again). The id stays, so its past
+  /// sessions, the plan and the streak carry the new name at once.
+  /// Returns why it could not be saved, or null when it was.
+  Future<String?> rename(String id, String name, Instrument instrument) async {
+    await _ready;
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return 'Give it a name first';
+    if (trimmed.length > maxNameLength) {
+      return 'That name is too long\nKeep it under $maxNameLength characters';
+    }
+    final exists = _exercises.any(
+      (e) => e.id != id && e.name.toLowerCase() == trimmed.toLowerCase(),
+    );
+    if (exists) return 'You already have one by that name';
+    final index = _exercises.indexWhere((e) => e.id == id);
+    if (index < 0) return null;
+    final old = _exercises[index];
+    if (old.name == trimmed && old.instrument == instrument) return null;
+    final next = [..._exercises];
+    next[index] = Exercise(
+      id: old.id,
+      name: trimmed,
+      instrument: instrument,
+      blurb: old.blurb,
+    );
+    await _replace(next);
+    return null;
+  }
+
   /// Removes one.
   ///
   /// Sessions already logged against it are deliberately left alone: they are

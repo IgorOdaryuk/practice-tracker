@@ -24,6 +24,7 @@ import '../widgets/glass.dart';
 import '../widgets/exercise_visuals.dart';
 import '../widgets/design_kit.dart';
 import 'plan_card.dart';
+import '../widgets/exercise_names.dart';
 
 /// Practice tab: pick an exercise, run the timer, save → session report.
 class PracticeScreen extends StatefulWidget {
@@ -307,6 +308,7 @@ class _PracticeScreenState extends State<PracticeScreen>
 
   @override
   Widget build(BuildContext context) {
+    watchExerciseNames(context);
     final timer = context.watch<TimerViewModel>();
     final theme = Theme.of(context);
     final exercise = timer.exercise;
@@ -370,7 +372,12 @@ class _PracticeScreenState extends State<PracticeScreen>
                 builder: (context, constraints) {
                   return SingleChildScrollView(
                     // Top 4 like the other tabs: the free-access card sits at one height.
-                    padding: const EdgeInsets.fromLTRB(kPagePadding, 4, kPagePadding, 16),
+                    padding: const EdgeInsets.fromLTRB(
+                      kPagePadding,
+                      4,
+                      kPagePadding,
+                      16,
+                    ),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minHeight: constraints.maxHeight - 16,

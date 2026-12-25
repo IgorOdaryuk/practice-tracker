@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/home_widget_bridge.dart';
 import '../../models/exercise.dart';
+import '../../viewmodels/exercises_view_model.dart';
 import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/streak_view_model.dart';
 
@@ -24,6 +25,7 @@ class _HomeWidgetSyncState extends State<HomeWidgetSync>
   late final HomeWidgetBridge _bridge = widget.bridge ?? HomeWidgetBridge();
   late final StreakViewModel _streak;
   late final PlanViewModel _plan;
+  ExercisesViewModel? _exercises;
 
   @override
   void initState() {
@@ -33,6 +35,12 @@ class _HomeWidgetSyncState extends State<HomeWidgetSync>
     _plan = context.read<PlanViewModel>();
     _streak.addListener(_publish);
     _plan.addListener(_publish);
+    // A renamed exercise shows its new name on the widget too.
+    try {
+      _exercises = context.read<ExercisesViewModel>()..addListener(_publish);
+    } on ProviderNotFoundException {
+      _exercises = null;
+    }
     _publish();
   }
 
@@ -41,6 +49,7 @@ class _HomeWidgetSyncState extends State<HomeWidgetSync>
     WidgetsBinding.instance.removeObserver(this);
     _streak.removeListener(_publish);
     _plan.removeListener(_publish);
+    _exercises?.removeListener(_publish);
     super.dispose();
   }
 

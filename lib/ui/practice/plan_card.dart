@@ -12,6 +12,7 @@ import '../../viewmodels/plan_view_model.dart';
 import '../../viewmodels/timer_view_model.dart';
 import '../widgets/design_kit.dart';
 import '../widgets/exercise_visuals.dart';
+import '../widgets/exercise_names.dart';
 
 /// Today's plan, sitting above the timer.
 ///
@@ -28,6 +29,7 @@ class PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchExerciseNames(context);
     final theme = Theme.of(context);
     final plan = context.watch<PlanViewModel>();
 
@@ -208,6 +210,10 @@ class _PlanRow extends StatelessWidget {
     String name,
     bool picked,
   ) {
+    // The user's own exercises have no description, so the picked line does
+    // not open below: Change sits in the row itself (aeris 25.12, the opened
+    // line was an empty block with Change in a corner).
+    final compact = exercise != null && exercise.blurb.isEmpty;
     return InkWell(
       key: ValueKey('plan-line-${item.exerciseId}'),
       // Same corners and the same box as the outline around the picked line.
@@ -246,14 +252,20 @@ class _PlanRow extends StatelessWidget {
                 Expanded(
                   // Two lines before the ellipsis: one cut a long name short
                   // with half the row still empty.
-                  child: Text(
-                    name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: done ? Colors.white54 : Colors.white,
-                      decoration: done ? TextDecoration.lineThrough : null,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: done ? Colors.white54 : Colors.white,
+                          decoration: done ? TextDecoration.lineThrough : null,
+                        ),
+                      ),
+                      if (picked && compact) BestTempo(exerciseId: exercise.id),
+                    ],
                   ),
                 ),
                 Text(
@@ -262,6 +274,18 @@ class _PlanRow extends StatelessWidget {
                     color: done ? AppColors.violet : Colors.white60,
                   ),
                 ),
+                if (picked && compact && onChange != null)
+                  TextButton(
+                    key: ValueKey('plan-change-${item.exerciseId}'),
+                    onPressed: () => _changeLine(context),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    child: const Text('Change'),
+                  ),
                 // Trailing edge flush with the "N min open" label above it.
                 // The icon stays centred in its button and the whole button
                 // is nudged right instead: with the icon pushed to the edge,
@@ -282,7 +306,7 @@ class _PlanRow extends StatelessWidget {
                 ),
               ],
             ),
-            if (picked && exercise != null)
+            if (picked && exercise != null && !compact)
               Padding(
                 padding: const EdgeInsets.fromLTRB(28, 0, 0, 6),
                 child: Row(

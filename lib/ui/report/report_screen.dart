@@ -18,6 +18,7 @@ import '../widgets/weekly_report.dart';
 import '../widgets/design_kit.dart';
 import 'month_calendar.dart';
 import 'streak_card.dart';
+import '../widgets/exercise_names.dart';
 
 /// Report tab: the streak, the month calendar, this week's coverage graph, and
 /// the ways into the full session history and into backup.
@@ -30,6 +31,7 @@ class ReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchExerciseNames(context);
     final theme = Theme.of(context);
     final filter = context.watch<AppViewModel>().filter;
     final report = context.watch<ReportViewModel>();
@@ -219,10 +221,7 @@ class _TrendCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'Minutes a day',
-                  style: cardLabelStyle(context),
-                ),
+                child: Text('Minutes a day', style: cardLabelStyle(context)),
               ),
               const Pill(label: '7 days', dense: true),
               const SizedBox(width: 6),

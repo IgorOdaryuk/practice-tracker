@@ -122,6 +122,16 @@ class TimerViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The user renamed the exercise on the timer: show the new name, keep
+  /// everything else (it may be running).
+  void refreshExercise(String id) {
+    if (_exercise?.id != id) return;
+    final fresh = exerciseById(id);
+    if (fresh == null) return;
+    _exercise = fresh;
+    notifyListeners();
+  }
+
   void start() {
     if (_exercise == null || _status == TimerStatus.running) return;
     _status = TimerStatus.running;
