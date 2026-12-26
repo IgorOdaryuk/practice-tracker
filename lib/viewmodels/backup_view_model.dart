@@ -24,8 +24,8 @@ class BackupViewModel extends ChangeNotifier {
   /// Whether [message] is a complaint rather than a confirmation.
   bool get failed => _failed;
 
-  Future<void> export() => _run(() async {
-    final contents = await _service.export();
+  Future<void> export() => _run((busy) async {
+    final contents = await busy(_service.export);
     final shared = await _transport.send(
       fileName: _service.fileName(),
       contents: contents,
@@ -42,10 +42,10 @@ class BackupViewModel extends ChangeNotifier {
   /// reload the screens that show them.
   Future<bool> import() async {
     var changed = false;
-    await _run(() async {
+    await _run((busy) async {
       final raw = await _transport.receive();
       if (raw == null) return null; // Cancelled at the picker.
-      final result = await _service.import(raw);
+      final result = await busy(() => _service.import(raw));
       changed = result.imported > 0 || result.settingsRestored;
       return _describe(result);
     });
@@ -68,28 +68,55 @@ class BackupViewModel extends ChangeNotifier {
     return parts.join(', ');
   }
 
-  /// Runs [action], keeping the buttons inert meanwhile. A null return means
-  /// the user backed out, which leaves the previous message alone rather than
-  /// reporting on something that never happened.
-  Future<void> _run(Future<String?> Function() action) async {
+  /// Bumped by every action, so the answer of one the user has moved on from
+  /// is dropped rather than shown.
+  int _generation = 0;
+
+  /// Runs [action]. The buttons are inert only while [action] does its own
+  /// work, wrapped in the `busy` it is handed, never while a native dialog is
+  /// up: iOS sometimes never answers for a Files sheet swiped away, and a tester
+  /// was left with both buttons greyed out until a restart (26.12). The dialog
+  /// covers the buttons while it is open, so nothing can be tapped twice.
+  ///
+  /// A null return means the user backed out, which leaves the previous
+  /// message alone rather than reporting on something that never happened.
+  Future<void> _run(
+    Future<String?> Function(Future<T> Function<T>(Future<T> Function()) busy)
+    action,
+  ) async {
     if (_busy) return;
-    _busy = true;
+    final generation = ++_generation;
+    bool current() => generation == _generation;
+    Future<T> busy<T>(Future<T> Function() work) async {
+      _busy = true;
+      notifyListeners();
+      try {
+        return await work();
+      } finally {
+        _busy = false;
+        notifyListeners();
+      }
+    }
+
     _message = null;
     _failed = false;
     notifyListeners();
+    String? message;
+    var failed = false;
     try {
-      _message = await action();
+      message = await action(busy);
     } on BackupFormatException catch (error) {
-      _message = error.message;
-      _failed = true;
+      message = error.message;
+      failed = true;
     } catch (error) {
       // Anything else is the file system or a native dialog refusing. The user
       // can't act on the detail, but they must not be left thinking it worked.
-      _message = "That didn't go through\nTry again";
-      _failed = true;
-    } finally {
-      _busy = false;
-      notifyListeners();
+      message = "That didn't go through\nTry again";
+      failed = true;
     }
+    if (!current()) return;
+    _message = message;
+    _failed = failed;
+    notifyListeners();
   }
 }

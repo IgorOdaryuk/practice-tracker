@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -25,7 +27,16 @@ import 'fakes.dart';
 /// Stands in for the share sheet and the file picker, neither of which exists in
 /// a widget test. Records what was handed out and dictates what comes back.
 class _FakeTransport implements BackupTransport {
-  _FakeTransport({this.incoming, this.accepted = true, this.failure});
+  _FakeTransport({
+    this.incoming,
+    this.accepted = true,
+    this.failure,
+    this.hang = false,
+  });
+
+  /// True reproduces a native sheet that never answers: iOS sometimes drops
+  /// the callback for a Files sheet swiped away.
+  final bool hang;
 
   /// What [receive] returns; null means the user cancelled the picker.
   final String? incoming;
@@ -39,6 +50,7 @@ class _FakeTransport implements BackupTransport {
   String? sentFileName;
   String? sentContents;
   int sends = 0;
+  int receives = 0;
 
   @override
   Future<bool> send({
@@ -48,12 +60,15 @@ class _FakeTransport implements BackupTransport {
     sends++;
     sentFileName = fileName;
     sentContents = contents;
+    if (hang) return Completer<bool>().future;
     return accepted;
   }
 
   @override
   Future<String?> receive() async {
+    receives++;
     if (failure != null) throw failure!;
+    if (hang) return Completer<String?>().future;
     return incoming;
   }
 }
@@ -205,5 +220,30 @@ void main() {
 
     expect(find.textContaining('restored'), findsNothing);
     expect(find.textContaining("didn't go through"), findsNothing);
+  });
+
+  testWidgets('a native sheet that never answers leaves both buttons working', (
+    tester,
+  ) async {
+    final transport = _FakeTransport(hang: true);
+    await pumpScreen(tester, transport);
+
+    for (var i = 0; i < 7; i++) {
+      await tester.tap(find.widgetWithText(FilledButton, 'Save a copy'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.widgetWithText(FilledButton, 'Choose a file'));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    expect(transport.sends, 7);
+    expect(transport.receives, 7);
+    final save = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Save a copy'),
+    );
+    final choose = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Choose a file'),
+    );
+    expect(save.onPressed, isNotNull);
+    expect(choose.onPressed, isNotNull);
   });
 }
