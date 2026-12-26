@@ -1,6 +1,10 @@
 import '../widgets/button_spinner.dart';
 import '../widgets/hold_repeat.dart';
+import '../widgets/input_limits.dart';
+import '../../data/click_track.dart';
+import '../../models/practice_session.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/practice_repository.dart';
@@ -955,10 +959,12 @@ class _Controls extends StatelessWidget {
                 controller: noteController,
                 enabled: !submitting,
                 maxLines: 2,
+                maxLength: PracticeSession.maxNoteLength,
                 textInputAction: TextInputAction.done,
                 decoration: const InputDecoration(
                   labelText: 'Note (optional)',
                   hintText: 'What did you work on?',
+                  counterText: '',
                 ),
               ),
               const SizedBox(height: 12),
@@ -970,6 +976,12 @@ class _Controls extends StatelessWidget {
                 enabled: !submitting,
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.done,
+                // Three digits and no further than the metronome goes: a
+                // longer number was never saved, it only looked like it was.
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  const MaxValueFormatter(ClickTrack.maxBpm),
+                ],
                 onChanged: (value) =>
                     timer.setTempo(int.tryParse(value.trim())),
                 decoration: const InputDecoration(

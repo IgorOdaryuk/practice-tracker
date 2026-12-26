@@ -279,7 +279,11 @@ class BackupService {
       exerciseId: exerciseId,
       durationSeconds: durationSeconds,
       startedAt: when,
-      note: note is String ? note : '',
+      note: note is String
+          ? (note.length > PracticeSession.maxNoteLength
+                ? note.substring(0, PracticeSession.maxNoteLength)
+                : note)
+          : '',
       tempoBpm: usableTempo,
     );
   }

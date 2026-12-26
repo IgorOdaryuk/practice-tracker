@@ -12,6 +12,7 @@ import '../../viewmodels/history_view_model.dart';
 import '../widgets/design_kit.dart';
 import '../widgets/exercise_visuals.dart';
 import '../widgets/gradient_background.dart';
+import '../widgets/input_limits.dart';
 
 /// Add a session you did off-app, or edit/correct an existing one.
 ///
@@ -30,23 +31,6 @@ class SessionEditorScreen extends StatefulWidget {
 
 /// Keeps a number field inside its range as it is typed — seconds stop at 59,
 /// so "90 seconds" can never be entered where a minute and a half was meant.
-class _MaxValueFormatter extends TextInputFormatter {
-  const _MaxValueFormatter(this.max);
-
-  final int max;
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    if (newValue.text.isEmpty) return newValue;
-    final value = int.tryParse(newValue.text);
-    if (value == null || value > max) return oldValue;
-    return newValue;
-  }
-}
-
 class _SessionEditorScreenState extends State<SessionEditorScreen> {
   late String _exerciseId;
   late DateTime _when;
@@ -463,12 +447,13 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                           enabled: !_saving,
                           minLines: 2,
                           maxLines: 4,
+                          maxLength: PracticeSession.maxNoteLength,
                           textCapitalization: TextCapitalization.sentences,
                           onTapOutside: (_) =>
                               FocusManager.instance.primaryFocus?.unfocus(),
                           decoration: _fieldDecoration(
                             hint: 'What did you work on?',
-                          ),
+                          ).copyWith(counterText: ''),
                         ),
                         const SizedBox(height: 32),
                         FilledButton(
@@ -532,7 +517,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       inputFormatters: [
         FilteringTextInputFormatter.digitsOnly,
-        if (maxValue != null) _MaxValueFormatter(maxValue),
+        if (maxValue != null) MaxValueFormatter(maxValue),
       ],
       // The unit as a suffix icon, not suffixText: suffixText only shows once
       // the field has focus or text, which left an empty seconds box reading
