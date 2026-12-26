@@ -139,17 +139,18 @@ void main() {
     expect(list.map((e) => e.id), contains(own.id));
   });
 
-  testWidgets('Report counts an own exercise only once it is played or planned', (
-    tester,
-  ) async {
-    await open(tester, await seed());
-    await tester.tap(find.text('Report'));
-    await tester.pumpAndSettle();
-    // The Exercises tile follows today's plan (25.12): nothing planned, 0/0.
-    expect(find.text('0/0'), findsOneWidget);
-    expect(find.text('no plan today'), findsOneWidget);
-    expect(find.text(own.name), findsNothing);
-  });
+  testWidgets(
+    'Report counts an own exercise only once it is played or planned',
+    (tester) async {
+      await open(tester, await seed());
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      // The Exercises tile follows today's plan (25.12): nothing planned, 0/0.
+      expect(find.text('0/0'), findsOneWidget);
+      expect(find.text('no plan today'), findsOneWidget);
+      expect(find.text(own.name), findsNothing);
+    },
+  );
 
   testWidgets('Report counts a planned own exercise', (tester) async {
     await open(tester, await seed(planned: true));

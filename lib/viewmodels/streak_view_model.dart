@@ -36,6 +36,7 @@ class StreakViewModel extends ChangeNotifier {
     }
     return _goalHistory.isEmpty ? _goalSeconds : goal;
   }
+
   Map<DateTime, int> _byDay = const {};
   int _currentStreak = 0;
   int _longestStreak = 0;

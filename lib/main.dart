@@ -21,6 +21,7 @@ import 'theme/app_theme.dart';
 import 'ui/widgets/home_widget_sync.dart';
 import 'ui/widgets/top_fade_scroll_behavior.dart';
 import 'ui/home_screen.dart';
+import 'ui/metronome/metronome_screen.dart';
 import 'ui/onboarding/onboarding_flow.dart';
 import 'ui/paywall/paywall_view.dart';
 import 'ui/widgets/gradient_background.dart';
@@ -123,9 +124,14 @@ class _MetronomeGuardState extends State<_MetronomeGuard>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Only on paused: inactive also fires for Control Centre and the
-    // notification shade, where the player has not left.
-    if (state != AppLifecycleState.paused) return;
+    // Inactive too: the app switcher only makes the app inactive (the card is
+    // still on screen), and a tester heard the click going on there (26.12).
+    // Control Centre and the notification shade stop it as well; that is the
+    // owner's call, leaving the screen in any way silences the click.
+    if (state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.detached) {
+      return;
+    }
     final metronome = context.read<MetronomeViewModel>();
     // Leaving the app always silences the click, session or not.
     if (!metronome.playing) return;
@@ -134,6 +140,23 @@ class _MetronomeGuardState extends State<_MetronomeGuard>
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Stops the click when a page opens over the tabs, except the metronome's own.
+///
+/// Settings, Backup and the other pushed pages have no metronome control, and
+/// a tester was left on Backup mid-session with the click going and nothing
+/// to stop it with (26.12). The tabs keep the click and their on/off strip.
+class _MetronomePageGuard extends NavigatorObserver {
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is! PageRoute || previousRoute == null) return;
+    if (route.settings.name == MetronomeScreen.routeName) return;
+    final context = navigator?.context;
+    if (context == null) return;
+    final metronome = Provider.of<MetronomeViewModel>(context, listen: false);
+    if (metronome.playing) metronome.stop();
+  }
 }
 
 class PracticeTrackerApp extends StatelessWidget {
@@ -243,6 +266,7 @@ class PracticeTrackerApp extends StatelessWidget {
             ),
           ),
         ),
+        navigatorObservers: [_MetronomePageGuard()],
         home: const _Root(),
       ),
     );

@@ -154,7 +154,10 @@ class SettingsService {
       final raw = jsonDecode(prefs.getString(_kGoalHistory) ?? '[]') as List;
       final out = [
         for (final e in raw)
-          (DateTime.fromMillisecondsSinceEpoch((e as List)[0] as int), e[1] as int),
+          (
+            DateTime.fromMillisecondsSinceEpoch((e as List)[0] as int),
+            e[1] as int,
+          ),
       ]..sort((a, b) => a.$1.compareTo(b.$1));
       return out;
     } catch (_) {

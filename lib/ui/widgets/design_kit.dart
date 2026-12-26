@@ -219,11 +219,10 @@ class SectionLabel extends StatelessWidget {
 }
 
 /// The one style for the name of a card: Today, Practiced, Minutes a day.
-TextStyle? cardLabelStyle(BuildContext context) =>
-    Theme.of(context).textTheme.bodySmall?.copyWith(
-      color: AppColors.textDim,
-      fontWeight: FontWeight.w600,
-    );
+TextStyle? cardLabelStyle(BuildContext context) => Theme.of(context)
+    .textTheme
+    .bodySmall
+    ?.copyWith(color: AppColors.textDim, fontWeight: FontWeight.w600);
 
 /// A headline number with its label: the KPI tile of the report.
 class KpiTile extends StatelessWidget {

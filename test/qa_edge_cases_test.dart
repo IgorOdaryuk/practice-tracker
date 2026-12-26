@@ -114,24 +114,33 @@ void main() {
       expect(streak.currentStreak, 1);
     });
 
-    test('lowering the goal counts from today, past days keep their goal', () async {
-      final repo = FakePracticeRepository();
-      for (var daysAgo = 0; daysAgo < 4; daysAgo++) {
-        await repo.addSession(session(DateTime(2026, 8, 16 - daysAgo, 9), 12));
-      }
-      final streak = StreakViewModel(repo, SettingsService(), now: now);
-      addTearDown(streak.dispose);
-      await streak.load();
+    test(
+      'lowering the goal counts from today, past days keep their goal',
+      () async {
+        final repo = FakePracticeRepository();
+        for (var daysAgo = 0; daysAgo < 4; daysAgo++) {
+          await repo.addSession(
+            session(DateTime(2026, 8, 16 - daysAgo, 9), 12),
+          );
+        }
+        final streak = StreakViewModel(repo, SettingsService(), now: now);
+        addTearDown(streak.dispose);
+        await streak.load();
 
-      expect(
-        streak.currentStreak,
-        0,
-        reason: '12 min is under the 20 min goal',
-      );
+        expect(
+          streak.currentStreak,
+          0,
+          reason: '12 min is under the 20 min goal',
+        );
 
-      await streak.setGoalMinutes(10);
-      expect(streak.currentStreak, 1, reason: 'only today meets the new goal; past days had 20 min');
-    });
+        await streak.setGoalMinutes(10);
+        expect(
+          streak.currentStreak,
+          1,
+          reason: 'only today meets the new goal; past days had 20 min',
+        );
+      },
+    );
 
     test('several short sessions in one day add up to the goal', () async {
       final repo = FakePracticeRepository();

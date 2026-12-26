@@ -95,24 +95,25 @@ void main() {
       expect(find.text('ON THE TIMER'), findsNothing);
     });
 
-    testWidgets('opening the app with a plan puts its first line on the timer', (
-      tester,
-    ) async {
-      final today = DateTime.now();
-      await SettingsService().setDayPlan(
-        DayPlan(
-          date: DateTime(today.year, today.month, today.day),
-          items: const [
-            PlanItem(exerciseId: 'drums_groove', minutes: 15),
-            PlanItem(exerciseId: 'drums_singles', minutes: 5),
-          ],
-        ),
-      );
-      final timer = await open(tester);
+    testWidgets(
+      'opening the app with a plan puts its first line on the timer',
+      (tester) async {
+        final today = DateTime.now();
+        await SettingsService().setDayPlan(
+          DayPlan(
+            date: DateTime(today.year, today.month, today.day),
+            items: const [
+              PlanItem(exerciseId: 'drums_groove', minutes: 15),
+              PlanItem(exerciseId: 'drums_singles', minutes: 5),
+            ],
+          ),
+        );
+        final timer = await open(tester);
 
-      expect(['drums_groove', 'drums_singles'], contains(timer.exercise?.id));
-      expect(find.text('ON THE TIMER'), findsNothing);
-    });
+        expect(['drums_groove', 'drums_singles'], contains(timer.exercise?.id));
+        expect(find.text('ON THE TIMER'), findsNothing);
+      },
+    );
 
     testWidgets('with no plan the card still names what Start will run', (
       tester,

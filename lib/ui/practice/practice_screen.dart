@@ -520,9 +520,12 @@ class _MetronomeBar extends StatelessWidget {
     return GlassCard(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
       radius: 24,
-      onTap: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => const MetronomeScreen())),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: MetronomeScreen.routeName),
+          builder: (_) => const MetronomeScreen(),
+        ),
+      ),
       child: Row(
         children: [
           Icon(

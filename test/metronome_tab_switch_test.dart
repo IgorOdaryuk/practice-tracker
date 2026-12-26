@@ -4,6 +4,8 @@ import 'package:practice_tracker/data/metronome_engine.dart';
 import 'package:practice_tracker/data/settings_service.dart';
 import 'package:practice_tracker/main.dart';
 import 'package:practice_tracker/ui/home_screen.dart';
+import 'package:practice_tracker/ui/metronome/metronome_screen.dart';
+import 'package:practice_tracker/ui/settings/settings_screen.dart';
 import 'package:practice_tracker/viewmodels/metronome_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -85,5 +87,58 @@ void main() {
 
     expect(metronome.playing, isTrue);
     expect(find.textContaining('Metronome on'), findsNothing);
+  });
+
+  testWidgets('the app switcher alone stops the click', (tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    final metronome = metronomeOf(tester);
+    await metronome.start();
+    await tester.pump();
+    expect(metronome.playing, isTrue);
+
+    // Swiping up to the app switcher: inactive, never paused.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(metronome.playing, isFalse);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(
+      metronome.playing,
+      isFalse,
+      reason: 'stays off until started by hand',
+    );
+  });
+
+  testWidgets('a page over the tabs stops the click, the metronome page not', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    final metronome = metronomeOf(tester);
+    await metronome.start();
+    await tester.pump();
+
+    // The metronome's own page keeps it going.
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: MetronomeScreen.routeName),
+        builder: (_) => const MetronomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(metronome.playing, isTrue);
+    nav.pop();
+    await tester.pumpAndSettle();
+    expect(metronome.playing, isTrue);
+
+    // Settings has no metronome control: the click stops on the way in.
+    nav.push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+    await tester.pumpAndSettle();
+    expect(metronome.playing, isFalse);
   });
 }

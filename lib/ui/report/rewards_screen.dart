@@ -18,10 +18,7 @@ class RewardsScreen extends StatelessWidget {
     final rewards = context.watch<RewardsViewModel>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Rewards'),
-        titleSpacing: kPagePadding,
-      ),
+      appBar: AppBar(title: const Text('Rewards'), titleSpacing: kPagePadding),
       body: RefreshIndicator(
         onRefresh: rewards.load,
         child: ListView(

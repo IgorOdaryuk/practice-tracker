@@ -15,6 +15,9 @@ import '../widgets/gradient_background.dart';
 class MetronomeScreen extends StatelessWidget {
   const MetronomeScreen({super.key});
 
+  /// Named so the page guard in main.dart lets the click run here.
+  static const routeName = 'metronome';
+
   @override
   Widget build(BuildContext context) {
     final metronome = context.watch<MetronomeViewModel>();

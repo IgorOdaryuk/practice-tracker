@@ -115,7 +115,9 @@ void main() {
     final vm = await build(repo);
     expect(vm.currentStreak, 0, reason: '600 s < 20 min goal');
 
-    await vm.setGoalMinutes(10); // today's 600 s now meets it; yesterday kept 20 min
+    await vm.setGoalMinutes(
+      10,
+    ); // today's 600 s now meets it; yesterday kept 20 min
     expect(vm.currentStreak, 1);
     expect(vm.goalMinutes, 10);
 
