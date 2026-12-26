@@ -56,16 +56,26 @@ class MetronomeViewModel extends ChangeNotifier {
   /// A running click is restarted with the new bar rather than waiting for the
   /// current one to finish: someone nudging the tempo up is listening for the
   /// change, and a bar of delay reads as the button not working.
-  Future<void> setBpm(int value) async {
+  ///
+  /// With [restart] off only the number moves: a held + or - steps many times
+  /// a second, and restarting the click on every step would stutter. The hold
+  /// calls [settle] when the finger lifts.
+  Future<void> setBpm(int value, {bool restart = true}) async {
     final clamped = value.clamp(ClickTrack.minBpm, ClickTrack.maxBpm);
     if (clamped == _bpm) return;
     _bpm = clamped;
     _notify();
     await _settings.setMetronomeBpm(_bpm);
-    if (_playing) await _restart();
+    if (_playing && restart) await _restart();
   }
 
-  Future<void> nudge(int by) => setBpm(_bpm + by);
+  Future<void> nudge(int by, {bool restart = true}) =>
+      setBpm(_bpm + by, restart: restart);
+
+  /// The tempo stopped moving after a hold: the click takes the new tempo.
+  Future<void> settle() async {
+    if (_playing) await _restart();
+  }
 
   Future<void> setBeatsPerBar(int value) async {
     if (value < 1 || value > 12 || value == _beatsPerBar) return;

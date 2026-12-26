@@ -1,3 +1,4 @@
+import '../widgets/hold_repeat.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -129,11 +130,11 @@ class _Tempo extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _Nudge(label: '−5', onTap: () => metronome.nudge(-5)),
-            _Nudge(label: '−1', onTap: () => metronome.nudge(-1)),
+            _Nudge(label: '−5', by: -5, metronome: metronome),
+            _Nudge(label: '−1', by: -1, metronome: metronome),
             const SizedBox(width: 16),
-            _Nudge(label: '+1', onTap: () => metronome.nudge(1)),
-            _Nudge(label: '+5', onTap: () => metronome.nudge(5)),
+            _Nudge(label: '+1', by: 1, metronome: metronome),
+            _Nudge(label: '+5', by: 5, metronome: metronome),
           ],
         ),
         const SizedBox(height: 8),
@@ -154,26 +155,39 @@ class _Tempo extends StatelessWidget {
 }
 
 class _Nudge extends StatelessWidget {
-  const _Nudge({required this.label, required this.onTap});
+  const _Nudge({
+    required this.label,
+    required this.by,
+    required this.metronome,
+  });
 
   final String label;
-  final VoidCallback onTap;
+  final int by;
+  final MetronomeViewModel metronome;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: OutlinedButton(
-        onPressed: onTap,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(60, 48),
-          padding: EdgeInsets.zero,
-          foregroundColor: Colors.white,
-          backgroundColor: Colors.white.withValues(alpha: 0.07),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
-          shape: const StadiumBorder(),
+      // Held, it keeps stepping, the same as + and - on the practice screen.
+      child: HoldRepeat(
+        label: by < 0 ? 'Slower by ${-by}' : 'Faster by $by',
+        onStep: () => metronome.nudge(by, restart: false),
+        onRelease: metronome.settle,
+        builder: (context, onLongPress) => OutlinedButton(
+          onPressed: () => metronome.nudge(by),
+          onLongPress: onLongPress,
+          style: OutlinedButton.styleFrom(
+            enableFeedback: false,
+            minimumSize: const Size(60, 48),
+            padding: EdgeInsets.zero,
+            foregroundColor: Colors.white,
+            backgroundColor: Colors.white.withValues(alpha: 0.07),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+            shape: const StadiumBorder(),
+          ),
+          child: Text(label),
         ),
-        child: Text(label),
       ),
     );
   }

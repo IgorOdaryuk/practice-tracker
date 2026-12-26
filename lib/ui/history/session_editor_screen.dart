@@ -1,3 +1,4 @@
+import '../widgets/button_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -476,13 +477,7 @@ class _SessionEditorScreenState extends State<SessionEditorScreen> {
                             minimumSize: const Size.fromHeight(52),
                           ),
                           child: _saving
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
+                              ? const ButtonSpinner()
                               : Text(_isEdit ? 'Save changes' : 'Add session'),
                         ),
                       ],

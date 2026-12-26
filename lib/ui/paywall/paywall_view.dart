@@ -1,3 +1,4 @@
+import '../widgets/button_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -156,11 +157,7 @@ class PaywallView extends StatelessWidget {
                     ),
                   ),
                   child: access.busy
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const ButtonSpinner()
                       : Text(
                           isIntro
                               ? 'Start my ${Products.trialLength.inDays} days'
@@ -224,7 +221,10 @@ class PaywallView extends StatelessWidget {
                     child: Text(
                       access.restoreNote!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
               ],

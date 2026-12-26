@@ -1,3 +1,4 @@
+import '../widgets/button_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -129,11 +130,7 @@ class _ProSheet extends StatelessWidget {
                   minimumSize: const Size.fromHeight(54),
                 ),
                 child: access.busy
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const ButtonSpinner()
                     : Text(
                         price == null ? 'Unlock Pro' : 'Unlock Pro for $price',
                       ),
@@ -146,7 +143,9 @@ class _ProSheet extends StatelessWidget {
                 ),
               ),
             if (!access.unlocked && access.restoreNote != null)
-              Center(child: Text(access.restoreNote!, textAlign: TextAlign.center)),
+              Center(
+                child: Text(access.restoreNote!, textAlign: TextAlign.center),
+              ),
           ],
         ),
       ),

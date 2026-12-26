@@ -83,6 +83,13 @@ ThemeData buildAppTheme() {
   const stadium = StadiumBorder();
 
   return base.copyWith(
+    // No tooltip on a long press anywhere: it comes with a vibration, and iOS
+    // turns down the music someone is playing along to while it buzzes
+    // (tester, 26.12). The texts stay as labels for a screen reader.
+    tooltipTheme: const TooltipThemeData(
+      triggerMode: TooltipTriggerMode.manual,
+      enableFeedback: false,
+    ),
     // Transparent so the backdrop (painted once, app-wide) shows through.
     scaffoldBackgroundColor: Colors.transparent,
     canvasColor: Colors.transparent,
@@ -127,6 +134,10 @@ ThemeData buildAppTheme() {
         foregroundColor: Colors.white,
         disabledBackgroundColor: Colors.white.withValues(alpha: 0.10),
         disabledForegroundColor: Colors.white38,
+        // No ripple: these buttons go busy the moment they are tapped, and the
+        // ripple froze under the finger as a small white dot (tester, 26.12).
+        // The pressed tint stays.
+        splashFactory: NoSplash.splashFactory,
         shape: stadium,
         textStyle: const TextStyle(
           fontFamily: fontFamily,
@@ -289,8 +300,10 @@ class _FadePageTransitionsBuilder extends PageTransitionsBuilder {
   ) {
     final fade = FadeTransition(
       opacity: route.popGestureInProgress
-          // Linear while the finger drives it, so the page follows the drag.
-          ? animation
+          // Under the finger the page stays solid and only slides. Fading it
+          // with the drag showed the screen behind straight through it, two
+          // pages of text on top of each other (tester, 26.12).
+          ? const AlwaysStoppedAnimation<double>(1)
           : CurvedAnimation(parent: animation, curve: Curves.easeOut),
       child: child,
     );
@@ -298,7 +311,22 @@ class _FadePageTransitionsBuilder extends PageTransitionsBuilder {
     // (tester, Settings). The swipe is back; pushes and pops by button still
     // fade, only a page under the finger slides with it.
     if (route.fullscreenDialog) return fade;
-    return EdgeSwipeBack(route: route, child: fade);
+    return AnimatedBuilder(
+      animation: secondaryAnimation,
+      // The page underneath sits a little to the left while the one above is
+      // swiped away and comes back into place with it, as on iOS. Only under
+      // a finger: pushes and pops by button stay a plain fade.
+      builder: (context, page) {
+        final under = route.navigator?.userGestureInProgress ?? false;
+        final dx = under
+            ? -0.28 *
+                  secondaryAnimation.value *
+                  MediaQuery.sizeOf(context).width
+            : 0.0;
+        return Transform.translate(offset: Offset(dx, 0), child: page);
+      },
+      child: EdgeSwipeBack(route: route, child: fade),
+    );
   }
 }
 
@@ -307,8 +335,8 @@ class _FadePageTransitionsBuilder extends PageTransitionsBuilder {
 const double _kEdgeSwipeWidth = 20;
 
 /// Swipe from the left edge to pop [route], like the iOS back gesture: the
-/// page slides with the finger and fades, and lets go back in or out by
-/// position and speed.
+/// page slides with the finger, solid all the way, and lets go back in or out
+/// by position and speed.
 class EdgeSwipeBack extends StatefulWidget {
   const EdgeSwipeBack({super.key, required this.route, required this.child});
 
@@ -396,6 +424,10 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack> {
     }
   }
 
+  static BorderRadius _edge(bool sliding) => sliding
+      ? const BorderRadius.horizontal(left: Radius.circular(34))
+      : BorderRadius.zero;
+
   void _onPointerDown(PointerDownEvent event) {
     if (widget.route.popGestureEnabled) _recognizer.addPointer(event);
   }
@@ -409,7 +441,33 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack> {
         final dx = route.popGestureInProgress
             ? (1 - route.animation!.value) * MediaQuery.sizeOf(context).width
             : 0.0;
-        return Transform.translate(offset: Offset(dx, 0), child: child);
+        return Transform.translate(
+          offset: Offset(dx, 0),
+          // A soft shadow off the left edge while it slides, as on iOS, so the
+          // page reads as a sheet lying over the one behind.
+          // Always in the tree, so the page under it keeps its state when
+          // a swipe begins. While it slides: a soft shadow off the left edge
+          // and rounded left corners, a sheet lying over the page behind, the
+          // way iOS apps do it (tester's example, 26.12).
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: _edge(route.popGestureInProgress),
+              boxShadow: route.popGestureInProgress
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x73000000),
+                        blurRadius: 28,
+                        offset: Offset(-8, 0),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: ClipRRect(
+              borderRadius: _edge(route.popGestureInProgress),
+              child: child,
+            ),
+          ),
+        );
       },
       child: Stack(
         fit: StackFit.passthrough,

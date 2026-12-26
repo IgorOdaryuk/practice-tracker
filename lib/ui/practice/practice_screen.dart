@@ -1,3 +1,5 @@
+import '../widgets/button_spinner.dart';
+import '../widgets/hold_repeat.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -552,16 +554,19 @@ class _MetronomeBar extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(
-            tooltip: 'Slower',
-            icon: const Icon(Icons.remove),
-            onPressed: () => metronome.nudge(-5),
-          ),
-          IconButton(
-            tooltip: 'Faster',
-            icon: const Icon(Icons.add),
-            onPressed: () => metronome.nudge(5),
-          ),
+          for (final step in const [-5, 5])
+            HoldRepeat(
+              label: step < 0 ? 'Slower' : 'Faster',
+              onStep: () => metronome.nudge(step, restart: false),
+              onRelease: metronome.settle,
+              builder: (context, onLongPress) => IconButton(
+                key: ValueKey(step < 0 ? 'tempo-slower' : 'tempo-faster'),
+                enableFeedback: false,
+                icon: Icon(step < 0 ? Icons.remove : Icons.add),
+                onPressed: () => metronome.nudge(step),
+                onLongPress: onLongPress,
+              ),
+            ),
           const SizedBox(width: 2),
           IconButton.filled(
             style: IconButton.styleFrom(
@@ -992,11 +997,7 @@ class _Controls extends StatelessWidget {
                         minimumSize: const Size.fromHeight(52),
                       ),
                       child: submitting
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
+                          ? const ButtonSpinner()
                           : const Text('Save session'),
                     ),
                   ),

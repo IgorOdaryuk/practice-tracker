@@ -180,4 +180,28 @@ void main() {
       expect(u32(4), 36 + u32(40));
     });
   });
+
+  test(
+    'a held button moves the number and the click follows on release',
+    () async {
+      final vm = MetronomeViewModel(engine, settings);
+      await Future<void>.delayed(Duration.zero);
+      await vm.start();
+      final before = engine.played.length;
+      final from = vm.bpm;
+      for (var i = 0; i < 6; i++) {
+        await vm.nudge(5, restart: false);
+      }
+      expect(vm.bpm, from + 30);
+      // No restart per step: the click would stutter.
+      expect(engine.played.length, before);
+      await vm.settle();
+      expect(engine.played.length, before + 1);
+      expect(
+        engine.played.last.samples.length,
+        ((60.0 / (from + 30)) * 4 * 44100).round(),
+      );
+      expect(await settings.metronomeBpm(), from + 30);
+    },
+  );
 }
