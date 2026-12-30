@@ -438,7 +438,13 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack> {
     return AnimatedBuilder(
       animation: route.animation!,
       builder: (context, child) {
-        final dx = route.popGestureInProgress
+        // Only the page being pulled away. A gesture counts as in progress for
+        // every route of the navigator, and the shadow of the page beneath,
+        // which is see-through, darkened its whole ground until the finger let
+        // go: it "got lighter" on the way back (tester, 30.12).
+        final sliding =
+            route.popGestureInProgress && route.animation!.value < 1;
+        final dx = sliding
             ? (1 - route.animation!.value) * MediaQuery.sizeOf(context).width
             : 0.0;
         return Transform.translate(
@@ -451,8 +457,8 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack> {
           // way iOS apps do it (tester's example, 26.12).
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: _edge(route.popGestureInProgress),
-              boxShadow: route.popGestureInProgress
+              borderRadius: _edge(sliding),
+              boxShadow: sliding
                   ? const [
                       BoxShadow(
                         color: Color(0x73000000),
@@ -463,7 +469,7 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack> {
                   : null,
             ),
             child: ClipRRect(
-              borderRadius: _edge(route.popGestureInProgress),
+              borderRadius: _edge(sliding),
               child: child,
             ),
           ),
